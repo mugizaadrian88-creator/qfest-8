@@ -48,6 +48,9 @@ textarea{min-height:70px;resize:vertical}
 .sub{margin-top:16px;width:100%;padding:11px;border:2px solid var(--ink);background:var(--accent);color:var(--on);font:700 16px "Pixelify Sans",monospace}
 .sub:disabled{opacity:.6}
 #msg{color:var(--mute);font-size:14px;margin-top:10px}
+.notice{font-size:13px;color:var(--mute);margin:10px 0}
+.consent{display:flex;align-items:flex-start;gap:8px;font-weight:400}
+.consent input{margin-top:5px;flex-shrink:0}
 .mode{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top,0px));font-size:12px;color:#cfd6ff;max-width:200px;text-align:right}
 </style>
 </head>
@@ -72,9 +75,14 @@ textarea{min-height:70px;resize:vertical}
 <label for="fc">Judul atau caption</label><input type="text" id="fc" maxlength="100">
 <label for="ff">Foto atau video</label><input type="file" id="ff" accept="image/*,video/*">
 <label for="fk">Keterangan singkat (opsional)</label><textarea id="fk" maxlength="400"></textarea>
+<p class="notice">Foto/video, nama, dan keterangan akan tampil untuk semua pengunjung.</p>
+<label class="consent"><input type="checkbox" id="publicConsent"> Saya setuju media ini dibagikan secara publik.</label>
 <button class="sub" id="go">Nyalakan pixel ini</button><div id="msg"></div>
 </section>
 </aside>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../supabase-config.js"></script>
+<script src="../../qfest-backend.js"></script>
 <script>
 const ROWS=["","28-34","15-22,26-35,44-46,60-63","12-22,25-35,42-45,54-78","3-24,28-33,34-35,41-79","3-19,24-27,34-35,40-79","7-19,24-27,38-39,41-77","9-27,37-40,41-72","10-28,39-71","11-27,38-46,49-70,71-72","12-24,38-41,43-46,47-68,70-72","13-24,38-68,71-72","14-24,38-69","17-19,21-22,23-25,38-55,57-61,62-68","18-22,25-27,38-50,51-52,57-60,62-66,71-72","21-28,38-51,58-60,63-66,71-72","23-29,38-52,60-60,62-64,66-70,71-73","23-31,40-51,61-64,66-73","22-32,41-52,62-64,66-69,71-76","22-32,41-51,63-66,72-76","22-31,41-51,67-69,70-74","23-31,41-50,51-51,68-75","24-31,42-48,50-51,65-75","24-31,42-48,64-75","24-29,43-46,65-74","24-28,66-73,78-79","24-27,72-73,77-78","24-26,77-77","24-26",""];
 const CW=80,CH=30,W=240,H=60;
@@ -97,7 +105,7 @@ function blockAt(lo,la){const y=Math.floor((90-la)/2.5);if(y<0||y>=NR)return nul
 const bc=b=>[-180+(b.i+b.s/2)*360/b.n,90-2.5*(b.y+b.s/2)];
 const PAL=["#ffc933","#ff5cb8","#8ef0cf","#a56bff","#ff9f1c"];
 const $=s=>document.querySelector(s),cv=$("#map"),cx=cv.getContext("2d");
-let cw,ch,dpr=1,z0=8,v={z:8,x:0,y:0},rev=0,hov=null,sel=null,cur=null,C={},db=null,assets=null,mem={},real={},cache={};
+let cw,ch,dpr=1,z0=8,v={z:8,x:0,y:0},rev=0,hov=null,sel=null,cur=null,C={},backend=window.QFestBackend,mem={},real={},cache={};
 const key=(x,y)=>x+"_"+y;
 const col=m=>PAL[[...m.name].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PAL.length];
 const wide=()=>innerWidth>700;
@@ -186,35 +194,63 @@ function show(m){cur=[m.x,m.y];sel=null;open("pv");
  fly(m.x,m.y,Math.max(v.z,48))}
 function step(d){const l=list();if(!l.length)return;const i=l.findIndex(m=>m.x===cur[0]&&m.y===cur[1]);show(l[(i+d+l.length)%l.length])}
 $("#pr").onclick=()=>step(-1);$("#nx").onclick=()=>step(1);
-function form(p){sel=p;cur=null;open("pf");$("#where").textContent="Pixel "+p[0]+", "+p[1]+". Klik pixel kosong lain di peta untuk pindah tempat.";$("#msg").textContent="";fly(p[0],p[1],Math.max(v.z,14))}
+function form(p){sel=p;cur=null;open("pf");$("#where").textContent="Pixel "+p[0]+", "+p[1]+". Klik pixel kosong lain di peta untuk pindah tempat.";$("#msg").textContent="";$("#publicConsent").checked=false;fly(p[0],p[1],Math.max(v.z,14))}
 $("#add").onclick=()=>{let p=sel;if(!p){const f=[];BL.forEach(b=>{if(!mem[key(b.i,b.y)])f.push([b.i,b.y])});p=f[Math.random()*f.length|0]}if(p)form(p)};
 $("#go").onclick=async()=>{
  const n=$("#fn").value.trim(),cp=$("#fc").value.trim(),f=$("#ff").files[0],msg=$("#msg");
  if(!n||!cp||!f){msg.textContent="Isi nama, caption, dan pilih foto atau video.";return}
- if(!/^(image|video)\//.test(f.type)){msg.textContent="File harus berupa foto atau video.";return}
+ if(!$("#publicConsent").checked){msg.textContent="Setujui pemberitahuan publik sebelum mengunggah.";return}
+ if(!backend||!backend.configured){msg.textContent="Penyimpanan bersama belum aktif. Unggahan tidak dilakukan agar file tidak hilang.";return}
+ if(!/^(image|video)\//.test(f.type)){msg.textContent="File harus berupa foto atau video yang didukung.";return}
+ const isVideo=f.type.startsWith("video/");
+ if(f.size>(isVideo?25:10)*1024*1024){msg.textContent=isVideo?"Ukuran video maksimal 25 MB.":"Ukuran foto maksimal 10 MB.";return}
  const [x,y]=sel;if(mem[key(x,y)]){msg.textContent="Pixel ini sudah terisi. Pilih pixel lain.";return}
  $("#go").disabled=true;msg.textContent="Mengunggah…";
+ let uploadedPath="",mediaUploaded=false;
  try{
-  let url;if(assets){const r=await assets.upload(f);url=r.url}else url=URL.createObjectURL(f);
-  const d={x,y,name:n,caption:cp,note:$("#fk").value.trim(),type:f.type.startsWith("video")?"video":"image",mediaUrl:url,ts:Date.now()};
-  if(db)await db.doc("memories/"+key(x,y)).set(d);else{real[key(x,y)]=d;merge()}
-  msg.textContent="";["#fc","#ff","#fk"].forEach(s=>$(s).value="");show(d);
- }catch(e){msg.textContent="Gagal mengunggah: "+(e&&e.message||"coba lagi")+". Kamu perlu akses kontributor untuk menambah kenangan."}
- $("#go").disabled=false};
+  const{data:authData,error:authError}=await backend.getCurrentUser();if(authError)throw authError;
+  const user=authData&&authData.user;
+  if(!user){msg.textContent="Login akun QFest diperlukan untuk mengunggah.";requestLogin();return}
+  const extension=(f.name.split(".").pop()||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,10)||(isVideo?"mp4":"jpg");
+  const fileId=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+  uploadedPath=user.id+"/"+fileId+"."+extension;
+  const{error:uploadError}=await backend.uploadMemoryMedia(f,uploadedPath);if(uploadError)throw uploadError;
+  mediaUploaded=true;
+  const{data,error}=await backend.createMemory({
+   x:x,y:y,name:n,caption:cp,note:$("#fk").value.trim(),
+   media_type:isVideo?"video":"image",media_path:uploadedPath,created_by:user.id
+  });
+  if(error)throw new Error("Media sudah terunggah, tetapi catatan globe gagal disimpan: "+error.message);
+  const d=memoryFromRow(data);real[key(x,y)]=d;merge();
+  $("#msg").textContent="";$("#fc").value="";$("#ff").value="";$("#fk").value="";$("#publicConsent").checked=false;
+  setMode("Kenangan tersimpan dan tampil publik.");show(d);
+ }catch(error){
+  msg.textContent=(mediaUploaded?"Media sudah terunggah, tetapi tidak tercatat di globe. ":"Gagal menyimpan kenangan: ")+(error.message||"periksa koneksi lalu coba lagi.");
+ }finally{$("#go").disabled=false}
+};
 function svg(a,b,t){return"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><text x="200" y="175" font-size="90" text-anchor="middle">${t}</text></svg>`)}
 function snap(lo,la){for(let r=0;r<4;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const b=blockAt(lo+dx*2.5,la+dy*2.5);if(b)return[b.i,b.y]}return[0,0]}
 const DEMO=[["Jakarta",106.8,-6.2,"Rafi","Malam pertama QFest","Lampu-lampu kota dan semua orang menunggu pembukaan.","#ff4b4b","#ffd36e","🌆"],["Yogyakarta",110.4,-7.8,"Dewi","Ngopi sebelum sesi","Satu cangkir kecil yang bikin hari panjang terasa ringan.","#7cc4ff","#c3a1ff","☕"],["Denpasar",115.2,-8.7,"Komang","Foto bareng tim","Kami datang dari banyak pulau dan satu meja.","#f2c14e","#f78154","🌺"],["Medan",98.7,3.6,"Siti","Tarian penutup","Tidak ada yang hafal langkahnya, semua tetap ikut.","#5eead4","#3b82f6","💃"],["Makassar",119.4,-5.1,"Andi","Catatan di buku tamu","Satu kalimat dari tiap orang. Ini punyaku.","#ff8fd0","#8b5cf6","📝"],["Jayapura",140.7,-2.5,"Yohanis","Pagi di hari kedua","Kabut tipis, kamera menyala, semangat penuh.","#b6e35a","#22c55e","🌤️"]];
 const demos={};DEMO.forEach((d,i)=>{const[x,y]=snap(d[1],d[2]);demos[key(x,y)]={x,y,name:d[3],caption:d[4],note:d[5],type:"image",mediaUrl:svg(d[6],d[7],d[8]),ts:1760000000000+i*3600000,demo:true}});
-function merge(){mem=Object.keys(real).length?{...real}:{...demos};const n=Object.keys(real).length;$("#cnt").textContent=n+" pixel menyala";draw()}
+function merge(){mem={...demos,...real};const n=Object.keys(real).length;$("#cnt").textContent=n+" kenangan tersimpan · "+Object.keys(demos).length+" contoh";draw()}
 function setMode(t){$("#mode").textContent=t}
-async function init(){
- try{const cl=window.claude;if(cl){db=await cl.use("db");assets=await cl.use("assets")}}catch(e){}
- if(db){setMode("");try{db.collection("memories").onSnapshot(s=>{real={};s.docs.forEach(d=>{const o=d.data();if(o&&o.mediaUrl&&/^(\/_blob\/|https:|blob:)/.test(o.mediaUrl))real[d.id]=o});merge()},()=>{setMode("Tidak bisa memuat data bersama.");merge()})}catch(e){merge()}}
- else{setMode("Mode lokal: unggahan hanya tampil di perangkat ini.");merge()}
- if(db&&!assets)setMode("Unggah file belum tersedia untuk akunmu.");
+function memoryFromRow(row){return{x:row.x,y:row.y,name:row.name,caption:row.caption,note:row.note,type:row.media_type,mediaUrl:backend.getMemoryPublicUrl(row.media_path),ts:Date.parse(row.created_at)}}
+async function loadMemories(){
+ if(!backend||!backend.configured){setMode("Penyimpanan bersama belum aktif; unggahan dinonaktifkan.");merge();return}
+ setMode("Memuat kenangan bersama…");
+ try{
+  const{data,error}=await backend.getMemories();if(error)throw error;
+  real={};(data||[]).forEach(row=>{real[key(row.x,row.y)]=memoryFromRow(row)});
+  merge();const count=Object.keys(real).length;setMode(count?`${count} kenangan publik tersimpan.`:"Galeri publik siap. Belum ada unggahan.");
+ }catch(error){setMode("Gagal memuat galeri: "+(error.message||"periksa koneksi Supabase."));merge()}
+}
+async function init(){merge();await loadMemories()}
+function requestLogin(){
+ if(window.parent!==window&&window.location.origin!=="null")
+  window.parent.postMessage({type:"qfest:request-login"},window.location.origin)
 }
 addEventListener("resize",resize);matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{theme();draw()});
-theme();resize();merge();init();
+theme();resize();init();
 const t0=performance.now();(function r(t){rev=Math.min(W,Math.floor((t-t0)/1100*W));if(rev<W||(spin&&!ptr.size)){if(rev>=W)lam+=.06;draw()}requestAnimationFrame(r)})(t0);
 </script>
 </body>

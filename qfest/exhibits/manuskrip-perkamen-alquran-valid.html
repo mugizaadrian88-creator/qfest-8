@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manuskrip Perkamen Al-Qur'an</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --kertas:#f3e6c8; --kertas-gelap:#e6d2a6; --tinta:#3b2a1a; --tinta-pudar:#6b5338;
+    --emas:#a87a2a; --emas-terang:#d4a64a; --merah:#7a2e1f; --nila:#1f2f5a; --bayang:rgba(59,42,26,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Cormorant Garamond',Georgia,serif;color:var(--tinta);background:#2a1d12;overflow-x:hidden}
+  a{color:var(--merah)}
+  .perkamen{
+    position:relative;max-width:1200px;margin:0 auto;padding:0 16px 80px;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.35), transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(120,80,30,.18), transparent 55%),
+      radial-gradient(ellipse at center, var(--kertas) 55%, var(--kertas-gelap) 100%);
+    box-shadow:0 0 80px rgba(0,0,0,.6) inset, 0 0 40px rgba(0,0,0,.5);
+  }
+  .grid-peta{position:absolute;inset:0;pointer-events:none;opacity:.16;
+    background-image:linear-gradient(var(--tinta-pudar) 1px,transparent 1px),linear-gradient(90deg,var(--tinta-pudar) 1px,transparent 1px);
+    background-size:90px 90px}
+  .sudut{position:absolute;width:70px;height:70px;color:var(--emas);opacity:.8;z-index:1}
+  .sudut.kiri{top:14px;left:14px}.sudut.kanan{top:14px;right:14px;transform:scaleX(-1)}
+
+  header{position:relative;text-align:center;padding:70px 10px 30px}
+  .kompas-besar{width:170px;height:170px;margin:0 auto 18px;animation:putar 60s linear infinite;filter:drop-shadow(0 4px 6px var(--bayang))}
+  @keyframes putar{to{transform:rotate(360deg)}}
+  .arab{font-family:'Amiri',serif;font-size:2.1rem;color:var(--merah);direction:rtl}
+  h1{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(1.9rem,6vw,3.4rem);letter-spacing:.05em;margin:6px 0;text-shadow:1px 1px 0 rgba(255,255,255,.5)}
+  .sub{font-size:clamp(1.05rem,2.6vw,1.35rem);font-style:italic;color:var(--tinta-pudar);max-width:680px;margin:0 auto}
+  .ornamen{display:flex;align-items:center;justify-content:center;gap:14px;margin:24px auto 0;color:var(--emas)}
+  .ornamen span{height:1px;width:min(160px,28vw);background:linear-gradient(90deg,transparent,var(--emas),transparent)}
+
+  h2.bagian{font-family:'Cinzel',serif;text-align:center;font-size:clamp(1.4rem,3.6vw,2rem);margin:60px 0 8px}
+  p.pengantar{text-align:center;font-style:italic;color:var(--tinta-pudar);max-width:640px;margin:0 auto 30px;font-size:1.1rem}
+
+  /* ===== Pengenalan ===== */
+  .tiga{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:10px}
+  .kotak{position:relative;padding:24px 22px;background:#f7ecd2;border:1px solid #c9ad7a;border-radius:6px;
+    box-shadow:0 6px 18px var(--bayang), inset 0 0 30px rgba(150,110,50,.15)}
+  .kotak::before{content:"";position:absolute;inset:8px;border:1px solid rgba(168,122,42,.45);border-radius:3px;pointer-events:none}
+  .kotak svg{width:46px;height:46px;color:var(--emas);margin-bottom:10px}
+  .kotak h3{font-family:'Cinzel',serif;font-size:1.05rem;margin-bottom:8px}
+  .kotak p{font-size:1.07rem;line-height:1.5}
+  .contoh-khat{font-family:'Amiri',serif;font-size:1.6rem;color:var(--merah);direction:rtl;margin-top:8px}
+
+  /* ===== Galeri manuskrip ===== */
+  .manuskrip{
+    display:grid;grid-template-columns:1.05fr 1fr;gap:34px;align-items:center;margin:50px 0;
+  }
+  .manuskrip:nth-of-type(even) .bingkai{order:2}
+  .bingkai{
+    position:relative;padding:14px;background:#3b2a1a;border-radius:4px;
+    box-shadow:0 14px 30px rgba(0,0,0,.35);
+  }
+  .bingkai::after{content:"";position:absolute;inset:6px;border:1px solid var(--emas);pointer-events:none;border-radius:2px}
+  .bingkai .layar{position:relative;background:#1d140c;min-height:240px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in}
+  .bingkai img{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;transition:transform .6s}
+  .bingkai .layar:hover img{transform:scale(1.03)}
+  .gagal{display:none;color:var(--kertas);text-align:center;padding:30px;font-style:italic}
+  .bingkai.error img{display:none}.bingkai.error .gagal{display:block}
+  .bingkai .layar{cursor:zoom-in}
+  .bingkai.error .layar{cursor:default}
+  .kredit{font-size:.82rem;color:#d9c49a;margin-top:8px;font-style:italic;text-align:right}
+  .kredit a{color:var(--emas-terang)}
+  .label-tahun{position:absolute;top:-12px;left:22px;z-index:2;font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.12em;
+    background:var(--merah);color:var(--kertas);padding:5px 12px;border-radius:2px;box-shadow:0 3px 6px var(--bayang)}
+  .info .kategori{font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.18em;color:var(--merah);text-transform:uppercase}
+  .info h3{font-family:'Cinzel',serif;font-size:clamp(1.35rem,3vw,1.8rem);margin:6px 0 2px;line-height:1.25}
+  .info .nama-arab{font-family:'Amiri',serif;font-size:1.35rem;color:var(--tinta-pudar);direction:rtl;text-align:left}
+  .info p{font-size:1.12rem;line-height:1.6;margin-top:12px}
+  .fakta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+  .fakta div{border-left:3px solid var(--emas);padding:6px 10px;background:rgba(255,248,230,.5)}
+  .fakta b{display:block;font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.1em;color:var(--tinta-pudar);text-transform:uppercase}
+  .fakta span{font-size:1.02rem}
+  .tahukah{margin-top:16px;padding:12px 14px;border:1px dashed var(--emas);font-style:italic;font-size:1.05rem;display:flex;gap:10px;align-items:flex-start}
+  .tahukah svg{flex:0 0 22px;color:var(--emas);margin-top:3px}
+  .pemisah{display:flex;justify-content:center;color:var(--emas);opacity:.8}
+
+  /* ===== Linimasa ===== */
+  .linimasa{position:relative;background:rgba(255,248,230,.45);border:2px solid var(--tinta-pudar);outline:1px solid var(--tinta-pudar);outline-offset:5px;padding:26px 18px 20px;border-radius:4px}
+  .lm-baris{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:12px;margin:12px 0}
+  .lm-nama{font-family:'Cinzel',serif;font-size:.85rem;text-align:right}
+  .lm-jalur{position:relative;height:22px;border-bottom:1px dashed rgba(107,83,56,.4)}
+  .lm-bar{position:absolute;top:3px;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--emas),var(--merah));box-shadow:0 2px 4px var(--bayang)}
+  .lm-bar span{position:absolute;left:100%;margin-left:6px;top:-2px;white-space:nowrap;font-size:.88rem;font-style:italic;color:var(--tinta-pudar)}
+  .lm-bar.kanan span{left:auto;right:100%;margin-left:0;margin-right:6px}
+  .lm-skala{display:grid;grid-template-columns:170px 1fr;gap:12px;margin-top:6px}
+  .lm-skala .angka{position:relative;height:20px;font-size:.85rem;color:var(--tinta-pudar)}
+  .lm-skala .angka i{position:absolute;transform:translateX(-50%);font-style:normal}
+  .lm-garis-nabi{position:absolute;top:0;bottom:0;border-left:2px solid var(--nila);opacity:.6}
+  .lm-catatan{font-size:.95rem;font-style:italic;color:var(--tinta-pudar);margin-top:14px;text-align:center}
+
+  /* ===== Lightbox ===== */
+  .lightbox{position:fixed;inset:0;background:rgba(20,12,6,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;flex-direction:column}
+  .lightbox.buka{display:flex}
+  .lightbox img{max-width:100%;max-height:82vh;border:3px solid var(--emas);box-shadow:0 0 40px rgba(0,0,0,.7)}
+  .lightbox p{color:var(--kertas);margin-top:12px;font-style:italic;text-align:center}
+  .lightbox button{position:absolute;top:16px;right:20px;background:none;border:1px solid var(--emas);color:var(--kertas);font-family:'Cinzel';padding:6px 14px;border-radius:20px;cursor:pointer}
+
+  footer{text-align:center;margin-top:50px;font-style:italic;color:var(--tinta-pudar);font-size:.95rem;line-height:1.6}
+
+  @media (max-width:760px){
+    .manuskrip{grid-template-columns:1fr;gap:20px}
+    .manuskrip:nth-of-type(even) .bingkai{order:0}
+    .lm-baris,.lm-skala{grid-template-columns:96px 1fr}
+    .lm-nama{font-size:.7rem}
+    .lm-bar span{font-size:.75rem}
+    .sudut{width:44px;height:44px}
+    .kompas-besar{width:130px;height:130px}
+    .fakta{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){.kompas-besar{animation:none}}
+</style>
+</head>
+<body>
+<div class="perkamen">
+  <div class="grid-peta"></div>
+  <svg class="sudut kiri" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 95 V5 H95"/><path d="M15 85 V15 H85"/><circle cx="15" cy="15" r="6"/><path d="M25 15 Q40 30 25 45"/><path d="M15 25 Q30 40 45 25"/></svg>
+  <svg class="sudut kanan" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 95 V5 H95"/><path d="M15 85 V15 H85"/><circle cx="15" cy="15" r="6"/><path d="M25 15 Q40 30 25 45"/><path d="M15 25 Q30 40 45 25"/></svg>
+
+  <header>
+    <svg class="kompas-besar" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="95" fill="none" stroke="#6b5338" stroke-width="2"/>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#a87a2a"/>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#6b5338" stroke-width=".8" stroke-dasharray="2 4"/>
+      <g transform="rotate(45 100 100)"><polygon points="100,30 108,100 100,170 92,100" fill="#d4a64a" opacity=".7"/><polygon points="30,100 100,92 170,100 100,108" fill="#d4a64a" opacity=".7"/></g>
+      <polygon points="100,18 112,100 100,100" fill="#7a2e1f"/><polygon points="100,18 88,100 100,100" fill="#a3442f"/>
+      <polygon points="100,182 112,100 100,100" fill="#3b2a1a"/><polygon points="100,182 88,100 100,100" fill="#6b5338"/>
+      <polygon points="18,100 100,88 100,100" fill="#3b2a1a"/><polygon points="18,100 100,112 100,100" fill="#6b5338"/>
+      <polygon points="182,100 100,88 100,100" fill="#3b2a1a"/><polygon points="182,100 100,112 100,100" fill="#6b5338"/>
+      <circle cx="100" cy="100" r="9" fill="#f3e6c8" stroke="#3b2a1a" stroke-width="2"/><circle cx="100" cy="100" r="3" fill="#7a2e1f"/>
+      <g font-family="Cinzel,serif" font-size="13" font-weight="700" fill="#3b2a1a" text-anchor="middle"><text x="100" y="12">U</text><text x="100" y="199">S</text><text x="194" y="105">T</text><text x="7" y="105">B</text></g>
+    </svg>
+    <div class="arab">المخطوطات القرآنية على الرق</div>
+    <h1>Manuskrip Perkamen Al-Qur'an</h1>
+    <p class="sub">Menelusuri lembaran-lembaran tertua mushaf yang ditulis di atas kulit hewan, dari Hijaz hingga Samarkand, kini tersimpan di perpustakaan dan museum dunia.</p>
+    <div class="ornamen"><span></span><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg><span></span></div>
+  </header>
+
+  <!-- Pengenalan -->
+  <h2 class="bagian">Sebelum Membuka Lembaran</h2>
+  <p class="pengantar">Tiga hal kecil yang membuat manuskrip-manuskrip ini terasa jauh lebih hidup.</p>
+  <div class="tiga">
+    <div class="kotak">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 8h34l8 8v40H12z"/><path d="M46 8v8h8"/><path d="M20 24h26M20 32h26M20 40h18"/></svg>
+      <h3>Apa itu Perkamen?</h3>
+      <p>Perkamen (<i>raqq</i>) adalah kulit domba, kambing, atau anak sapi yang direndam, dikerok, lalu direntangkan hingga tipis dan kering. Bahannya awet berabad-abad, tetapi mahal: satu mushaf utuh bisa menghabiskan kulit ratusan ekor hewan.</p>
+    </div>
+    <div class="kotak">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M50 6C30 10 18 26 14 46l6 2C26 30 38 18 50 6z"/><path d="M14 46l-4 12 10-8"/></svg>
+      <h3>Khat Hijazi</h3>
+      <p>Gaya tulisan paling awal, ditulis miring ke kanan, tanpa tanda baca harakat dan sering tanpa titik huruf. Dipakai di Makkah dan Madinah pada abad pertama Hijriah.</p>
+      <div class="contoh-khat">بسم الله</div>
+    </div>
+    <div class="kotak">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="8" y="14" width="48" height="36" rx="2"/><path d="M14 40h36M14 40V26M26 40V30M38 40V26M50 40V30"/></svg>
+      <h3>Khat Kufi</h3>
+      <p>Lebih tegak, bersudut, dan memanjang horizontal. Banyak dipakai untuk mushaf mewah berformat melebar sejak abad ke-8 hingga ke-10 Masehi.</p>
+      <div class="contoh-khat" style="letter-spacing:.2em">الرحمن</div>
+    </div>
+  </div>
+
+  <h2 class="bagian">Galeri Manuskrip</h2>
+  <p class="pengantar">Klik gambar untuk memperbesar. Semua foto berasal dari arsip resmi Wikimedia Commons dan museum pemiliknya.</p>
+  <div id="galeri"></div>
+
+  <!-- Linimasa -->
+  <h2 class="bagian">Seberapa Tua? Hasil Uji Karbon</h2>
+  <p class="pengantar">Uji radiokarbon mengukur umur kulit hewannya, bukan saat tintanya ditorehkan. Tulisan bisa dibuat beberapa tahun setelah hewannya disembelih.</p>
+  <div class="linimasa" id="linimasa"></div>
+
+  <footer>
+    ✦ Gambar: Wikimedia Commons (koleksi Cadbury Research Library, The Met, BnF, dll.). Klik tautan “sumber” pada tiap gambar untuk keterangan lisensi. ✦<br>
+    Angka tahun merupakan rentang uji radiokarbon atau perkiraan para ahli naskah, dan sebagian masih diperdebatkan.
+  </footer>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button id="tutup">Tutup ✕</button>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+</div>
+
+<script>
+/* URL langsung ke server file asli Wikimedia Commons (upload.wikimedia.org) + API fallback otomatis */
+const halaman = n => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(n.replace(/ /g,'_'));
+
+const data = [
+  {
+    file:"Birmingham Quran manuscript.jpg",
+    thumb:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Birmingham_Quran_manuscript.jpg/960px-Birmingham_Quran_manuscript.jpg",
+    full:"https://upload.wikimedia.org/wikipedia/commons/3/3c/Birmingham_Quran_manuscript.jpg",
+    label:"± 568 – 645 M", kategori:"Khat Hijazi · Inggris",
+    nama:"Manuskrip Al-Qur'an Birmingham", ar:"مخطوطة برمنغهام",
+    isi:"Hanya dua lembar perkamen yang berisi sebagian Surah Al-Kahfi, Maryam, dan Thaha, tetapi namanya mendunia pada 2015. Uji radiokarbon menunjukkan kulit hewannya berasal dari rentang waktu yang sangat dekat dengan masa Nabi Muhammad ﷺ, sehingga termasuk salah satu naskah Al-Qur'an tertua yang pernah diuji.",
+    fakta:[["Lokasi","Cadbury Research Library, Univ. Birmingham"],["Kode katalog","Mingana 1572a"],["Isi","Sebagian QS 18, 19, 20"],["Bahan","Perkamen, tinta"]],
+    tahukah:"Naskah ini dibeli pada 1930-an oleh Alphonse Mingana dengan dana Edward Cadbury, pengusaha cokelat asal Birmingham, lalu tersimpan hampir seabad sebelum diuji umurnya."
+  },
+  {
+    file:"Sana'a1 Stanford '07 recto.jpg",
+    thumb:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Sana%27a1_Stanford_%2707_recto.jpg/960px-Sana%27a1_Stanford_%2707_recto.jpg",
+    full:"https://upload.wikimedia.org/wikipedia/commons/2/26/Sana%27a1_Stanford_%2707_recto.jpg",
+    label:"± 578 – 669 M", kategori:"Palimpsest · Yaman",
+    nama:"Palimpsest Shan'a", ar:"مخطوطة صنعاء",
+    isi:"Ditemukan pada 1972 ketika pekerja merenovasi loteng Masjid Agung Shan'a dan menemukan tumpukan naskah lama. Keistimewaannya: ini palimpsest, yaitu perkamen yang tulisan pertamanya dihapus lalu ditulisi ulang. Lapisan atas sesuai dengan mushaf Utsmani yang kita baca hari ini, sedangkan lapisan bawah hanya terlihat dengan sinar ultraviolet dan pemindaian khusus.",
+    fakta:[["Lokasi","Dar al-Makhthuthat, Shan'a"],["Kode katalog","DAM 01-27.1"],["Lembar ini","QS Al-Baqarah 265–271"],["Diidentifikasi","1981"]],
+    tahukah:"Lapisan bawah lembar ini (QS Al-Baqarah 191–196) berhasil dibaca kembali di Stanford dengan pencitraan fluoresensi sinar-X.",
+    ekstra:"https://upload.wikimedia.org/wikipedia/commons/3/3e/Sana%27a1_Stanford_%2707_recto_lowertext_image.jpg",
+    ekstraFile:"Sana'a1 Stanford '07 recto lowertext image.jpg"
+  },
+  {
+    file:"Codex Parisino-petropolitanus. first leaf recto.jpg",
+    thumb:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Codex_Parisino-petropolitanus._first_leaf_recto.jpg/960px-Codex_Parisino-petropolitanus._first_leaf_recto.jpg",
+    full:"https://upload.wikimedia.org/wikipedia/commons/5/50/Codex_Parisino-petropolitanus._first_leaf_recto.jpg",
+    label:"Akhir abad ke-7 M", kategori:"Khat Hijazi · Prancis & Rusia",
+    nama:"Codex Parisino-Petropolitanus", ar:"مصحف باريس-بطرسبورغ",
+    isi:"Namanya gabungan dua kota: Paris dan St. Petersburg. Lembaran-lembarannya tercerai-berai ke beberapa perpustakaan, dan baru belakangan para ahli sadar bahwa semuanya berasal dari satu mushaf yang sama. Pakar naskah François Déroche memperkirakan mushaf ini dibuat pada akhir abad ke-7.",
+    fakta:[["Lokasi utama","Bibliothèque nationale de France"],["Kode katalog","BnF Arabe 328(ab)"],["Di Paris","70 lembar"],["Khat","Hijazi"]],
+    tahukah:"Bagian lain naskah ini tersimpan di St. Petersburg, Vatikan, dan London. Satu mushaf, empat negara."
+  },
+  {
+    file:"Folio from the \"Tashkent Qur'an\" MET DP234018.jpg",
+    thumb:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Folio_from_the_%22Tashkent_Qur%27an%22_MET_DP234018.jpg/960px-Folio_from_the_%22Tashkent_Qur%27an%22_MET_DP234018.jpg",
+    full:"https://upload.wikimedia.org/wikipedia/commons/5/59/Folio_from_the_%22Tashkent_Qur%27an%22_MET_DP234018.jpg",
+    label:"Abad ke-8 – 9 M", kategori:"Khat Kufi · Uzbekistan",
+    nama:"Mushaf Samarkand (Tashkent)", ar:"مصحف سمرقند",
+    isi:"Secara tradisi disebut sebagai “Mushaf Utsman”. Mushaf raksasa berkhat Kufi ini lama tersimpan di Samarkand, sempat dibawa ke St. Petersburg, lalu dikembalikan ke Asia Tengah dan kini disimpan di kompleks Hazrati Imam, Tashkent. Kajian ilmiah memperkirakan usianya lebih muda dari masa Khalifah Utsman.",
+    fakta:[["Lokasi","Perpustakaan Hast Imam, Tashkent"],["Ukuran lembar","± 68 × 53 cm"],["Lembar ini","QS Al-Anbiya (The Met)"],["Khat","Kufi"]],
+    tahukah:"Ini termasuk mushaf perkamen terbesar yang masih ada. Satu lembarnya kini dipajang di Metropolitan Museum of Art, New York."
+  },
+  {
+    file:"Folio Blue Quran Met 2004.88.jpg",
+    thumb:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Folio_Blue_Quran_Met_2004.88.jpg/960px-Folio_Blue_Quran_Met_2004.88.jpg",
+    full:"https://upload.wikimedia.org/wikipedia/commons/1/14/Folio_Blue_Quran_Met_2004.88.jpg",
+    label:"Abad ke-9 – 10 M", kategori:"Khat Kufi · Afrika Utara",
+    nama:"Mushaf Biru (Blue Qur'an)", ar:"المصحف الأزرق",
+    isi:"Salah satu mushaf termewah yang pernah dibuat: tinta emas di atas perkamen yang dicelup nila hingga biru tua, dengan penanda ayat dari perak yang kini menghitam. Asal-usulnya masih diperdebatkan, tetapi banyak ahli menduga dibuat di Tunisia, mungkin di Qairawan.",
+    fakta:[["Bahan","Emas & perak di atas perkamen nila"],["Tiap halaman","15 baris"],["Di Qairawan","67 lembar"],["Asal","Mungkin Tunisia"]],
+    tahukah:"Lembarannya kini tersebar di banyak museum dunia. Pada 2018 satu lembar terjual di balai lelang Christie's seharga lebih dari £500.000."
+  }
+];
+
+/* ===== Fungsi resolve URL valid via Wikimedia API jika URL statis terblokir ===== */
+async function resolveWikimediaUrl(fileName, width = 960) {
+  try {
+    const api = `https://commons.wikimedia.org/w/api.php?action=query&titles=File:${encodeURIComponent(fileName)}&prop=imageinfo&iiprop=url&iiurlwidth=${width}&format=json&origin=*`;
+    const res = await fetch(api);
+    const json = await res.json();
+    const pages = json.query.pages;
+    const page = Object.values(pages)[0];
+    if (page && page.imageinfo && page.imageinfo[0]) {
+      return {
+        thumb: page.imageinfo[0].thumburl || page.imageinfo[0].url,
+        full: page.imageinfo[0].url
+      };
+    }
+  } catch (e) {}
+  return null;
+}
+
+/* ===== Render galeri ===== */
+const galeri = document.getElementById('galeri');
+const ikonTahukah = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="12,5 14,12 12,19 10,12" fill="currentColor"/></svg>`;
+const pemisah = `<div class="pemisah"><svg width="120" height="20" viewBox="0 0 120 20" fill="none" stroke="currentColor"><path d="M0 10h48M72 10h48"/><path d="M60 2l6 8-6 8-6-8z" fill="currentColor"/></svg></div>`;
+
+data.forEach((d,i)=>{
+  const s = document.createElement('section');
+  s.className='manuskrip';
+  const caption = `${d.nama}`;
+  s.innerHTML = `
+    <div class="bingkai">
+      <div class="label-tahun">${d.label}</div>
+      <div class="layar" data-src="${d.full}" data-cap="${caption}">
+        <img src="${d.thumb}" alt="${d.nama}" loading="lazy">
+        <div class="gagal">Gambar tidak dapat dimuat.<br><a href="${halaman(d.file)}" target="_blank" rel="noopener">Lihat di Wikimedia Commons</a></div>
+      </div>
+      <div class="kredit">Gambar: <a href="${halaman(d.file)}" target="_blank" rel="noopener">sumber &amp; lisensi</a>${d.ekstra?` · <a href="#" class="lihat-ekstra" data-src="${d.ekstra}" data-file="${d.ekstraFile}">lihat lapisan bawah</a>`:''}</div>
+    </div>
+    <div class="info">
+      <div class="kategori">${d.kategori}</div>
+      <h3>${d.nama}</h3>
+      <div class="nama-arab">${d.ar}</div>
+      <p>${d.isi}</p>
+      <div class="fakta">${d.fakta.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div>
+      <div class="tahukah">${ikonTahukah}<span><b>Tahukah engkau?</b> ${d.tahukah}</span></div>
+    </div>`;
+  galeri.appendChild(s);
+  if(i < data.length-1) galeri.insertAdjacentHTML('beforeend', pemisah);
+
+  const img = s.querySelector('img');
+  const layar = s.querySelector('.layar');
+  let step = 0;
+
+  img.addEventListener('error', async () => {
+    step++;
+    if (step === 1) {
+      img.src = d.full;
+    } else if (step === 2) {
+      const resolved = await resolveWikimediaUrl(d.file, 960);
+      if (resolved) {
+        img.src = resolved.thumb;
+        layar.dataset.src = resolved.full;
+      } else {
+        s.querySelector('.bingkai').classList.add('error');
+      }
+    } else {
+      s.querySelector('.bingkai').classList.add('error');
+    }
+  });
+});
+
+/* ===== Lightbox ===== */
+const lb=document.getElementById('lightbox'), lbImg=document.getElementById('lbImg'), lbCap=document.getElementById('lbCap');
+function buka(src,cap){lbImg.src=src;lbCap.textContent=cap;lb.classList.add('buka')}
+document.querySelectorAll('.layar').forEach(l=>l.addEventListener('click',()=>{
+  if(l.closest('.bingkai').classList.contains('error')) return;
+  buka(l.dataset.src,l.dataset.cap);
+}));
+document.querySelectorAll('.lihat-ekstra').forEach(a=>a.addEventListener('click', async e=>{
+  e.preventDefault();
+  let src = a.dataset.src;
+  const resolved = await resolveWikimediaUrl(a.dataset.file, 1600);
+  if (resolved) src = resolved.full;
+  buka(src,'Lapisan bawah Palimpsest Shan\'a (QS Al-Baqarah 191–196), hasil pencitraan sinar-X');
+}));
+lbImg.addEventListener('error',()=>{lbCap.textContent='Gambar resolusi tinggi tidak dapat dimuat.'});
+function tutup(){lb.classList.remove('buka');lbImg.src=''}
+document.getElementById('tutup').addEventListener('click',tutup);
+lb.addEventListener('click',e=>{if(e.target===lb)tutup()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tutup()});
+
+/* ===== Linimasa uji karbon / perkiraan ===== */
+const MIN=550, MAX=1000;
+const pos = t => ((t-MIN)/(MAX-MIN))*100;
+const lm = [
+  ["Birmingham",568,645,"568–645 (karbon)"],
+  ["Shan'a (lapisan bawah)",578,669,"578–669 (karbon)"],
+  ["Tübingen",649,675,"649–675 (karbon)"],
+  ["Parisino-Petropolitanus",670,700,"akhir abad ke-7 (paleografi)"],
+  ["Topkapi",720,780,"pertengahan abad ke-8 (paleografi)"],
+  ["Samarkand",775,995,"775–995 (karbon)",true],
+  ["Mushaf Biru",850,960,"abad ke-9–10 (perkiraan)",true]
+];
+const box=document.getElementById('linimasa');
+let html='';
+lm.forEach(r=>{
+  html+=`<div class="lm-baris"><div class="lm-nama">${r[0]}</div>
+    <div class="lm-jalur"><div class="lm-garis-nabi" style="left:${pos(632)}%"></div>
+      <div class="lm-bar ${r[4]?'kanan':''}" style="left:${pos(r[1])}%;width:${pos(r[2])-pos(r[1])}%"><span>${r[3]}</span></div>
+    </div></div>`;
+});
+html+=`<div class="lm-skala"><div></div><div class="angka">${[600,700,800,900,1000].map(t=>`<i style="left:${pos(t)}%">${t}</i>`).join('')}</div></div>
+  <p class="lm-catatan">Garis biru tegak = tahun 632 M, wafatnya Nabi Muhammad ﷺ. Tahun dalam Masehi.</p>`;
+box.innerHTML=html;
+</script>
+</body>
+</html>

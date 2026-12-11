@@ -89,8 +89,6 @@
 <!-- Canvas WebGL 3D Fullscreen -->
 <div id="scene-container"></div>
 
-<!-- Layer Label Melayang (NPC & Penanda Zona) -->
-<div id="floating-labels" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
 <button
   id="planetarium-hotspot"
   type="button"
@@ -139,11 +137,6 @@
   </div>
 
   <div class="pointer-events-auto flex items-center gap-2">
-    <button type="button" onclick="toggleLabels()" id="btnToggleLabels"
-      class="bg-navy/85 hover:bg-navy backdrop-blur-md text-paper border border-gold/40 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer shadow-lg hidden sm:inline-flex items-center gap-1.5">
-      <span class="w-2 h-2 rounded-full bg-emerald-400" id="dotLabelStatus"></span>
-      Label Pemandu
-    </button>
     <button type="button" onclick="toggleDrawer(true)"
       class="bg-maroon hover:bg-[#851e37] text-gold-light border border-gold/60 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer shadow-lg flex items-center gap-2">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -290,6 +283,21 @@
   </button>
 </div>
 
+<!-- Wahana interaktif layar penuh di dalam pameran -->
+<div id="exhibitOverlay" class="fixed inset-0 z-[60] hidden bg-navy" role="dialog" aria-modal="true" aria-label="Wahana Interaktif">
+  <iframe
+    id="exhibitFrame"
+    class="absolute inset-0 h-full w-full border-0"
+    title="Wahana Interaktif"
+    allow="fullscreen"
+    loading="lazy"
+  ></iframe>
+  <button type="button" onclick="closeExhibit()"
+    class="fixed right-4 top-4 z-[70] rounded-xl border border-gold/60 bg-navy/90 px-4 py-2 text-sm font-bold text-gold-light shadow-lg hover:bg-maroon">
+    ← Kembali ke Pameran
+  </button>
+</div>
+
 <!-- Modal Interaktif Wahana -->
 <div id="modalOverlay" class="fixed inset-0 bg-navy/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
   <div class="bg-paper border-2 border-gold rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
@@ -347,11 +355,11 @@ const TOUR_STOPS = [
     badge: 'Corner 1 · Kiri Atas',
     title: 'Pojok Botani & Sains Alam',
     shortName: '2. Pojok Botani',
-    desc: 'Sudut tanaman dan panel informasi tentang keanekaragaman hayati serta sains alam.',
-    actionText: 'Jelajahi Pojok Botani',
+    desc: 'Jelajahi model 3D anatomi manusia dan anatomi bunga di Pojok Botani & Sains Alam.',
+    actionText: 'Buka Pameran Anatomi 3D',
     camPos: [-5.5, 2.2, -5.0],
     lookAt: [-11.5, 2.1, -5.5],
-    modalType: 'showcase'
+    modalType: 'botani'
   },
   {
     id: 'mushaf',
@@ -359,11 +367,11 @@ const TOUR_STOPS = [
     badge: 'Corner 2 · Kanan Atas',
     title: 'Galeri Mushaf & Manuskrip',
     shortName: '3. Galeri Mushaf',
-    desc: 'Etalase sejarah penulisan wahyu dari masa sahabat hingga manuskrip mushaf kuno Nusantara.',
-    actionText: 'Jelajahi koleksi mushaf',
+    desc: 'Jelajahi manuskrip perkamen Al-Qur’an dan fakta sejarah Islam di galeri ini.',
+    actionText: 'Buka Galeri Manuskrip',
     camPos: [5.5, 2.2, -5.0],
     lookAt: [11.5, 2.1, -5.5],
-    modalType: 'showcase'
+    modalType: 'manuscripts'
   },
   {
     id: 'booth',
@@ -671,98 +679,13 @@ addBox(6.4, 0.48, 0.75, MAT.wood, 0, 0.24, -14.2);
 addBox(6.4, 0.48, 0.75, MAT.wood, 0, 0.24, -12.6);
 
 // ============================================================================
-// 4. AVATAR / NPC PEMANDU STYLIZED (6 KARAKTER CLEAN/FLAT)
-// ============================================================================
-const npcs = [];
-const labelsContainer = document.getElementById('floating-labels');
-
-function createStylizedNPC({ name, role, x, z, rotY, robeColor, headWear, phase }) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  group.rotation.y = rotY;
-
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c7a5, roughness: 0.7 });
-  const robeMat = new THREE.MeshStandardMaterial({ color: robeColor, roughness: 0.8 });
-  const sashMat = new THREE.MeshStandardMaterial({ color: 0xc99846, roughness: 0.4, metalness: 0.3 });
-
-  // Badan / Jubah
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 1.18, 16), robeMat);
-  body.position.y = 0.59;
-  body.castShadow = true;
-  group.add(body);
-
-  // Selempang Panitia QFEST
-  const sash = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.85, 0.06), sashMat);
-  sash.position.set(0, 0.78, 0.23);
-  sash.rotation.z = 0.45;
-  group.add(sash);
-
-  // Lengan Kiri & Kanan
-  [-0.31, 0.31].forEach(armX => {
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.75, 10), robeMat);
-    arm.position.set(armX, 0.78, 0.05);
-    arm.rotation.x = -0.25;
-    group.add(arm);
-  });
-
-  // Grup Kepala (untuk animasi mengangguk)
-  const headGroup = new THREE.Group();
-  headGroup.position.y = 1.38;
-  group.add(headGroup);
-
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 18), skinMat);
-  head.castShadow = true;
-  headGroup.add(head);
-
-  if (headWear === 'peci') {
-    const peci = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.19, 0.2, 0.16, 18),
-      new THREE.MeshStandardMaterial({ color: 0x0d1021, roughness: 0.85 })
-    );
-    peci.position.y = 0.14;
-    headGroup.add(peci);
-  } else {
-    const hijab = new THREE.Mesh(
-      new THREE.SphereGeometry(0.24, 18, 18),
-      new THREE.MeshStandardMaterial({ color: 0xfaf6f0, roughness: 0.8 })
-    );
-    hijab.position.set(0, 0.02, -0.03);
-    headGroup.add(hijab);
-  }
-
-  scene.add(group);
-
-  // Label HTML Melayang
-  const labelEl = document.createElement('div');
-  labelEl.className = 'absolute -translate-x-1/2 -translate-y-full bg-navy/85 backdrop-blur-xs border border-gold/60 px-2.5 py-1 rounded-xl text-center shadow-lg transition-opacity duration-200';
-  labelEl.innerHTML = `
-    <div class="text-[10px] font-bold text-gold-light leading-tight">${name}</div>
-    <div class="text-[9px] text-slate-300 leading-tight">${role}</div>
-  `;
-  labelsContainer.appendChild(labelEl);
-
-  npcs.push({ group, headGroup, labelEl, phase, worldAnchor: new THREE.Vector3(x, 1.85, z) });
-}
-
-// Pasang 6 NPC di Titik Strategis Tanpa Menghalangi Jalur
-[
-  { name: 'Ust. Salman', role: 'Pemandu Atrium Falak', x: -2.2, z: 2.3, rotY: 0.6, robeColor: 0xfaf6f0, headWear: 'peci', phase: 0.0 },
-  { name: 'Kak Nadia', role: 'Kurator Botani & Sains Alam', x: -12.6, z: -2.6, rotY: 1.3, robeColor: 0x1e3a5f, headWear: 'hijab', phase: 1.1 },
-  { name: 'Ust. Farhan', role: 'Kurator Galeri Mushaf', x: 11.8, z: -2.8, rotY: -1.2, robeColor: 0x6e192e, headWear: 'peci', phase: 2.2 },
-  { name: 'Kak Zahra', role: 'Host Photo Booth', x: -11.2, z: 3.3, rotY: 0.9, robeColor: 0x24589c, headWear: 'hijab', phase: 3.3 },
-  { name: 'Kak Aisyah', role: 'Pemandu Literasi & Tafsir Sains', x: 10.6, z: 3.4, rotY: -0.9, robeColor: 0x4a2c16, headWear: 'hijab', phase: 4.4 },
-  { name: 'Ust. Tariq', role: 'Narator Cerita Nabi', x: -3.2, z: -15.6, rotY: 0.4, robeColor: 0x181d36, headWear: 'peci', phase: 5.5 }
-].forEach(createStylizedNPC);
-
-// ============================================================================
-// 5. SISTEM KONTROL SCROLL-DRIVEN GUIDED 3D TOUR & LOOK-AROUND
+// 4. SISTEM KONTROL SCROLL-DRIVEN GUIDED 3D TOUR & LOOK-AROUND
 // ============================================================================
 let targetProgress = 0.0;
 let currentProgress = 0.0;
 let activeStopIndex = 0;
 let yawOffset = 0.0;
 let pitchOffset = 0.0;
-let labelsVisible = true;
 
 // Render Daftar Wahana di Drawer
 const drawerList = document.getElementById('drawerList');
@@ -930,12 +853,6 @@ function toggleDrawer(open) {
   }
 }
 
-function toggleLabels() {
-  labelsVisible = !labelsVisible;
-  labelsContainer.style.display = labelsVisible ? 'block' : 'none';
-  document.getElementById('dotLabelStatus').className = `w-2 h-2 rounded-full ${labelsVisible ? 'bg-emerald-400' : 'bg-slate-500'}`;
-}
-
 function openPlanetarium() {
   const overlay = document.getElementById('planetariumOverlay');
   overlay.classList.remove('hidden');
@@ -969,6 +886,43 @@ function closeTafsir() {
   document.getElementById('tafsirFrame').src = 'about:blank';
 }
 
+const EXHIBITS = Object.freeze({
+  human: {
+    src: 'qfest/exhibits/anatomi_manusia_3d_interaktif.html',
+    title: 'Anatomi Manusia 3D'
+  },
+  flower: {
+    src: 'qfest/exhibits/Aetheria_Anatomi_Bunga.html',
+    title: 'Anatomi Bunga 3D'
+  },
+  manuscripts: {
+    src: 'qfest/exhibits/manuskrip-perkamen-alquran-valid.html',
+    title: 'Manuskrip Perkamen Al-Qur’an'
+  },
+  history: {
+    src: 'qfest/exhibits/funfact-sejarah-islam.html',
+    title: 'Fun Fact Sejarah Islam'
+  }
+});
+
+function openExhibit(exhibitId) {
+  const exhibit = EXHIBITS[exhibitId];
+  if (!exhibit) {
+    console.error('ID wahana pameran tidak dikenal:', exhibitId);
+    return;
+  }
+  const overlay = document.getElementById('exhibitOverlay');
+  const frame = document.getElementById('exhibitFrame');
+  frame.title = exhibit.title;
+  frame.src = exhibit.src;
+  overlay.classList.remove('hidden');
+}
+
+function closeExhibit() {
+  document.getElementById('exhibitOverlay').classList.add('hidden');
+  document.getElementById('exhibitFrame').src = 'about:blank';
+}
+
 window.addEventListener('message', event => {
   const planetariumFrame = document.getElementById('planetariumFrame');
   const photoBoothFrame = document.getElementById('photoBoothFrame');
@@ -986,7 +940,7 @@ window.addEventListener('message', event => {
 });
 
 // ============================================================================
-// 6. MODAL INTERAKTIF TIAP WAHANA (ATRIUM, KUIS, BIOSKOP)
+// 5. MODAL INTERAKTIF TIAP WAHANA (ATRIUM, BOTANI, KUIS, BIOSKOP)
 // ============================================================================
 let quizScore = 0;
 let quizIndex = 0;
@@ -1045,6 +999,50 @@ function openZoneModal(stop) {
           <div class="font-serif text-lg font-bold text-navy">Pojok Literasi &amp; Bioskop</div>
           <p class="text-xs text-slate-600 mt-1">Kuis interaktif dan kitab Tafsir Sains melalui ikon buku pada rak.</p>
         </div>
+      </div>
+    `;
+  } else if (stop.modalType === 'botani') {
+    body.innerHTML = `
+      <p class="text-sm text-slate-700 leading-relaxed">
+        Pilih model 3D untuk menjelajahi struktur tubuh dan kehidupan tumbuhan.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button type="button" onclick="openExhibit('human')"
+          class="text-left rounded-2xl bg-navy text-paper p-5 border-2 border-gold/50 hover:border-maroon hover:-translate-y-1 transition">
+          <span class="text-3xl" aria-hidden="true">🫀</span>
+          <span class="block font-serif text-xl font-bold text-gold-light mt-3">Anatomi Manusia 3D</span>
+          <span class="block text-xs text-slate-300 mt-1">Kenali rangka, organ, dan sistem tubuh manusia.</span>
+          <span class="inline-block mt-4 text-xs font-bold text-gold-light">Buka model →</span>
+        </button>
+        <button type="button" onclick="openExhibit('flower')"
+          class="text-left rounded-2xl bg-navy text-paper p-5 border-2 border-gold/50 hover:border-maroon hover:-translate-y-1 transition">
+          <span class="text-3xl" aria-hidden="true">🌸</span>
+          <span class="block font-serif text-xl font-bold text-gold-light mt-3">Anatomi Bunga 3D</span>
+          <span class="block text-xs text-slate-300 mt-1">Jelajahi bagian bunga dan struktur botani secara interaktif.</span>
+          <span class="inline-block mt-4 text-xs font-bold text-gold-light">Buka model →</span>
+        </button>
+      </div>
+    `;
+  } else if (stop.modalType === 'manuscripts') {
+    body.innerHTML = `
+      <p class="text-sm text-slate-700 leading-relaxed">
+        Telusuri koleksi manuskrip Al-Qur’an dan kisah sejarah Islam melalui dua wahana interaktif.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button type="button" onclick="openExhibit('manuscripts')"
+          class="text-left rounded-2xl bg-navy text-paper p-5 border-2 border-gold/50 hover:border-maroon hover:-translate-y-1 transition">
+          <span class="text-3xl" aria-hidden="true">📜</span>
+          <span class="block font-serif text-xl font-bold text-gold-light mt-3">Manuskrip Perkamen Al-Qur’an</span>
+          <span class="block text-xs text-slate-300 mt-1">Lihat manuskrip, informasi koleksi, dan sumber gambarnya.</span>
+          <span class="inline-block mt-4 text-xs font-bold text-gold-light">Buka galeri →</span>
+        </button>
+        <button type="button" onclick="openExhibit('history')"
+          class="text-left rounded-2xl bg-navy text-paper p-5 border-2 border-gold/50 hover:border-maroon hover:-translate-y-1 transition">
+          <span class="text-3xl" aria-hidden="true">🏛️</span>
+          <span class="block font-serif text-xl font-bold text-gold-light mt-3">Fun Fact Sejarah Islam</span>
+          <span class="block text-xs text-slate-300 mt-1">Jelajahi fakta dan kisah sejarah Islam.</span>
+          <span class="inline-block mt-4 text-xs font-bold text-gold-light">Buka wahana →</span>
+        </button>
       </div>
     `;
   } else if (stop.modalType === 'literasi') {
@@ -1148,9 +1146,8 @@ function closeModal() {
 }
 
 // ============================================================================
-// 7. ANIMATION LOOP & RESIZE
+// 6. ANIMATION LOOP & RESIZE
 // ============================================================================
-const tempVec = new THREE.Vector3();
 const planetariumWorldPosition = new THREE.Vector3();
 const planetariumHotspot = document.getElementById('planetarium-hotspot');
 const photoBoothWorldPosition = new THREE.Vector3();
@@ -1167,28 +1164,6 @@ function animate(time) {
   orbitRing1.rotation.z = tSec * 0.6;
   orbitRing2.rotation.x = -0.55 + Math.sin(tSec * 0.8) * 0.15;
   orbitRing2.rotation.y = tSec * 0.5;
-
-  // Animasi Idle NPC & Proyeksi Label Melayang 2D
-  npcs.forEach(npc => {
-    npc.headGroup.rotation.x = Math.sin(tSec * 1.8 + npc.phase) * 0.08;
-    npc.headGroup.rotation.y = Math.cos(tSec * 1.1 + npc.phase) * 0.12;
-    npc.group.position.y = Math.sin(tSec * 2.2 + npc.phase) * 0.015;
-
-    if (labelsVisible) {
-      tempVec.copy(npc.worldAnchor);
-      tempVec.project(camera);
-      const isBehind = tempVec.z > 1.0;
-      const dist = camera.position.distanceTo(npc.worldAnchor);
-      if (isBehind || dist > 15.5) {
-        npc.labelEl.style.opacity = '0';
-      } else {
-        const sx = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
-        const sy = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
-        npc.labelEl.style.transform = `translate(-50%, -100%) translate(${sx}px, ${sy}px)`;
-        npc.labelEl.style.opacity = dist > 12 ? String(Math.max(0, (15.5 - dist) / 3.5)) : '1';
-      }
-    }
-  });
 
   // Gerak Kamera Mulus Mengikuti Progress Scroll
   currentProgress += (targetProgress - currentProgress) * 0.08;

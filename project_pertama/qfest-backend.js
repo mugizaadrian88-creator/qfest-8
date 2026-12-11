@@ -45,6 +45,37 @@
         .eq('user_id', userId)
         .order('created_at', { ascending: true });
     },
+    getMemories: function () {
+      return requireClient()
+        .from('memories')
+        .select('x, y, name, caption, note, media_type, media_path, created_by, created_at')
+        .order('created_at', { ascending: true });
+    },
+    uploadMemoryMedia: function (file, path) {
+      return requireClient()
+        .storage
+        .from('qfest-memories')
+        .upload(path, file, {
+          cacheControl: '3600',
+          contentType: file.type,
+          upsert: false
+        });
+    },
+    getMemoryPublicUrl: function (path) {
+      return requireClient()
+        .storage
+        .from('qfest-memories')
+        .getPublicUrl(path)
+        .data
+        .publicUrl;
+    },
+    createMemory: function (memory) {
+      return requireClient()
+        .from('memories')
+        .insert(memory)
+        .select('x, y, name, caption, note, media_type, media_path, created_by, created_at')
+        .single();
+    },
     sendEmailOtp: function (email, metadata) {
       return requireClient().auth.signInWithOtp({
         email: email,

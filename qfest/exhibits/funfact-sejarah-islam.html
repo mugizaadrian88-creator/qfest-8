@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khazanah Fakta Sejarah Islam</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --kertas:#f3e6c8;
+    --kertas-gelap:#e6d2a6;
+    --tinta:#3b2a1a;
+    --tinta-pudar:#6b5338;
+    --emas:#a87a2a;
+    --emas-terang:#d4a64a;
+    --merah:#7a2e1f;
+    --hijau:#2f4f3a;
+    --bayang:rgba(59,42,26,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Cormorant Garamond',Georgia,serif;
+    color:var(--tinta);
+    background:#2a1d12;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  /* ===== Latar perkamen ===== */
+  .perkamen{
+    position:relative;
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 16px 80px;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.35), transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(120,80,30,.18), transparent 55%),
+      radial-gradient(ellipse at center, var(--kertas) 55%, var(--kertas-gelap) 100%);
+    box-shadow:0 0 80px rgba(0,0,0,.6) inset, 0 0 40px rgba(0,0,0,.5);
+  }
+  .grid-peta{
+    position:absolute;inset:0;pointer-events:none;opacity:.18;
+    background-image:
+      linear-gradient(var(--tinta-pudar) 1px, transparent 1px),
+      linear-gradient(90deg, var(--tinta-pudar) 1px, transparent 1px);
+    background-size:90px 90px;
+  }
+
+  /* ===== Header ===== */
+  header{
+    position:relative;text-align:center;padding:70px 10px 40px;
+  }
+  .kompas-besar{
+    width:190px;height:190px;margin:0 auto 18px;
+    animation:putar 60s linear infinite;
+    filter:drop-shadow(0 4px 6px var(--bayang));
+  }
+  @keyframes putar{to{transform:rotate(360deg)}}
+  .arab{
+    font-family:'Amiri',serif;font-size:2rem;color:var(--merah);direction:rtl;
+  }
+  h1{
+    font-family:'Cinzel',serif;font-weight:700;
+    font-size:clamp(2rem,6vw,3.6rem);letter-spacing:.06em;
+    color:var(--tinta);margin:6px 0;
+    text-shadow:1px 1px 0 rgba(255,255,255,.5);
+  }
+  .sub{
+    font-size:clamp(1.05rem,2.6vw,1.35rem);font-style:italic;color:var(--tinta-pudar);
+    max-width:640px;margin:0 auto;
+  }
+  .ornamen{
+    display:flex;align-items:center;justify-content:center;gap:14px;margin:26px auto 0;
+    color:var(--emas);
+  }
+  .ornamen span{height:1px;width:min(160px,28vw);background:linear-gradient(90deg,transparent,var(--emas),transparent)}
+
+  /* ===== Peta dekoratif ===== */
+  .peta-wrap{
+    position:relative;margin:10px auto 40px;max-width:980px;
+    border:2px solid var(--tinta-pudar);outline:1px solid var(--tinta-pudar);outline-offset:5px;
+    background:rgba(255,248,230,.35);border-radius:4px;
+  }
+  .peta-wrap svg{display:block;width:100%;height:auto}
+  .peta-label{
+    position:absolute;bottom:10px;right:14px;font-style:italic;font-size:.95rem;color:var(--tinta-pudar);
+  }
+  .titik{cursor:pointer}
+  .titik circle.denyut{animation:denyut 2.2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+  @keyframes denyut{0%{opacity:.8;transform:scale(.6)}100%{opacity:0;transform:scale(2.4)}}
+  .titik:hover text{fill:var(--merah)}
+
+  /* ===== Filter ===== */
+  .filter{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 34px;
+  }
+  .filter button, .btn{
+    font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:.05em;
+    background:transparent;color:var(--tinta);
+    border:1.5px solid var(--tinta-pudar);padding:9px 16px;border-radius:30px;cursor:pointer;
+    transition:.25s;
+  }
+  .filter button:hover,.btn:hover{background:rgba(168,122,42,.15)}
+  .filter button.aktif{background:var(--tinta);color:var(--kertas);border-color:var(--tinta)}
+
+  /* ===== Kartu ===== */
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:26px;
+  }
+  .kartu{perspective:1200px;height:380px;cursor:pointer}
+  .kartu.sembunyi{display:none}
+  .dalam{
+    position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.7,.2,1);
+    transform-style:preserve-3d;
+  }
+  .kartu.balik .dalam{transform:rotateY(180deg)}
+  .sisi{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:6px;padding:24px 22px;display:flex;flex-direction:column;
+    background:
+      radial-gradient(ellipse at top left, rgba(255,255,255,.5), transparent 60%),
+      #f7ecd2;
+    border:1px solid #c9ad7a;
+    box-shadow:0 6px 18px var(--bayang), inset 0 0 30px rgba(150,110,50,.18);
+  }
+  .sisi::before{
+    content:"";position:absolute;inset:8px;border:1px solid rgba(168,122,42,.5);border-radius:3px;pointer-events:none;
+  }
+  .depan{align-items:center;justify-content:center;text-align:center}
+  .depan .ikon{width:78px;height:78px;margin-bottom:16px;color:var(--emas)}
+  .kategori{
+    font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.18em;color:var(--merah);text-transform:uppercase;
+  }
+  .depan h3{font-family:'Cinzel',serif;font-size:1.25rem;margin:8px 0 4px;line-height:1.3}
+  .depan .nama-arab{font-family:'Amiri',serif;font-size:1.3rem;color:var(--tinta-pudar);direction:rtl}
+  .depan .tahun{font-style:italic;color:var(--tinta-pudar);margin-top:4px}
+  .depan .hook{margin-top:16px;font-size:1.12rem;line-height:1.4}
+  .petunjuk{
+    margin-top:auto;font-size:.85rem;font-style:italic;color:var(--emas);display:flex;align-items:center;gap:6px;
+  }
+  .belakang{transform:rotateY(180deg);background:
+      radial-gradient(ellipse at bottom right, rgba(120,80,30,.15), transparent 60%),
+      #f1e2c0;}
+  .belakang h4{font-family:'Cinzel',serif;font-size:1rem;color:var(--merah);margin-bottom:10px;
+    border-bottom:1px dashed var(--emas);padding-bottom:8px}
+  .belakang p{font-size:1.06rem;line-height:1.5;overflow:auto}
+  .belakang .catatan{margin-top:auto;padding-top:10px;font-size:.88rem;font-style:italic;color:var(--tinta-pudar)}
+
+  /* ===== Fakta acak ===== */
+  .acak{
+    margin:60px auto 0;max-width:760px;text-align:center;padding:34px 26px;position:relative;
+    border-top:2px double var(--tinta-pudar);border-bottom:2px double var(--tinta-pudar);
+  }
+  .acak h2{font-family:'Cinzel',serif;font-size:1.5rem;margin-bottom:12px}
+  #teksAcak{font-size:1.3rem;font-style:italic;line-height:1.5;min-height:3em;transition:opacity .4s}
+  .acak .btn{margin-top:18px;display:inline-flex;align-items:center;gap:8px}
+
+  footer{text-align:center;margin-top:50px;font-style:italic;color:var(--tinta-pudar);font-size:.95rem}
+
+  /* sudut ornamen */
+  .sudut{position:absolute;width:70px;height:70px;color:var(--emas);opacity:.8}
+  .sudut.kiri{top:14px;left:14px}
+  .sudut.kanan{top:14px;right:14px;transform:scaleX(-1)}
+
+  @media (max-width:600px){
+    header{padding-top:50px}
+    .kompas-besar{width:140px;height:140px}
+    .sudut{width:44px;height:44px}
+    .kartu{height:400px}
+    .peta-label{font-size:.8rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .kompas-besar,.titik circle.denyut{animation:none}
+    .dalam{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="perkamen">
+  <div class="grid-peta"></div>
+
+  <!-- Ornamen sudut -->
+  <svg class="sudut kiri" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M5 95 V5 H95"/><path d="M15 85 V15 H85"/><circle cx="15" cy="15" r="6"/><path d="M25 15 Q40 30 25 45"/><path d="M15 25 Q30 40 45 25"/>
+  </svg>
+  <svg class="sudut kanan" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M5 95 V5 H95"/><path d="M15 85 V15 H85"/><circle cx="15" cy="15" r="6"/><path d="M25 15 Q40 30 25 45"/><path d="M15 25 Q30 40 45 25"/>
+  </svg>
+
+  <header>
+    <!-- Kompas mawar angin -->
+    <svg class="kompas-besar" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="95" fill="none" stroke="#6b5338" stroke-width="2"/>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#a87a2a" stroke-width="1"/>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#6b5338" stroke-width=".8" stroke-dasharray="2 4"/>
+      <g stroke="#6b5338" stroke-width="1">
+        <line x1="100" y1="5" x2="100" y2="14"/><line x1="100" y1="186" x2="100" y2="195"/>
+        <line x1="5" y1="100" x2="14" y2="100"/><line x1="186" y1="100" x2="195" y2="100"/>
+      </g>
+      <!-- titik antara -->
+      <g transform="rotate(45 100 100)">
+        <polygon points="100,30 108,100 100,170 92,100" fill="#d4a64a" opacity=".7"/>
+        <polygon points="30,100 100,92 170,100 100,108" fill="#d4a64a" opacity=".7"/>
+      </g>
+      <!-- titik utama -->
+      <polygon points="100,18 112,100 100,100" fill="#7a2e1f"/>
+      <polygon points="100,18 88,100 100,100" fill="#a3442f"/>
+      <polygon points="100,182 112,100 100,100" fill="#3b2a1a"/>
+      <polygon points="100,182 88,100 100,100" fill="#6b5338"/>
+      <polygon points="18,100 100,88 100,100" fill="#3b2a1a"/>
+      <polygon points="18,100 100,112 100,100" fill="#6b5338"/>
+      <polygon points="182,100 100,88 100,100" fill="#3b2a1a"/>
+      <polygon points="182,100 100,112 100,100" fill="#6b5338"/>
+      <circle cx="100" cy="100" r="9" fill="#f3e6c8" stroke="#3b2a1a" stroke-width="2"/>
+      <circle cx="100" cy="100" r="3" fill="#7a2e1f"/>
+      <g font-family="Cinzel,serif" font-size="13" font-weight="700" fill="#3b2a1a" text-anchor="middle">
+        <text x="100" y="12" dy="0">U</text>
+        <text x="100" y="199">S</text>
+        <text x="194" y="105">T</text>
+        <text x="7" y="105">B</text>
+      </g>
+    </svg>
+
+    <div class="arab">تاريخ الحضارة الإسلامية</div>
+    <h1>Khazanah Fakta Sejarah Islam</h1>
+    <p class="sub">Catatan pelayaran menembus zaman: kisah para ilmuwan, penjelajah, insinyur, dan pemimpin Muslim yang jarang diceritakan.</p>
+    <div class="ornamen"><span></span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg>
+    <span></span></div>
+  </header>
+
+  <!-- Peta dekoratif -->
+  <div class="peta-wrap">
+    <svg viewBox="0 0 980 420" id="peta">
+      <defs>
+        <pattern id="ombak" width="40" height="14" patternUnits="userSpaceOnUse">
+          <path d="M0 7 Q10 0 20 7 T40 7" fill="none" stroke="#6b5338" stroke-width=".6" opacity=".35"/>
+        </pattern>
+      </defs>
+      <rect width="980" height="420" fill="url(#ombak)"/>
+      <!-- garis lintang bujur -->
+      <g stroke="#6b5338" stroke-width=".6" opacity=".35" stroke-dasharray="3 5">
+        <line x1="0" y1="105" x2="980" y2="105"/><line x1="0" y1="210" x2="980" y2="210"/><line x1="0" y1="315" x2="980" y2="315"/>
+        <line x1="196" y1="0" x2="196" y2="420"/><line x1="392" y1="0" x2="392" y2="420"/><line x1="588" y1="0" x2="588" y2="420"/><line x1="784" y1="0" x2="784" y2="420"/>
+      </g>
+      <!-- daratan gaya kuno (sederhana, bukan skala) -->
+      <g fill="#e2cb98" stroke="#6b5338" stroke-width="1.4">
+        <path d="M60 80 Q120 40 210 60 Q260 70 300 110 Q330 150 300 175 Q270 160 240 175 Q200 190 170 170 Q120 175 95 150 Q55 120 60 80Z"/>
+        <path d="M150 215 Q210 195 280 210 Q330 225 345 280 Q350 330 310 380 Q280 405 250 390 Q225 350 205 320 Q170 290 150 255Z"/>
+        <path d="M330 95 Q420 55 520 70 Q620 60 720 90 Q800 115 820 160 Q790 200 730 205 Q690 240 640 225 Q600 260 560 230 Q520 245 480 215 Q430 210 400 180 Q360 160 345 130Z"/>
+        <path d="M770 260 Q800 245 840 262 Q860 280 835 292 Q800 300 775 285Z"/>
+        <path d="M860 300 Q895 290 925 305 Q930 320 900 325 Q870 322 860 300Z"/>
+        <path d="M720 300 Q745 292 760 305 Q750 318 728 314Z"/>
+      </g>
+      <!-- rute pelayaran -->
+      <g fill="none" stroke="#7a2e1f" stroke-width="1.6" stroke-dasharray="6 6" opacity=".75">
+        <path d="M120 175 Q260 240 450 200 Q600 270 820 275"/>
+        <path d="M720 160 Q700 240 790 275 Q840 300 890 312"/>
+      </g>
+      <!-- kapal kecil -->
+      <g transform="translate(520 260)" fill="#3b2a1a">
+        <path d="M-14 0 H14 L9 7 H-9Z"/><line x1="0" y1="0" x2="0" y2="-18" stroke="#3b2a1a" stroke-width="1.4"/><path d="M1 -17 L12 -5 H1Z"/>
+      </g>
+      <!-- titik lokasi -->
+      <g id="titikTitik" font-family="Cinzel,serif" font-size="12" fill="#3b2a1a"></g>
+      <!-- kompas kecil -->
+      <g transform="translate(905 70)">
+        <circle r="36" fill="#f3e6c8" stroke="#6b5338"/>
+        <polygon points="0,-32 6,0 0,0" fill="#7a2e1f"/><polygon points="0,-32 -6,0 0,0" fill="#a3442f"/>
+        <polygon points="0,32 6,0 -6,0" fill="#3b2a1a"/>
+        <polygon points="-32,0 0,-5 0,5" fill="#6b5338"/><polygon points="32,0 0,-5 0,5" fill="#6b5338"/>
+        <text y="-38" text-anchor="middle" font-family="Cinzel" font-size="11" fill="#3b2a1a">U</text>
+      </g>
+      <text x="30" y="400" font-family="Cormorant Garamond" font-style="italic" font-size="15" fill="#6b5338">Mare Incognitum</text>
+    </svg>
+    <div class="peta-label">Klik titik di peta untuk membuka kisahnya</div>
+  </div>
+
+  <!-- Filter -->
+  <div class="filter" id="filter">
+    <button class="aktif" data-k="semua">Semua</button>
+    <button data-k="teknik">Teknik &amp; Militer</button>
+    <button data-k="sains">Sains</button>
+    <button data-k="penjelajah">Penjelajah &amp; Peta</button>
+    <button data-k="tokoh-wanita">Tokoh Perempuan</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="acak">
+    <h2>Tahukah Engkau?</h2>
+    <p id="teksAcak">Tekan tombol di bawah untuk mengambil satu fakta dari peti harta.</p>
+    <button class="btn" id="btnAcak">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="12,5 14,12 12,19 10,12" fill="currentColor"/></svg>
+      Fakta Acak
+    </button>
+  </section>
+
+  <footer>
+    ✦ Disusun sebagai bacaan ringan. Beberapa angka (jarak, jumlah bangunan) adalah perkiraan sejarawan. ✦
+  </footer>
+</div>
+
+<script>
+/* ===== Ikon SVG ===== */
+const ikon = {
+  meriam:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="10" y="20" width="38" height="14" rx="7" transform="rotate(-18 29 27)"/><circle cx="22" cy="44" r="10"/><circle cx="22" cy="44" r="3"/><path d="M46 14l6-3M48 20l7 0M46 26l6 3"/></svg>`,
+  aljabar:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="8" y="8" width="48" height="48" rx="4"/><path d="M18 24h12M24 18v12M36 24h10M18 42l10-6M18 36l10 6M36 39h10M36 45h10"/></svg>`,
+  universitas:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M8 54h48M12 54V30M52 54V30M22 54V34M32 54V34M42 54V34"/><path d="M6 30h52L32 10z"/><path d="M28 10V5h8"/></svg>`,
+  optik:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 32s10-16 28-16 28 16 28 16-10 16-28 16S4 32 4 32z"/><circle cx="32" cy="32" r="8"/><path d="M32 4v6M32 54v6"/></svg>`,
+  peta:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 14l16-6 20 6 16-6v42l-16 6-20-6-16 6z"/><path d="M22 8v42M42 14v42"/><path d="M28 28l4 4 6-8" stroke-linecap="round"/></svg>`,
+  kompas:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="32" cy="32" r="26"/><polygon points="32,10 38,32 32,54 26,32" fill="currentColor" fill-opacity=".25"/><circle cx="32" cy="32" r="3" fill="currentColor"/></svg>`,
+  sayap:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M32 30C22 18 10 16 4 18c6 4 8 10 10 16 6-2 12-2 18-4zM32 30c10-12 22-14 28-12-6 4-8 10-10 16-6-2-12-2-18-4z"/><circle cx="32" cy="34" r="4"/><path d="M32 38v16"/></svg>`,
+  roda:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="32" cy="32" r="12"/><circle cx="32" cy="32" r="4"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.6 5.6M44.8 44.8l5.6 5.6M13.6 50.4l5.6-5.6M44.8 19.2l5.6-5.6"/></svg>`,
+  astrolab:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="32" cy="36" r="22"/><circle cx="32" cy="36" r="14"/><path d="M32 14V6M28 6h8M14 36h36M32 36l14-10"/><circle cx="32" cy="36" r="2" fill="currentColor"/></svg>`,
+  pena:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M50 6C30 10 18 26 14 46l6 2C26 30 38 18 50 6z"/><path d="M14 46l-4 12 10-8M22 34h10"/></svg>`,
+  kapal:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 42h52l-8 12H14z"/><path d="M32 42V6M32 8l18 28H32M32 14L16 36h16"/><path d="M4 60q6-4 12 0t12 0 12 0 12 0 12 0"/></svg>`,
+  kubah:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M14 40a18 18 0 0136 0z"/><path d="M32 22v-8M30 10a3 3 0 104 0"/><path d="M10 40h44v14H10zM6 54h52M8 54V20M56 54V20M8 20l-2-6h4zM56 20l-2-6h4z"/></svg>`,
+  bumi:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="32" cy="32" r="24"/><ellipse cx="32" cy="32" rx="10" ry="24"/><path d="M8 32h48M12 20h40M12 44h40"/></svg>`
+};
+
+/* ===== Data fakta ===== */
+const fakta = [
+  {k:"teknik", lbl:"Teknik & Militer", ik:"meriam", nama:"Muhammad Al-Fatih", ar:"محمد الفاتح", th:"1432 – 1481 M",
+   hook:"Sultan penakluk Konstantinopel yang ternyata \"anak teknik\".",
+   judul:"Sultan yang Belajar Teknik",
+   isi:"Sejak kecil Mehmed II dididik ulama besar seperti Syekh Aaq Syamsuddin dan Mulla al-Kurani. Selain ilmu agama, ia mendalami matematika, astronomi, dan ilmu teknik militer. Ia ikut mengarahkan pembuatan meriam raksasa bersama insinyur Orban, dan dikabarkan turut menghitung lintasan tembakan. Pada April 1453, di usia 21 tahun, puluhan kapal ditarik lewat jalur darat melewati bukit Galata dalam satu malam agar bisa masuk ke Teluk Tanduk Emas.",
+   cat:"Ia juga dikenal menguasai beberapa bahasa.", x:470,y:110, lok:"Konstantinopel"},
+  {k:"sains", lbl:"Matematika", ik:"aljabar", nama:"Al-Khawarizmi", ar:"الخوارزمي", th:"± 780 – 850 M",
+   hook:"Setiap kali kamu memakai aplikasi, ada namanya di sana.",
+   judul:"Dari Nama Menjadi \"Algoritma\"",
+   isi:"Ilmuwan Baitul Hikmah, Baghdad, ini menulis kitab al-Mukhtashar fi Hisab al-Jabr wal-Muqabalah. Kata \"al-jabr\" dari judulnya menjadi \"aljabar\", sementara namanya yang dilatinkan menjadi Algoritmi lalu \"algoritma\", istilah inti dalam dunia pemrograman komputer hari ini.",
+   cat:"Ia juga berperan mempopulerkan angka Hindu-Arab ke dunia.", x:560,y:150, lok:"Baghdad"},
+  {k:"tokoh-wanita", lbl:"Pendidikan", ik:"universitas", nama:"Fatimah al-Fihri", ar:"فاطمة الفهرية", th:"Abad ke-9 M",
+   hook:"Universitas tertua di dunia yang masih berjalan didirikan oleh seorang perempuan Muslim.",
+   judul:"Pendiri Al-Qarawiyyin",
+   isi:"Tahun 859 M, Fatimah al-Fihri menggunakan harta warisannya untuk membangun Masjid al-Qarawiyyin di kota Fes, Maroko. Lembaga ini berkembang menjadi pusat pendidikan dan oleh UNESCO serta Guinness World Records disebut sebagai lembaga pendidikan tertua yang masih beroperasi.",
+   cat:"Konon ia berpuasa selama masa pembangunan masjid.", x:120,y:140, lok:"Fes"},
+  {k:"sains", lbl:"Fisika & Optik", ik:"optik", nama:"Ibnu al-Haitsam", ar:"ابن الهيثم", th:"965 – 1040 M",
+   hook:"Ia membuktikan bahwa kita melihat karena cahaya masuk ke mata.",
+   judul:"Bapak Optik Modern",
+   isi:"Dalam Kitab al-Manazhir, Ibnu al-Haitsam membantah teori lama bahwa mata memancarkan sinar. Ia melakukan percobaan dengan ruang gelap berlubang kecil (kamera obscura) dan menekankan pentingnya eksperimen untuk menguji teori, cikal bakal metode ilmiah.",
+   cat:"Banyak karyanya ditulis saat ia berada dalam tahanan rumah di Kairo.", x:430,y:175, lok:"Kairo"},
+  {k:"penjelajah", lbl:"Kartografi", ik:"peta", nama:"Al-Idrisi", ar:"الإدريسي", th:"1100 – 1165 M",
+   hook:"Petanya digambar dengan arah selatan di bagian atas.",
+   judul:"Tabula Rogeriana",
+   isi:"Atas permintaan Raja Roger II dari Sisilia, al-Idrisi menyusun peta dunia dan kitab geografi Nuzhat al-Musytaq (1154). Peta ini dipakai sebagai rujukan selama berabad-abad. Sesuai kebiasaan kartografer Muslim saat itu, arah selatan diletakkan di atas.",
+   cat:"Konon peta besarnya juga diukir pada piringan perak.", x:300,y:120, lok:"Sisilia"},
+  {k:"penjelajah", lbl:"Penjelajah", ik:"kompas", nama:"Ibnu Battuta", ar:"ابن بطوطة", th:"1304 – 1369 M",
+   hook:"Berangkat untuk berhaji, pulang hampir 30 tahun kemudian.",
+   judul:"Penjelajah Terjauh Abad Pertengahan",
+   isi:"Dari Tangier, Maroko, ia berangkat tahun 1325 dan berkelana sekitar 29 tahun, menempuh perkiraan lebih dari 117.000 km melintasi Afrika, Timur Tengah, India, Cina, hingga Samudra Pasai di Sumatra. Kisahnya dibukukan dalam kitab ar-Rihlah.",
+   cat:"Ia mencatat Sultan Samudra Pasai sebagai raja yang alim dan dermawan.", x:840,y:275, lok:"Samudra Pasai"},
+  {k:"teknik", lbl:"Penerbangan", ik:"sayap", nama:"Abbas ibn Firnas", ar:"عباس بن فرناس", th:"810 – 887 M",
+   hook:"Mencoba terbang lebih dari 600 tahun sebelum sketsa Da Vinci.",
+   judul:"Manusia Bersayap dari Cordoba",
+   isi:"Ilmuwan Andalusia ini dikisahkan membuat sayap dari kerangka kayu dan bulu, lalu meluncur dari ketinggian. Ia bertahan cukup lama di udara meski mendarat dengan keras, dan menyadari bahwa ia lupa membuat \"ekor\" untuk mendarat.",
+   cat:"Sebuah kawah di Bulan dinamai menurut namanya.", x:170,y:105, lok:"Cordoba"},
+  {k:"teknik", lbl:"Mesin & Robotika", ik:"roda", nama:"Al-Jazari", ar:"الجزري", th:"1136 – 1206 M",
+   hook:"Rancangan robotnya sudah ada di abad ke-12.",
+   judul:"Insinyur Mesin Otomatis",
+   isi:"Dalam kitab tentang pengetahuan alat-alat mekanik (1206), al-Jazari mendokumentasikan sekitar 50 mesin lengkap dengan gambar, termasuk pompa air, jam gajah yang terkenal, dan boneka otomatis penyaji minuman. Ia memakai mekanisme seperti poros engkol yang kini ada di mesin kendaraan.",
+   cat:"Jam Gajahnya memadukan unsur budaya India, Persia, Yunani, dan Cina.", x:520,y:120, lok:"Diyarbakir"},
+  {k:"tokoh-wanita", lbl:"Astronomi", ik:"astrolab", nama:"Maryam al-Ijliya", ar:"مريم الإسطرلابي", th:"Abad ke-10 M",
+   hook:"Perempuan pembuat \"GPS\" zaman kuno.",
+   judul:"Ahli Astrolab dari Aleppo",
+   isi:"Maryam al-Ijliya bekerja di istana Saifuddaulah di Aleppo sebagai pembuat astrolab, alat untuk menentukan waktu, posisi bintang, dan arah kiblat. Kerajinannya dikenal sangat presisi pada masanya.",
+   cat:"Sebuah asteroid (7060 Al-'Ijliya) dinamai untuk menghormatinya.", x:500,y:140, lok:"Aleppo"},
+  {k:"sains", lbl:"Kedokteran", ik:"pena", nama:"Ibnu Sina", ar:"ابن سينا", th:"980 – 1037 M",
+   hook:"Bukunya diajarkan di kampus Eropa selama ratusan tahun.",
+   judul:"Al-Qanun fi ath-Thibb",
+   isi:"Ensiklopedia kedokteran karya Ibnu Sina diterjemahkan ke bahasa Latin dan menjadi buku rujukan di universitas Eropa hingga sekitar abad ke-17. Ia sudah membahas penularan penyakit dan pentingnya karantina.",
+   cat:"Konon ia telah hafal Al-Qur'an sejak usia sekitar 10 tahun.", x:640,y:110, lok:"Bukhara"},
+  {k:"penjelajah", lbl:"Pelayaran", ik:"kapal", nama:"Laksamana Cheng Ho", ar:"تشنغ خه", th:"1371 – 1433 M",
+   hook:"Laksamana Muslim dengan armada raksasa yang singgah di Nusantara.",
+   judul:"Tujuh Pelayaran Besar",
+   isi:"Cheng Ho (Zheng He), Muslim dari Yunnan, memimpin tujuh pelayaran dinasti Ming antara 1405–1433 hingga ke pesisir Afrika Timur. Armadanya singgah di berbagai pelabuhan Nusantara seperti Palembang dan Semarang.",
+   cat:"Jejaknya dikenang lewat Klenteng Sam Poo Kong di Semarang.", x:880,y:310, lok:"Semarang"},
+  {k:"sains", lbl:"Geodesi", ik:"bumi", nama:"Al-Biruni", ar:"البيروني", th:"973 – 1048 M",
+   hook:"Mengukur ukuran Bumi hanya bermodal gunung dan trigonometri.",
+   judul:"Mengukur Jari-Jari Bumi",
+   isi:"Al-Biruni mengamati sudut ufuk dari puncak sebuah gunung, lalu dengan trigonometri menghitung jari-jari Bumi. Hasilnya hanya selisih kecil dibanding perhitungan modern, metode yang cerdas tanpa harus berjalan jauh.",
+   cat:"Ia juga menulis kajian mendalam tentang budaya India.", x:690,y:150, lok:"Ghazni"},
+  {k:"teknik", lbl:"Arsitektur", ik:"kubah", nama:"Mimar Sinan", ar:"معمار سنان", th:"± 1490 – 1588 M",
+   hook:"Arsitek dengan ratusan karya, dari masjid sampai jembatan.",
+   judul:"Arsitek Agung Utsmani",
+   isi:"Mimar Sinan merancang ratusan bangunan, termasuk masjid, madrasah, jembatan, dan pemandian. Ia menganggap Masjid Selimiye di Edirne sebagai karya puncaknya, dengan kubah raksasa yang tampak ringan melayang.",
+   cat:"Ia awalnya adalah insinyur di korps Janissary.", x:455,y:95, lok:"Edirne"}
+];
+
+/* ===== Render kartu ===== */
+const grid = document.getElementById('grid');
+fakta.forEach((f,i)=>{
+  const el = document.createElement('div');
+  el.className='kartu'; el.dataset.k=f.k; el.id='kartu'+i;
+  el.innerHTML = `
+    <div class="dalam">
+      <div class="sisi depan">
+        <div class="ikon">${ikon[f.ik]}</div>
+        <div class="kategori">${f.lbl}</div>
+        <h3>${f.nama}</h3>
+        <div class="nama-arab">${f.ar}</div>
+        <div class="tahun">${f.th}</div>
+        <p class="hook">${f.hook}</p>
+        <div class="petunjuk">↻ Ketuk untuk membalik</div>
+      </div>
+      <div class="sisi belakang">
+        <h4>${f.judul}</h4>
+        <p>${f.isi}</p>
+        <div class="catatan">✦ ${f.cat}</div>
+      </div>
+    </div>`;
+  el.addEventListener('click',()=>el.classList.toggle('balik'));
+  grid.appendChild(el);
+});
+
+/* ===== Titik di peta ===== */
+const ns='http://www.w3.org/2000/svg';
+const gTitik=document.getElementById('titikTitik');
+fakta.forEach((f,i)=>{
+  const g=document.createElementNS(ns,'g'); g.setAttribute('class','titik');
+  g.innerHTML=`<circle class="denyut" cx="${f.x}" cy="${f.y}" r="6" fill="#7a2e1f"/>
+    <circle cx="${f.x}" cy="${f.y}" r="5" fill="#7a2e1f" stroke="#f3e6c8" stroke-width="1.5"/>
+    <title>${f.nama} — ${f.lok}</title>`;
+  g.addEventListener('click',()=>{
+    setFilter('semua');
+    const k=document.getElementById('kartu'+i);
+    k.scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(()=>k.classList.add('balik'),600);
+  });
+  gTitik.appendChild(g);
+});
+
+/* ===== Filter ===== */
+const tombol=document.querySelectorAll('#filter button');
+function setFilter(k){
+  tombol.forEach(b=>b.classList.toggle('aktif',b.dataset.k===k));
+  document.querySelectorAll('.kartu').forEach(c=>{
+    c.classList.toggle('sembunyi', k!=='semua' && c.dataset.k!==k);
+  });
+}
+tombol.forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.k)));
+
+/* ===== Fakta acak ===== */
+const teks=document.getElementById('teksAcak');
+let terakhir=-1;
+document.getElementById('btnAcak').addEventListener('click',()=>{
+  let n; do{n=Math.floor(Math.random()*fakta.length)}while(n===terakhir); terakhir=n;
+  teks.style.opacity=0;
+  setTimeout(()=>{teks.innerHTML=`<strong>${fakta[n].nama}</strong>: ${fakta[n].hook}`;teks.style.opacity=1},350);
+});
+</script>
+</body>
+</html>

@@ -336,7 +336,7 @@ tailwind.config = {
     <a href="#timeline" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Timeline</a>
     <a href="#playground" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Digital Playground</a>
     <a href="#webinar" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Webinar</a>
-    <a href="#gallery" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Living Canvas</a>
+    <a href="#gallery" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Interactive Voxel</a>
     <a href="#venue" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Venue & Contact</a>
     <a href="../qfest/index.html" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Halaman Resmi</a>
   </div>
@@ -479,13 +479,10 @@ tailwind.config = {
     </div>
   </div>
 
-  <div id="sticker-sibika" class="web-anchor sticker-card relative sm:absolute right-0 sm:right-10 top-auto sm:top-[30%] z-20 w-full max-w-[190px] mx-auto sm:mx-0 rotate-3">
-    <div class="bg-[#F6F5F0] text-[#111111] p-2.5 rounded-xl border-2 border-white shadow-xl">
-      <div class="bg-[#0A30D8] text-white rounded-lg p-2.5 text-center border border-[#111111]">
-        <div class="text-[8.5px] font-monoLabel uppercase tracking-wider text-qcyan">Say hello to Si Bika</div>
-        <div class="my-1.5 mx-auto w-12 h-12 rounded-full bg-qyellow text-qblue-deep flex items-center justify-center font-black text-lg border-2 border-[#111111]">ب</div>
-      </div>
-      <div class="mt-2 bg-white border border-[#111111]/20 p-2 rounded-lg text-[11px] leading-snug italic text-[#111111]">
+  <div id="sticker-qfest-logo" class="web-anchor sticker-card relative self-end mr-4 sm:absolute sm:right-10 sm:top-[30%] z-20 w-36 sm:w-44 mx-0 rotate-3">
+    <div class="bg-[#0A30D8]/70 backdrop-blur-sm p-2 rounded-xl border border-white/40 shadow-xl">
+      <img src="assets/logo-qfest-ceria.png" alt="Logo 3D QFest Keren Ceria" width="2172" height="724" class="block w-full h-auto">
+      <div class="mt-1.5 bg-white border border-[#111111]/20 p-2 rounded-lg text-[10px] leading-snug italic text-[#111111]">
         “Berakar pada Al-Qur’an, Tangguh di Era Digital.”
       </div>
     </div>
@@ -674,86 +671,21 @@ tailwind.config = {
     </div>
   </div>
 </section>
-<!-- ============ [SECTION BARU] LIVING CANVAS (PIXEL ART) ============ -->
-<section id="gallery" class="py-20 bg-[#032596]/60 border-y border-white/10 relative overflow-hidden">
+<!-- ============ [SECTION 07] INTERACTIVE VOXEL ============ -->
+<section id="gallery" class="py-14 sm:py-20 bg-[#032596]/60 border-y border-white/10 relative overflow-hidden">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-    <div class="mb-12">
-      <span class="inline-block px-3 py-1 rounded-full bg-qmagenta/20 border border-qmagenta/40 text-qcyan font-monoLabel text-xs font-bold uppercase mb-4">07 — Living Canvas</span>
-      <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight mb-4">Gallery & Kontribusi Peserta</h2>
-      <p class="text-white/70 max-w-2xl">Ruang pamer kolektif. Setiap karya yang diupload ke Creative Island akan muncul di sini sebagai bagian dari Living Canvas Q-Fest 8.</p>
+    <div class="mb-8 text-center">
+      <span class="inline-block px-3 py-1 rounded-full bg-qmagenta/20 border border-qmagenta/40 text-qcyan font-monoLabel text-xs font-bold uppercase mb-4">07 — Interactive Voxel</span>
+      <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight mb-4">QFest Keren Voxel Sandbox</h2>
+      <p class="text-white/70 max-w-2xl mx-auto">Klik logo untuk menjatuhkan blok voxel, tarik blok untuk menggerakkannya, lalu coba gravitasi dan ledakan.</p>
     </div>
-
-    <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-qcyan/40 relative">
-      <div class="absolute top-4 right-4 px-3 py-1 rounded-full bg-qyellow/20 text-qyellow text-[10px] font-monoLabel font-bold tracking-wider">COMING SOON • LIVE SIMULATION</div>
-      
-      <div class="flex flex-col lg:flex-row gap-8">
-        <!-- Canvas Area -->
-        <div class="flex-1">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h3 class="font-display font-bold text-xl text-white">Pixel Kaligrafi Wall</h3>
-              <p class="text-xs text-white/60 font-monoLabel">Klik pixel putih untuk mewarnai • progres kanvas tersimpan di browser</p>
-            </div>
-            <div class="flex gap-2">
-              <button onclick="resetCanvas()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-qmagenta text-xs font-bold cursor-pointer transition">Reset</button>
-              <button onclick="fillRandom()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-qcyan hover:text-qblue-deep text-xs font-bold cursor-pointer transition">Random Fill</button>
-            </div>
-          </div>
-          
-          <div class="bg-[#020E3D] rounded-2xl p-4 border border-white/10">
-            <div id="pixel-canvas" class="grid gap-0 mx-auto" style="grid-template-columns: repeat(32, 1fr); max-width: 480px;"></div>
-          </div>
-          
-          <div class="flex flex-wrap gap-2 mt-4">
-            <button onclick="setColor('#00E5FF')" class="w-8 h-8 rounded-full bg-[#00E5FF] border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="Cyan"></button>
-            <button onclick="setColor('#FF007A')" class="w-8 h-8 rounded-full bg-[#FF007A] border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="Magenta"></button>
-            <button onclick="setColor('#FFE033')" class="w-8 h-8 rounded-full bg-[#FFE033] border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="Yellow"></button>
-            <button onclick="setColor('#2CE69B')" class="w-8 h-8 rounded-full bg-[#2CE69B] border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="Mint"></button>
-            <button onclick="setColor('#8854FF')" class="w-8 h-8 rounded-full bg-[#8854FF] border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="Purple"></button>
-            <button onclick="setColor('#FFFFFF')" class="w-8 h-8 rounded-full bg-white border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="White (Eraser)"></button>
-          </div>
-        </div>
-
-        <!-- Stats Panel -->
-        <div class="lg:w-80">
-          <div class="bg-gradient-to-br from-[#0B42E8] via-[#4C24B8] to-[#FF007A] rounded-2xl p-6 border border-white/25">
-            <p class="font-monoLabel text-[11px] uppercase text-qcyan mb-2">LIVE STATS</p>
-            <div class="space-y-4">
-              <div>
-                <div class="flex justify-between items-baseline mb-1">
-                  <span class="text-sm text-white/80">Total Pixel Terwarnai</span>
-                  <span id="pixel-count" class="font-display font-black text-2xl text-qyellow">0</span>
-                </div>
-                <div class="h-2 rounded-full bg-white/20 overflow-hidden">
-                  <div id="pixel-progress" class="h-full rounded-full bg-qyellow transition-all duration-300" style="width:0%"></div>
-                </div>
-                <p class="text-[10px] text-white/60 mt-1">Target: 512 pixel (32×16 grid)</p>
-              </div>
-              
-              <div class="grid grid-cols-2 gap-3">
-                <div class="bg-white/10 rounded-xl p-3 text-center">
-                  <div class="font-display font-black text-xl text-qcyan" id="artist-count">24</div>
-                  <p class="text-[10px] text-white/70">Artists</p>
-                </div>
-                <div class="bg-white/10 rounded-xl p-3 text-center">
-                  <div class="font-display font-black text-xl text-qmint" id="xp-earned">0 XP</div>
-                  <p class="text-[10px] text-white/70">Your XP</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-4 glass-card rounded-2xl p-4">
-            <p class="text-xs text-white/80 mb-2"><strong class="text-qcyan">Cara Main:</strong></p>
-            <ul class="text-[11px] text-white/70 space-y-1">
-              <li>1. Pilih warna dari palet di bawah canvas</li>
-              <li>2. Klik pixel putih untuk mewarnai</li>
-              <li>3. Selesaikan misi yang tervalidasi untuk mengumpulkan XP akun.</li>
-              <li>4. Karya tersimpan di browser (simulasi)</li>
-            </ul>
-          </div>
-        </div>
-      </div>
+    <div class="overflow-hidden rounded-3xl border-2 border-qcyan/40 shadow-2xl bg-[#040817]">
+      <iframe
+        src="games/creative/qfest-keren-interactive-voxel.html"
+        title="QFest Keren Interactive Voxel Sandbox"
+        class="block w-full h-[680px] sm:h-[780px] lg:h-[820px] border-0"
+        loading="lazy"
+      ></iframe>
     </div>
   </div>
 </section>
@@ -1067,7 +999,7 @@ tailwind.config = {
           <li><a href="#about" class="text-white/60 hover:text-qcyan transition">About Q-Fest</a></li>
           <li><a href="#events" class="text-white/60 hover:text-qcyan transition">Official Events</a></li>
           <li><a href="#playground" class="text-white/60 hover:text-qcyan transition">Digital Playground</a></li>
-          <li><a href="#gallery" class="text-white/60 hover:text-qcyan transition">Living Canvas</a></li>
+          <li><a href="#gallery" class="text-white/60 hover:text-qcyan transition">Interactive Voxel</a></li>
         </ul>
       </div>
 

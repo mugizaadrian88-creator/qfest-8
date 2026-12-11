@@ -64,6 +64,7 @@ function closeRegisterModal() {
   if (!registerModal) return;
   registerModal.classList.add('hidden');
   registerModal.classList.remove('flex');
+  registerModal.style.zIndex = '';
 }
 
 if (registerModal) {
@@ -506,7 +507,7 @@ function seedInitialCabinetWebs() {
   const sectionRect = labSection.getBoundingClientRect();
   const word = document.getElementById('cabinet-hero-word');
   const radio = document.getElementById('radio-widget');
-  const mascot = document.getElementById('sticker-sibika');
+  const logo = document.getElementById('sticker-qfest-logo');
   if (!word) return;
   const wordRect = word.getBoundingClientRect();
   const x1 = wordRect.left - sectionRect.left + wordRect.width * 0.22;
@@ -522,8 +523,8 @@ function seedInitialCabinetWebs() {
     const rect = radio.getBoundingClientRect();
     addStrand(rect.right - sectionRect.left - 10, rect.top - sectionRect.top + 36, x1, y2, 22);
   }
-  if (mascot) {
-    const rect = mascot.getBoundingClientRect();
+  if (logo) {
+    const rect = logo.getBoundingClientRect();
     addStrand(x3, y2, rect.left - sectionRect.left + 14, rect.top - sectionRect.top + 28, 22);
   }
   updateWebCounter();
@@ -866,105 +867,6 @@ if (donasiBar) {
     });
   }, { threshold: 0.4 });
   dObs.observe(donasiBar);
-  /* ================= PIXEL CANVAS (LIVING CANVAS) ================= */
-const CANVAS_SIZE = 32;
-const CANVAS_HEIGHT = 16;
-let currentColor = '#00E5FF';
-let pixelData = [];
-let pixelCount = 0;
-
-function initPixelCanvas() {
-  const canvas = document.getElementById('pixel-canvas');
-  if (!canvas) return;
-  
-  // Load saved data or create new
-  const saved = localStorage.getItem('qfest8_pixel_canvas');
-  if (saved) {
-    pixelData = JSON.parse(saved);
-  } else {
-    pixelData = Array(CANVAS_SIZE * CANVAS_HEIGHT).fill('#FFFFFF');
-    // Pre-fill some pixels (simulasi karya peserta lain)
-    for (let i = 0; i < 80; i++) {
-      const idx = Math.floor(Math.random() * pixelData.length);
-      const colors = ['#00E5FF', '#FF007A', '#FFE033', '#2CE69B', '#8854FF'];
-      pixelData[idx] = colors[Math.floor(Math.random() * colors.length)];
-    }
-  }
-  
-  canvas.style.gridTemplateColumns = `repeat(${CANVAS_SIZE}, 1fr)`;
-  canvas.innerHTML = '';
-  
-  pixelData.forEach((color, idx) => {
-    const pixel = document.createElement('div');
-    pixel.className = 'aspect-square cursor-pointer transition-all duration-150 hover:scale-110';
-    pixel.style.backgroundColor = color;
-    pixel.style.border = '1px solid rgba(255,255,255,0.1)';
-    pixel.addEventListener('click', () => paintPixel(idx, pixel));
-    canvas.appendChild(pixel);
-  });
-  
-  updatePixelStats();
-}
-
-function paintPixel(idx, element) {
-  if (pixelData[idx] !== '#FFFFFF' && pixelData[idx] !== currentColor) {
-    // Pixel sudah berwarna, tidak bisa ditimpa (kecuali pakai eraser putih)
-    return;
-  }
-  
-  pixelData[idx] = currentColor;
-  element.style.backgroundColor = currentColor;
-  
-  if (currentColor !== '#FFFFFF') {
-    pixelCount++;
-    updatePixelStats();
-    savePixelCanvas();
-  }
-}
-
-function setColor(color) {
-  currentColor = color;
-}
-
-function resetCanvas() {
-  if (confirm('Reset semua pixel ke putih?')) {
-    pixelData = Array(CANVAS_SIZE * CANVAS_HEIGHT).fill('#FFFFFF');
-    pixelCount = 0;
-    initPixelCanvas();
-    localStorage.removeItem('qfest8_pixel_canvas');
-  }
-}
-
-function fillRandom() {
-  const colors = ['#00E5FF', '#FF007A', '#FFE033', '#2CE69B', '#8854FF'];
-  for (let i = 0; i < 20; i++) {
-    const idx = Math.floor(Math.random() * pixelData.length);
-    if (pixelData[idx] === '#FFFFFF') {
-      pixelData[idx] = colors[Math.floor(Math.random() * colors.length)];
-      pixelCount++;
-    }
-  }
-  initPixelCanvas();
-  savePixelCanvas();
-}
-
-function updatePixelStats() {
-  const total = CANVAS_SIZE * CANVAS_HEIGHT;
-  const filled = pixelData.filter(c => c !== '#FFFFFF').length;
-  const percentage = (filled / total) * 100;
-  
-  document.getElementById('pixel-count').textContent = filled;
-  document.getElementById('pixel-progress').style.width = percentage + '%';
-  document.getElementById('xp-earned').textContent = xp + ' XP';
-}
-
-function savePixelCanvas() {
-  localStorage.setItem('qfest8_pixel_canvas', JSON.stringify(pixelData));
-}
-
-/* ================= INIT ================= */
-// Tambahkan ini di baris paling bawah script
-initPixelCanvas();
 }
 
 /* ================= ISLAND WAHANA MODAL ================= */
@@ -1171,6 +1073,12 @@ window.addEventListener('message', (event) => {
   const localFileOrigin = window.location.protocol === 'file:' && event.origin === 'null';
   if (!sameOrigin && !localFileOrigin) return;
   if (event.source !== brainGameFrame.contentWindow || !event.data) return;
+  if (event.data.type === 'qfest:request-login'
+      && brainGameFrame.dataset.wahana === 'Peta Kenangan QFest') {
+    registerModal.style.zIndex = '120';
+    openRegisterModal();
+    return;
+  }
   if (event.data.type === 'qfest:xp:html-express-mission'
       && brainGameFrame.dataset.wahana === 'HTML Express'
       && typeof event.data.missionId === 'string'

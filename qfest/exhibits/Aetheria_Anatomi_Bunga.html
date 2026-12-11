@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aetheria — Interactive 3D Botanical Studio & Anatomi Bunga</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050508;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f8fafc;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    .font-serif-title {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 16px rgba(255, 255, 255, 1);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: none;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .glass-panel {
+      background: rgba(14, 16, 24, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+    .glass-pill {
+      background: rgba(14, 16, 24, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 4px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
+
+    /* Pin Anotasi Anatomi 3D */
+    .anatomy-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      transition: opacity 0.3s ease, transform 0.2s ease;
+      z-index: 15;
+    }
+    .anatomy-pin.hidden-pin {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .pin-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #fb7185;
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.9);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .pin-dot::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      animation: ping-slow 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .anatomy-pin:hover .pin-dot,
+    .anatomy-pin.active-pin .pin-dot {
+      transform: scale(1.3);
+      background: #fb7185;
+      border-color: #ffffff;
+    }
+    @keyframes ping-slow {
+      75%, 100% {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+    .pin-tag {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      background: rgba(12, 14, 22, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #f8fafc;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .anatomy-pin:hover .pin-tag,
+    .anatomy-pin.active-pin .pin-tag {
+      background: rgba(251, 113, 133, 0.25);
+      border-color: rgba(251, 113, 133, 0.7);
+      transform: translateY(-50%) translateX(2px);
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="relative w-screen h-screen overflow-hidden select-none">
+
+  <div id="canvas-container" class="fixed inset-0 w-full h-full z-0"></div>
+  <div class="pointer-events-none fixed inset-0 z-10 bg-[radial-gradient(circle_at_center,transparent_45%,rgba(3,4,7,0.72)_100%)]"></div>
+
+  <!-- Layer Label 3D Anatomi Bunga -->
+  <div id="anatomy-labels-layer" class="fixed inset-0 pointer-events-none z-15 overflow-hidden"></div>
+
+  <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between p-4 sm:p-6 pointer-events-none">
+    <div id="brand-header" class="pointer-events-auto transition-all duration-500 ease-out">
+      <div class="flex items-center gap-2.5">
+        <span id="status-dot" class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185] transition-colors duration-500"></span>
+        <span class="text-[11px] uppercase tracking-[0.25em] text-white/60 font-medium">Botanical Anatomy Studio</span>
+      </div>
+      <h1 class="font-serif-title text-2xl sm:text-3xl tracking-tight text-white/95 mt-0.5 drop-shadow-sm">
+        Aetheria <span class="italic font-normal text-white/70 text-xl sm:text-2xl">Bloom</span>
+      </h1>
+    </div>
+
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button id="btn-toggle-anatomy" title="Tampilkan / Sembunyikan Label Anatomi" class="glass-pill bg-rose-500/20 border-rose-400/40 hover:bg-rose-500/30 active:scale-95 transition-all duration-200 rounded-full px-3.5 py-2 sm:px-4 sm:py-2 flex items-center gap-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(251,113,133,0.25)]">
+        <svg class="w-3.5 h-3.5 text-rose-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+        </svg>
+        <span id="anatomy-btn-label">Label Anatomi: ON</span>
+      </button>
+
+      <button id="btn-hero-bloom" title="Mekarkan atau Kuncupkan Bunga" class="glass-pill hover:bg-white/20 active:scale-95 transition-all duration-200 rounded-full px-3.5 py-2 sm:px-4 sm:py-2 flex items-center gap-2 text-xs font-semibold text-white border border-white/25">
+        <span id="hero-bloom-icon" class="text-sm leading-none">🌸</span>
+        <span id="hero-bloom-label">Mekarkan</span>
+      </button>
+
+      <button id="btn-reset-cam" title="Reset Camera View" class="glass-pill hover:bg-white/15 active:scale-95 transition-all duration-200 rounded-full p-2.5 sm:px-3.5 sm:py-2 flex items-center gap-2 text-xs font-medium text-white/85">
+        <svg class="w-4 h-4 text-white/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <span class="hidden sm:inline">Center</span>
+      </button>
+
+      <button id="btn-toggle-ui" title="Toggle Interface" class="glass-pill hover:bg-white/15 active:scale-95 transition-all duration-200 rounded-full p-2.5 sm:px-4 sm:py-2 flex items-center gap-2 text-xs font-medium text-white/90 shadow-lg">
+        <svg id="icon-eye-open" class="w-4 h-4 text-white/85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <svg id="icon-eye-closed" class="w-4 h-4 text-white/85 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+        </svg>
+        <span id="toggle-ui-label" class="hidden sm:inline">Hide UI</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Panel Penjelasan Detail Anatomi Bunga (Kiri) -->
+  <section id="anatomy-card" class="fixed top-20 left-4 sm:top-24 sm:left-6 z-20 w-[calc(100vw-2rem)] sm:w-80 glass-panel rounded-2xl p-4 sm:p-5 transition-all duration-500 ease-out">
+    <div class="flex items-center justify-between mb-2.5">
+      <span class="text-[10px] uppercase tracking-[0.2em] font-semibold text-rose-300 flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+        Struktur & Fungsi Bagian
+      </span>
+      <span id="anatomy-latin" class="text-[11px] italic font-serif-title text-white/65">Corolla</span>
+    </div>
+
+    <h2 id="anatomy-title" class="font-serif-title text-xl text-white font-semibold tracking-tight mb-1.5">
+      Mahkota Bunga (Petal)
+    </h2>
+
+    <p id="anatomy-desc" class="text-xs leading-relaxed text-white/80 mb-3.5">
+      Bagian bunga yang paling mencolok dengan warna cerah dan aroma khas. Berfungsi menarik perhatian serangga penyerbuk (polinator) sekaligus melindungi organ reproduksi di bagian dalam bunga.
+    </p>
+
+    <div class="pt-3 border-t border-white/10">
+      <div class="text-[10px] uppercase tracking-wider text-white/50 font-semibold mb-2">Pilih Bagian Anatomi:</div>
+      <div id="anatomy-pills" class="flex flex-wrap gap-1.5"></div>
+    </div>
+  </section>
+
+  <div id="interaction-hint" class="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-20 pointer-events-none transition-opacity duration-500 hidden md:flex items-center gap-2.5 glass-pill rounded-full px-3.5 py-1.5 text-[11px] text-white/65">
+    <span class="inline-block w-1.5 h-1.5 rounded-full bg-white/50 animate-pulse"></span>
+    <span>Klik titik label pada bunga untuk melihat penjelasan anatomi &bull; Drag untuk memutar</span>
+  </div>
+
+  <!-- Panel Kontrol Simulasi (Kanan) -->
+  <aside id="control-panel" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:w-80 z-20 glass-panel rounded-2xl p-4 sm:p-5 transition-all duration-500 ease-out max-h-[56vh] sm:max-h-[84vh] overflow-y-auto custom-scroll">
+    
+    <div class="mb-4">
+      <button id="btn-panel-bloom" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-500/80 via-pink-500/80 to-amber-500/80 hover:from-rose-500 hover:to-amber-500 active:scale-[0.98] transition-all duration-200 border border-white/25 shadow-lg flex items-center justify-center gap-2 text-xs font-semibold tracking-wide text-white">
+        <span id="panel-bloom-icon" class="text-sm">🌸</span>
+        <span id="panel-bloom-label">Mekarkan Bunga (Buka)</span>
+      </button>
+    </div>
+
+    <div class="mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <label class="text-[11px] uppercase tracking-wider font-semibold text-white/60">Spesies Bunga</label>
+        <span id="species-badge" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/10 text-white/80">Sacred Lotus</span>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 bg-black/30 p-1 rounded-xl border border-white/5">
+        <button data-species="lotus" class="species-btn active-species py-1.5 px-2 rounded-lg text-xs font-medium transition-all duration-200 bg-white/15 text-white shadow-sm">Lotus</button>
+        <button data-species="rose" class="species-btn py-1.5 px-2 rounded-lg text-xs font-medium transition-all duration-200 text-white/60 hover:text-white hover:bg-white/5">Velvet Rose</button>
+        <button data-species="lily" class="species-btn py-1.5 px-2 rounded-lg text-xs font-medium transition-all duration-200 text-white/60 hover:text-white hover:bg-white/5">Star Lily</button>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <label class="text-[11px] uppercase tracking-wider font-semibold text-white/60">Palet Warna</label>
+        <span id="palette-name" class="text-[11px] text-white/75 font-medium">Sunset Rose</span>
+      </div>
+      <div class="grid grid-cols-4 gap-2">
+        <button data-palette="sunset" title="Sunset Rose" class="palette-btn group relative flex flex-col items-center gap-1 p-1.5 rounded-xl bg-white/10 border border-white/25 transition-all">
+          <span class="w-6 h-6 rounded-full shadow-inner" style="background: linear-gradient(135deg, #ff3366 0%, #ff9966 100%);"></span>
+          <span class="text-[10px] text-white/90 font-medium">Sunset</span>
+        </button>
+        <button data-palette="biolum" title="Neon Bioluminescent" class="palette-btn group relative flex flex-col items-center gap-1 p-1.5 rounded-xl bg-white/5 border border-transparent hover:bg-white/10 transition-all">
+          <span class="w-6 h-6 rounded-full shadow-inner" style="background: linear-gradient(135deg, #00f5d4 0%, #7b2cbf 100%);"></span>
+          <span class="text-[10px] text-white/70 group-hover:text-white">Neon</span>
+        </button>
+        <button data-palette="golden" title="Golden Lotus" class="palette-btn group relative flex flex-col items-center gap-1 p-1.5 rounded-xl bg-white/5 border border-transparent hover:bg-white/10 transition-all">
+          <span class="w-6 h-6 rounded-full shadow-inner" style="background: linear-gradient(135deg, #ffd166 0%, #f77f00 100%);"></span>
+          <span class="text-[10px] text-white/70 group-hover:text-white">Golden</span>
+        </button>
+        <button data-palette="sakura" title="Sakura Mist" class="palette-btn group relative flex flex-col items-center gap-1 p-1.5 rounded-xl bg-white/5 border border-transparent hover:bg-white/10 transition-all">
+          <span class="w-6 h-6 rounded-full shadow-inner" style="background: linear-gradient(135deg, #ffb3c6 0%, #fff0f3 100%);"></span>
+          <span class="text-[10px] text-white/70 group-hover:text-white">Sakura</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="space-y-3.5 mb-4 pt-3 border-t border-white/10">
+      <div>
+        <div class="flex justify-between items-center mb-1.5">
+          <label for="slider-bloom" class="text-xs font-medium text-white/80">Mekar / Kuncup (Bloom)</label>
+          <span id="val-bloom" class="text-xs font-mono text-white/65">0%</span>
+        </div>
+        <input id="slider-bloom" type="range" min="0" max="1" step="0.005" value="0" />
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-1.5">
+          <label for="slider-petals" class="text-xs font-medium text-white/80">Jumlah Mahkota (Petals)</label>
+          <span id="val-petals" class="text-xs font-mono text-white/65">28</span>
+        </div>
+        <input id="slider-petals" type="range" min="12" max="42" step="1" value="28" />
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-1.5">
+          <label for="slider-glow" class="text-xs font-medium text-white/80">Cahaya Kelopak (Glow)</label>
+          <span id="val-glow" class="text-xs font-mono text-white/65">65%</span>
+        </div>
+        <input id="slider-glow" type="range" min="0" max="1.5" step="0.02" value="0.65" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/10">
+      <button id="toggle-wind" class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/12 border border-white/20 text-xs font-medium text-white transition-all hover:bg-white/15">
+        <span class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.59 4.59A2 2 0 1111 8H2m10.59 11.41A2 2 0 1014 16H2m15.73-8.27A2.5 2.5 0 1119.5 12H2" />
+          </svg>
+          Angin
+        </span>
+        <span id="wind-indicator" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+      </button>
+
+      <button id="toggle-particles" class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/12 border border-white/20 text-xs font-medium text-white transition-all hover:bg-white/15">
+        <span class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+          Serbuk Sari
+        </span>
+        <span id="particles-indicator" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+      </button>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    const STATE = {
+      species: 'lotus',
+      palette: 'sunset',
+      bloom: 0.0,
+      targetBloom: 0.0,
+      isAutoBlooming: false,
+      petalCount: 28,
+      glowIntensity: 0.65,
+      windEnabled: true,
+      particlesEnabled: true,
+      uiVisible: true,
+      anatomyVisible: true,
+      selectedAnatomy: 'petal',
+      hoveredPetal: null
+    };
+
+    // Data Anatomi Bunga Lengkap (Bahasa Indonesia + Istilah Ilmiah)
+    const ANATOMY_DATA = [
+      {
+        id: 'stigma',
+        shortName: 'Putik (Pistil)',
+        title: 'Putik & Kepala Putik (Pistil)',
+        latin: 'Gynoecium / Stigma',
+        desc: 'Alat kelamin betina yang berada tepat di pusat bunga. Terdiri atas kepala putik (stigma) yang lengket untuk menangkap serbuk sari, tangkai putik (stylus), dan bakal buah (ovarium) di dasarnya.',
+        anchor: new THREE.Vector3(0, 1.52, 0),
+        camPos: new THREE.Vector3(0, 3.8, 4.4),
+        camTarget: new THREE.Vector3(0, 1.15, 0)
+      },
+      {
+        id: 'stamen',
+        shortName: 'Benang Sari',
+        title: 'Benang Sari (Stamen)',
+        latin: 'Androecium (Anther & Filament)',
+        desc: 'Alat kelamin jantan pada bunga yang mengelilingi putik. Tersusun dari tangkai sari (filamen) sebagai penopang dan kepala sari (anther) di ujungnya yang memproduksi butiran serbuk sari (pollen).',
+        anchor: new THREE.Vector3(0.32, 1.38, 0.25),
+        camPos: new THREE.Vector3(1.8, 3.4, 4.6),
+        camTarget: new THREE.Vector3(0, 1.1, 0)
+      },
+      {
+        id: 'petal',
+        shortName: 'Mahkota Bunga',
+        title: 'Mahkota Bunga (Corolla)',
+        latin: 'Corolla / Petal',
+        desc: 'Helai-helai berwarna cerah dengan tekstur halus yang membentuk perhiasan bunga. Berfungsi memikat serangga atau burung penyerbuk sekaligus melindungi benang sari dan putik saat bunga masih kuncup.',
+        anchor: new THREE.Vector3(1.15, 1.18, 0.45),
+        camPos: new THREE.Vector3(0, 3.6, 7.6),
+        camTarget: new THREE.Vector3(0, 0.65, 0)
+      },
+      {
+        id: 'sepal',
+        shortName: 'Kelopak Bunga',
+        title: 'Kelopak Bunga (Calyx)',
+        latin: 'Calyx / Sepal',
+        desc: 'Lembaran hijau menyerupai daun kecil di bagian dasar luar mahkota. Berfungsi membungkus dan melindungi kuncup bunga dari kekeringan maupun gangguan sebelum bunga mekar sempurna.',
+        anchor: new THREE.Vector3(-0.48, 0.76, 0.42),
+        camPos: new THREE.Vector3(-2.6, 1.6, 5.4),
+        camTarget: new THREE.Vector3(0, 0.75, 0)
+      },
+      {
+        id: 'receptacle',
+        shortName: 'Dasar Bunga',
+        title: 'Dasar Bunga (Receptacle)',
+        latin: 'Receptaculum',
+        desc: 'Bagian ujung tangkai bunga yang sedikit membesar sebagai tempat melekat dan bertumpunya seluruh bagian bunga—mulai dari kelopak, mahkota, benang sari, hingga putik.',
+        anchor: new THREE.Vector3(0.08, 0.78, -0.14),
+        camPos: new THREE.Vector3(2.2, 1.2, 5.0),
+        camTarget: new THREE.Vector3(0, 0.72, 0)
+      },
+      {
+        id: 'pedicel',
+        shortName: 'Tangkai & Daun',
+        title: 'Tangkai Bunga & Daun',
+        latin: 'Pedicellus & Folium',
+        desc: 'Tangkai bunga menopang bunga agar menghadap cahaya dan mudah dijangkau polinator, serta menyalurkan air dan nutrisi. Daun melakukan fotosintesis untuk menghasilkan energi pertumbuhan bunga.',
+        anchor: new THREE.Vector3(0.05, -0.55, 0.12),
+        camPos: new THREE.Vector3(1.6, 0.5, 6.8),
+        camTarget: new THREE.Vector3(0, -0.4, 0)
+      }
+    ];
+
+    const PALETTES = {
+      sunset: {
+        name: 'Sunset Rose',
+        dotColor: '#fb7185',
+        bgTop: new THREE.Color(0x09060e),
+        bgBottom: new THREE.Color(0x1a0912),
+        baseColor: new THREE.Color(0x3a0519),
+        midColor: new THREE.Color(0xd91e5b),
+        tipColor: new THREE.Color(0xff9e7d),
+        veinColor: new THREE.Color(0xffccd5),
+        glowColor: new THREE.Color(0xff4d6d),
+        stamenColor: new THREE.Color(0xffbe0b),
+        pistilColor: new THREE.Color(0x80ed99),
+        stemColor: new THREE.Color(0x1b4332),
+        particleColor: new THREE.Color(0xffb703),
+        keyLight: 0xffd6c9,
+        rimLight: 0xff4d6d
+      },
+      biolum: {
+        name: 'Neon Bioluminescent',
+        dotColor: '#00f5d4',
+        bgTop: new THREE.Color(0x040711),
+        bgBottom: new THREE.Color(0x0d061f),
+        baseColor: new THREE.Color(0x10002b),
+        midColor: new THREE.Color(0x3c096c),
+        tipColor: new THREE.Color(0x00f5d4),
+        veinColor: new THREE.Color(0x9b5de5),
+        glowColor: new THREE.Color(0x00bbf9),
+        stamenColor: new THREE.Color(0xfee440),
+        pistilColor: new THREE.Color(0xff006e),
+        stemColor: new THREE.Color(0x0b3954),
+        particleColor: new THREE.Color(0x00f5d4),
+        keyLight: 0xcbf3f0,
+        rimLight: 0x9b5de5
+      },
+      golden: {
+        name: 'Golden Lotus',
+        dotColor: '#ffd166',
+        bgTop: new THREE.Color(0x0a0805),
+        bgBottom: new THREE.Color(0x1c1206),
+        baseColor: new THREE.Color(0x5c2000),
+        midColor: new THREE.Color(0xe85d04),
+        tipColor: new THREE.Color(0xffea00),
+        veinColor: new THREE.Color(0xfff3b0),
+        glowColor: new THREE.Color(0xff9e00),
+        stamenColor: new THREE.Color(0xffffff),
+        pistilColor: new THREE.Color(0xaacc00),
+        stemColor: new THREE.Color(0x283618),
+        particleColor: new THREE.Color(0xffd166),
+        keyLight: 0xfff1d0,
+        rimLight: 0xf77f00
+      },
+      sakura: {
+        name: 'Sakura Mist',
+        dotColor: '#ffb3c6',
+        bgTop: new THREE.Color(0x0a070c),
+        bgBottom: new THREE.Color(0x1c111a),
+        baseColor: new THREE.Color(0x800f2f),
+        midColor: new THREE.Color(0xff758f),
+        tipColor: new THREE.Color(0xfff0f3),
+        veinColor: new THREE.Color(0xffccd5),
+        glowColor: new THREE.Color(0xff8fa3),
+        stamenColor: new THREE.Color(0xffd166),
+        pistilColor: new THREE.Color(0x9ef01a),
+        stemColor: new THREE.Color(0x2d4739),
+        particleColor: new THREE.Color(0xffccd5),
+        keyLight: 0xfff0f3,
+        rimLight: 0xff758f
+      }
+    };
+
+    const SPECIES_CONFIG = {
+      lotus: {
+        label: 'Sacred Lotus',
+        widthScale: 1.0,
+        lengthScale: 1.0,
+        cupDepth: 0.28,
+        curlBack: 0.18,
+        pointedTip: 1.35,
+        spiralTwist: 0.08,
+        budAngleInner: -0.26,
+        budAngleOuter: -0.08,
+        openAngleInner: 0.45,
+        openAngleOuter: 1.48,
+        stamenCount: 38,
+        stamenSpread: 0.65
+      },
+      rose: {
+        label: 'Velvet Rose',
+        widthScale: 1.35,
+        lengthScale: 0.88,
+        cupDepth: 0.42,
+        curlBack: 0.35,
+        pointedTip: 0.65,
+        spiralTwist: 0.22,
+        budAngleInner: -0.32,
+        budAngleOuter: -0.12,
+        openAngleInner: 0.35,
+        openAngleOuter: 1.35,
+        stamenCount: 22,
+        stamenSpread: 0.38
+      },
+      lily: {
+        label: 'Star Lily',
+        widthScale: 0.68,
+        lengthScale: 1.28,
+        cupDepth: 0.16,
+        curlBack: 0.50,
+        pointedTip: 1.85,
+        spiralTwist: 0.04,
+        budAngleInner: -0.20,
+        budAngleOuter: -0.05,
+        openAngleInner: 0.55,
+        openAngleOuter: 1.62,
+        stamenCount: 12,
+        stamenSpread: 0.82
+      }
+    };
+
+    let scene, camera, renderer, controls, composer, bloomPass;
+    let flowerRoot, petalsGroup, stamensGroup, pistilGroup, receptacleMesh, stemMesh, leavesGroup, pollenSystem, burstSystem;
+    let keyLight, rimLight, fillLight, coreLight;
+    let bgMesh;
+    let petalMeshes = [];
+    let stamenMeshes = [];
+    let leafMeshes = [];
+    let burstParticles = [];
+    let anatomyPinElements = {};
+    let raycaster, pointer;
+    let clock = new THREE.Clock();
+
+    function init() {
+      const container = document.getElementById('canvas-container');
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x050508, 0.032);
+
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 3.6, 7.6);
+
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance',
+        stencil: false
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      container.appendChild(renderer.domElement);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 0.65, 0);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.055;
+      controls.rotateSpeed = 0.75;
+      controls.zoomSpeed = 0.85;
+      controls.panSpeed = 0.65;
+      controls.minDistance = 2.4;
+      controls.maxDistance = 16.0;
+      controls.maxPolarAngle = Math.PI * 0.85;
+      controls.update();
+
+      const renderScene = new RenderPass(scene, camera);
+      bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(window.innerWidth, window.innerHeight),
+        0.52, 0.65, 0.72
+      );
+      const outputPass = new OutputPass();
+      composer = new EffectComposer(renderer);
+      composer.addPass(renderScene);
+      composer.addPass(bloomPass);
+      composer.addPass(outputPass);
+
+      createBackdrop();
+      setupLighting();
+
+      flowerRoot = new THREE.Group();
+      scene.add(flowerRoot);
+      buildStemAndLeaves();
+      buildFlowerHead();
+      createPollenSystem();
+      createSparkleBurstSystem();
+      buildAnatomyUI();
+
+      raycaster = new THREE.Raycaster();
+      pointer = new THREE.Vector2(-99, -99);
+
+      setupEvents();
+      applyPalette(STATE.palette);
+      selectAnatomyPart('petal', false);
+    }
+
+    function buildAnatomyUI() {
+      const labelsLayer = document.getElementById('anatomy-labels-layer');
+      const pillsContainer = document.getElementById('anatomy-pills');
+      labelsLayer.innerHTML = '';
+      pillsContainer.innerHTML = '';
+
+      ANATOMY_DATA.forEach(item => {
+        // 1. Buat Pin 3D mengambang di canvas
+        const pin = document.createElement('div');
+        pin.className = 'anatomy-pin';
+        pin.dataset.id = item.id;
+        pin.innerHTML = `
+          <div class="pin-dot"></div>
+          <div class="pin-tag">
+            <span>${item.shortName}</span>
+          </div>
+        `;
+        pin.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectAnatomyPart(item.id, true);
+        });
+        labelsLayer.appendChild(pin);
+        anatomyPinElements[item.id] = pin;
+
+        // 2. Buat tombol pill cepat di dalam kartu anatomi
+        const pill = document.createElement('button');
+        pill.className = 'anatomy-pill-btn text-[11px] px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-white/75 border border-white/10 transition-all';
+        pill.dataset.id = item.id;
+        pill.textContent = item.shortName;
+        pill.addEventListener('click', () => {
+          selectAnatomyPart(item.id, true);
+        });
+        pillsContainer.appendChild(pill);
+      });
+    }
+
+    function selectAnatomyPart(partId, focusCamera = false) {
+      STATE.selectedAnatomy = partId;
+      const item = ANATOMY_DATA.find(a => a.id === partId);
+      if (!item) return;
+
+      document.getElementById('anatomy-title').textContent = item.title;
+      document.getElementById('anatomy-latin').textContent = item.latin;
+      document.getElementById('anatomy-desc').textContent = item.desc;
+
+      // Highlight pin aktif
+      Object.entries(anatomyPinElements).forEach(([id, el]) => {
+        if (id === partId) {
+          el.classList.add('active-pin');
+        } else {
+          el.classList.remove('active-pin');
+        }
+      });
+
+      // Highlight pill aktif
+      document.querySelectorAll('.anatomy-pill-btn').forEach(btn => {
+        if (btn.dataset.id === partId) {
+          btn.classList.remove('bg-white/8', 'text-white/75', 'border-white/10');
+          btn.classList.add('bg-rose-500/30', 'text-white', 'border-rose-400/60', 'font-medium');
+        } else {
+          btn.classList.add('bg-white/8', 'text-white/75', 'border-white/10');
+          btn.classList.remove('bg-rose-500/30', 'text-white', 'border-rose-400/60', 'font-medium');
+        }
+      });
+
+      // Jika bagian dalam bunga dipilih (Putik / Benang Sari), pastikan bunga mekar agar terlihat jelas
+      if ((partId === 'stigma' || partId === 'stamen') && STATE.targetBloom < 0.75) {
+        STATE.targetBloom = 1.0;
+        STATE.isAutoBlooming = true;
+        document.getElementById('slider-bloom').value = '1.000';
+        document.getElementById('val-bloom').textContent = '100%';
+        document.getElementById('hero-bloom-label').textContent = 'Kuncupkan';
+        document.getElementById('hero-bloom-icon').textContent = '🌷';
+        document.getElementById('panel-bloom-label').textContent = 'Kuncupkan Bunga (Tutup)';
+        document.getElementById('panel-bloom-icon').textContent = '🌷';
+      }
+
+      if (focusCamera) {
+        camera.position.copy(item.camPos);
+        controls.target.copy(item.camTarget);
+        controls.update();
+      }
+    }
+
+    function updateAnatomyLabelsPosition() {
+      const layer = document.getElementById('anatomy-labels-layer');
+      if (!STATE.anatomyVisible || !STATE.uiVisible) {
+        layer.style.opacity = '0';
+        layer.style.pointerEvents = 'none';
+        return;
+      }
+      layer.style.opacity = '1';
+
+      const widthHalf = window.innerWidth / 2;
+      const heightHalf = window.innerHeight / 2;
+      const tempVec = new THREE.Vector3();
+
+      ANATOMY_DATA.forEach(item => {
+        const pinEl = anatomyPinElements[item.id];
+        if (!pinEl) return;
+
+        // Ikuti rotasi/goyangan angin flowerRoot
+        tempVec.copy(item.anchor);
+        // Sesuaikan posisi mahkota sedikit mengikuti tingkat mekar bunga
+        if (item.id === 'petal') {
+          tempVec.x = 0.65 + STATE.bloom * 0.75;
+          tempVec.y = 1.35 - STATE.bloom * 0.22;
+        }
+        tempVec.applyMatrix4(flowerRoot.matrixWorld);
+        tempVec.project(camera);
+
+        // Sembunyikan jika berada di belakang kamera
+        if (tempVec.z > 1) {
+          pinEl.classList.add('hidden-pin');
+        } else {
+          pinEl.classList.remove('hidden-pin');
+          const x = (tempVec.x * widthHalf) + widthHalf;
+          const y = -(tempVec.y * heightHalf) + heightHalf;
+          pinEl.style.left = `${x}px`;
+          pinEl.style.top = `${y}px`;
+        }
+      });
+    }
+
+    function createBackdrop() {
+      const geo = new THREE.SphereGeometry(35, 32, 24);
+      const mat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: {
+          uColorTop: { value: PALETTES.sunset.bgTop.clone() },
+          uColorBottom: { value: PALETTES.sunset.bgBottom.clone() }
+        },
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColorTop;
+          uniform vec3 uColorBottom;
+          varying vec3 vWorldPos;
+          void main() {
+            float h = clamp((vWorldPos.y + 10.0) / 30.0, 0.0, 1.0);
+            vec3 col = mix(uColorBottom, uColorTop, smoothstep(0.0, 1.0, h));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      bgMesh = new THREE.Mesh(geo, mat);
+      scene.add(bgMesh);
+    }
+
+    function setupLighting() {
+      const ambient = new THREE.AmbientLight(0xffffff, 0.35);
+      scene.add(ambient);
+
+      keyLight = new THREE.DirectionalLight(0xffd6c9, 2.1);
+      keyLight.position.set(4.5, 7.5, 5.0);
+      scene.add(keyLight);
+
+      rimLight = new THREE.DirectionalLight(0xff4d6d, 1.8);
+      rimLight.position.set(-5.0, 3.0, -5.5);
+      scene.add(rimLight);
+
+      fillLight = new THREE.DirectionalLight(0x8ecae6, 0.65);
+      fillLight.position.set(0, -4.0, 3.0);
+      scene.add(fillLight);
+
+      coreLight = new THREE.PointLight(0xffaa55, 2.2, 6.0, 1.6);
+      coreLight.position.set(0, 1.15, 0);
+      scene.add(coreLight);
+    }
+
+    function createPetalMaterial(layerRatio) {
+      const pal = PALETTES[STATE.palette];
+      return new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        transparent: true,
+        uniforms: {
+          uTime: { value: 0 },
+          uBaseColor: { value: pal.baseColor.clone() },
+          uMidColor: { value: pal.midColor.clone() },
+          uTipColor: { value: pal.tipColor.clone() },
+          uVeinColor: { value: pal.veinColor.clone() },
+          uGlowColor: { value: pal.glowColor.clone() },
+          uLightDir: { value: new THREE.Vector3(0.5, 0.85, 0.6).normalize() },
+          uRimDir: { value: new THREE.Vector3(-0.6, 0.4, -0.7).normalize() },
+          uLayerRatio: { value: layerRatio },
+          uGlowIntensity: { value: STATE.glowIntensity },
+          uBloom: { value: STATE.bloom },
+          uPulse: { value: 0.0 },
+          uHover: { value: 0.0 }
+        },
+        vertexShader: `
+          uniform float uTime;
+          uniform float uBloom;
+          uniform float uPulse;
+          uniform float uHover;
+          uniform float uLayerRatio;
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vWorldPos;
+          varying vec3 vViewDir;
+          void main() {
+            vUv = uv;
+            vec3 pos = position;
+            float tipFactor = pow(max(0.0, uv.y - 0.35) / 0.65, 2.0);
+            float centerSpine = 1.0 - pow((uv.x - 0.5) * 2.0, 2.0);
+            float bloomCurl = mix(0.18, -0.36 * (0.4 + 0.6 * uLayerRatio), uBloom) * tipFactor;
+            pos.z += bloomCurl - centerSpine * 0.06 * uBloom * uv.y;
+            float edgeFactor = abs(uv.x - 0.5) * 2.0;
+            float wave = sin(uv.y * 7.0 - uTime * 2.2 + uLayerRatio * 6.28) * 0.018 * edgeFactor * uv.y;
+            pos.z += wave;
+            float ripple = sin(uv.y * 10.0 - uPulse * 14.0) * exp(-uPulse * 2.5) * 0.08 * uv.y;
+            pos.z += ripple + uHover * 0.04 * uv.y;
+            vec4 worldPosition = modelMatrix * vec4(pos, 1.0);
+            vWorldPos = worldPosition.xyz;
+            vNormal = normalize(mat3(modelMatrix) * normal);
+            vViewDir = normalize(cameraPosition - worldPosition.xyz);
+            gl_Position = projectionMatrix * viewMatrix * worldPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uBaseColor;
+          uniform vec3 uMidColor;
+          uniform vec3 uTipColor;
+          uniform vec3 uVeinColor;
+          uniform vec3 uGlowColor;
+          uniform vec3 uLightDir;
+          uniform vec3 uRimDir;
+          uniform float uLayerRatio;
+          uniform float uGlowIntensity;
+          uniform float uPulse;
+          uniform float uHover;
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vWorldPos;
+          varying vec3 vViewDir;
+          void main() {
+            vec3 N = normalize(vNormal);
+            if (!gl_FrontFacing) N = -N;
+            vec3 V = normalize(vViewDir);
+            float t1 = smoothstep(0.0, 0.52, vUv.y);
+            float t2 = smoothstep(0.45, 0.98, vUv.y);
+            vec3 albedo = mix(uBaseColor, uMidColor, t1);
+            albedo = mix(albedo, uTipColor, t2);
+            albedo = mix(albedo * 0.85, albedo * 1.08, uLayerRatio);
+            float centerDist = abs(vUv.x - 0.5) * 2.0;
+            float arch = (vUv.x - 0.5) * (1.0 - vUv.y * 0.45);
+            float primaryVeins = pow(max(0.0, cos(arch * 38.0)), 14.0);
+            float fineVeins = pow(max(0.0, cos(arch * 95.0 + sin(vUv.y * 12.0) * 0.6)), 18.0);
+            float veinMask = (primaryVeins * 0.65 + fineVeins * 0.35) * smoothstep(0.05, 0.35, vUv.y) * (1.0 - smoothstep(0.85, 1.0, vUv.y));
+            albedo = mix(albedo, uVeinColor, veinMask * 0.32);
+            float NdotL = max(dot(N, uLightDir), 0.0);
+            float wrapDiffuse = max(0.0, (dot(N, uLightDir) + 0.45) / 1.45);
+            vec3 diffuse = albedo * (0.28 + wrapDiffuse * 0.78);
+            float backLight = pow(clamp(dot(V, -uLightDir + N * 0.35), 0.0, 1.0), 2.5);
+            float rimBackLight = pow(clamp(dot(V, -uRimDir), 0.0, 1.0), 2.0);
+            float thickness = mix(0.25, 0.95, vUv.y) * (0.55 + 0.45 * centerDist);
+            vec3 sss = uGlowColor * (backLight * 0.85 + rimBackLight * 0.45) * thickness * (0.4 + uGlowIntensity * 0.9);
+            vec3 H = normalize(uLightDir + V);
+            float spec = pow(max(dot(N, H), 0.0), 36.0) * 0.32;
+            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+            float tipGlow = smoothstep(0.55, 1.0, vUv.y) * (0.25 + 0.75 * centerDist);
+            vec3 biolum = uGlowColor * (fresnel * 0.55 + tipGlow * 0.48) * uGlowIntensity;
+            float pulseWave = sin(vUv.y * 12.0 - uPulse * 14.0) * 0.5 + 0.5;
+            float pulseGlow = pulseWave * exp(-uPulse * 2.2) * step(0.001, uPulse) * 1.4;
+            vec3 interactiveGlow = (uTipColor + uGlowColor) * (pulseGlow + uHover * 0.25);
+            vec3 finalColor = diffuse + sss + vec3(spec) + biolum + interactiveGlow;
+            float alpha = smoothstep(0.0, 0.04, vUv.y) * (0.94 - centerDist * 0.06);
+            gl_FragColor = vec4(finalColor, alpha);
+          }
+        `
+      });
+    }
+
+    function createPetalGeometry(speciesKey, layerRatio) {
+      const cfg = SPECIES_CONFIG[speciesKey];
+      const segU = 22;
+      const segV = 30;
+      const geom = new THREE.PlaneGeometry(1, 1, segU, segV);
+      const pos = geom.attributes.position;
+      const length = (1.35 + layerRatio * 1.15) * cfg.lengthScale;
+      const maxWidth = (0.68 + layerRatio * 0.72) * cfg.widthScale;
+
+      for (let i = 0; i < pos.count; i++) {
+        const u = pos.getX(i) + 0.5;
+        const v = pos.getY(i) + 0.5;
+        const s = (u - 0.5) * 2.0;
+        const baseTaper = Math.pow(Math.sin(Math.min(v * 1.15, 1.0) * Math.PI * 0.5), 0.65);
+        const tipTaper = Math.pow(Math.max(0.0, 1.0 - Math.pow(v, cfg.pointedTip)), 0.58);
+        const widthProfile = baseTaper * tipTaper * 1.28;
+        const x = s * (maxWidth * 0.5) * widthProfile;
+        const archY = v * length;
+        const cupCurve = Math.sin(v * Math.PI) * cfg.cupDepth * (1.0 - layerRatio * 0.25);
+        const transverseCup = (1.0 - s * s) * cfg.cupDepth * 0.65 * Math.sin(v * Math.PI * 0.85);
+        const recurve = Math.pow(Math.max(0, v - 0.52) / 0.48, 2.2) * cfg.curlBack * (0.35 + layerRatio * 0.85);
+        const centralKeel = Math.exp(-s * s * 18.0) * 0.035 * Math.sin(v * Math.PI);
+        const edgeRuffle = Math.sin(v * 12.0 + layerRatio * 5.0) * 0.015 * (s * s) * v;
+        const y = archY - recurve * 0.35;
+        const z = -cupCurve - transverseCup + centralKeel + edgeRuffle + recurve;
+        pos.setXYZ(i, x, y, z);
+      }
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    function buildFlowerHead() {
+      if (petalsGroup) {
+        flowerRoot.remove(petalsGroup);
+        petalMeshes.forEach(p => {
+          p.mesh.geometry.dispose();
+          p.mesh.material.dispose();
+        });
+      }
+      if (stamensGroup) {
+        flowerRoot.remove(stamensGroup);
+      }
+      if (pistilGroup) {
+        flowerRoot.remove(pistilGroup);
+      }
+
+      petalMeshes = [];
+      stamenMeshes = [];
+
+      petalsGroup = new THREE.Group();
+      petalsGroup.position.set(0, 0.85, 0);
+      flowerRoot.add(petalsGroup);
+
+      stamensGroup = new THREE.Group();
+      stamensGroup.position.set(0, 0.92, 0);
+      flowerRoot.add(stamensGroup);
+
+      // Putik (Pistil) yang jelas di tengah bunga: Ovarium + Stylus + Stigma (Kepala Putik)
+      pistilGroup = new THREE.Group();
+      pistilGroup.position.set(0, 0.88, 0);
+      flowerRoot.add(pistilGroup);
+
+      const pal = PALETTES[STATE.palette];
+      const pistilMat = new THREE.MeshStandardMaterial({
+        color: pal.pistilColor,
+        emissive: pal.pistilColor,
+        emissiveIntensity: 0.45,
+        roughness: 0.35
+      });
+
+      // Bakal buah (Ovary) di pangkal putik
+      const ovaryGeo = new THREE.SphereGeometry(0.15, 24, 18);
+      ovaryGeo.scale(1.0, 1.35, 1.0);
+      const ovaryMesh = new THREE.Mesh(ovaryGeo, pistilMat);
+      ovaryMesh.position.y = 0.08;
+      pistilGroup.add(ovaryMesh);
+
+      // Tangkai putik (Style / Stylus) menjulang ke atas
+      const styleHeight = STATE.species === 'lily' ? 0.72 : 0.56;
+      const styleGeo = new THREE.CylinderGeometry(0.022, 0.038, styleHeight, 16);
+      const styleMesh = new THREE.Mesh(styleGeo, pistilMat);
+      styleMesh.position.y = 0.08 + styleHeight * 0.5;
+      pistilGroup.add(styleMesh);
+
+      // Kepala putik (Stigma) bercabang 3 lobus di puncak putik
+      const stigmaGroup = new THREE.Group();
+      stigmaGroup.position.y = 0.08 + styleHeight;
+      const stigmaMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: pal.pistilColor,
+        emissiveIntensity: 1.1,
+        roughness: 0.25
+      });
+      for (let k = 0; k < 3; k++) {
+        const lobeGeo = new THREE.SphereGeometry(0.045, 14, 12);
+        lobeGeo.scale(1.2, 0.85, 0.9);
+        const lobe = new THREE.Mesh(lobeGeo, stigmaMat);
+        const ang = (k / 3) * Math.PI * 2;
+        lobe.position.set(Math.cos(ang) * 0.035, 0.015, Math.sin(ang) * 0.035);
+        stigmaGroup.add(lobe);
+      }
+      pistilGroup.add(stigmaGroup);
+
+      const cfg = SPECIES_CONFIG[STATE.species];
+      const totalPetals = STATE.petalCount;
+      const goldenAngle = 2.39996323;
+
+      for (let i = 0; i < totalPetals; i++) {
+        const layerRatio = i / Math.max(1, totalPetals - 1);
+        const theta = i * goldenAngle;
+
+        const pivot = new THREE.Group();
+        pivot.rotation.order = 'YXZ';
+
+        const radiusOffset = 0.06 + layerRatio * 0.16;
+        const heightOffset = (1.0 - layerRatio) * 0.08;
+
+        pivot.rotation.y = theta;
+        pivot.position.set(
+          Math.sin(theta) * radiusOffset,
+          heightOffset,
+          Math.cos(theta) * radiusOffset
+        );
+
+        const geom = createPetalGeometry(STATE.species, layerRatio);
+        const mat = createPetalMaterial(layerRatio);
+        const mesh = new THREE.Mesh(geom, mat);
+
+        mesh.userData = {
+          index: i,
+          layerRatio,
+          pulse: 0,
+          hover: 0
+        };
+
+        pivot.add(mesh);
+        petalsGroup.add(pivot);
+
+        petalMeshes.push({
+          pivot,
+          mesh,
+          layerRatio,
+          baseTheta: theta,
+          phaseOffset: i * 0.45
+        });
+      }
+
+      const filamentMat = new THREE.MeshStandardMaterial({
+        color: pal.stamenColor,
+        emissive: pal.stamenColor,
+        emissiveIntensity: 0.35,
+        roughness: 0.3
+      });
+
+      const antherMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: pal.stamenColor,
+        emissiveIntensity: 1.35,
+        roughness: 0.2
+      });
+
+      const antherGeo = new THREE.SphereGeometry(0.032, 12, 10);
+      antherGeo.scale(0.8, 1.45, 0.8);
+
+      for (let s = 0; s < cfg.stamenCount; s++) {
+        const ratio = s / cfg.stamenCount;
+        const angle = s * goldenAngle;
+        const dist = 0.08 + ratio * 0.16;
+        const height = (0.48 + (1.0 - ratio) * 0.26) * (STATE.species === 'lily' ? 1.45 : 1.0);
+
+        const curve = new THREE.QuadraticBezierCurve3(
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(0, height * 0.55, dist * 0.65),
+          new THREE.Vector3(0, height, dist * 1.4)
+        );
+        const tubeGeo = new THREE.TubeGeometry(curve, 10, 0.0085, 6, false);
+        const filament = new THREE.Mesh(tubeGeo, filamentMat);
+
+        const anther = new THREE.Mesh(antherGeo, antherMat);
+        const tipPos = curve.getPoint(1);
+        anther.position.copy(tipPos);
+        anther.rotation.x = 0.55;
+
+        const stamenPivot = new THREE.Group();
+        stamenPivot.rotation.y = angle;
+        stamenPivot.add(filament);
+        stamenPivot.add(anther);
+
+        stamensGroup.add(stamenPivot);
+        stamenMeshes.push({
+          pivot: stamenPivot,
+          ratio,
+          baseTilt: 0.15 + ratio * cfg.stamenSpread,
+          phase: s * 0.6
+        });
+      }
+    }
+
+    function buildStemAndLeaves() {
+      const pal = PALETTES[STATE.palette];
+
+      const stemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.82, 0),
+        new THREE.Vector3(-0.06, -0.4, 0.05),
+        new THREE.Vector3(0.08, -2.0, -0.04),
+        new THREE.Vector3(-0.04, -4.2, 0.02)
+      ]);
+      const stemGeo = new THREE.TubeGeometry(stemCurve, 36, 0.075, 14, false);
+      const stemMat = new THREE.MeshStandardMaterial({
+        color: pal.stemColor,
+        roughness: 0.55,
+        metalness: 0.05
+      });
+      stemMesh = new THREE.Mesh(stemGeo, stemMat);
+      flowerRoot.add(stemMesh);
+
+      // Dasar Bunga (Receptacle) yang jelas di ujung tangkai
+      const recGeo = new THREE.SphereGeometry(0.18, 24, 16);
+      recGeo.scale(1.25, 0.75, 1.25);
+      const recMat = new THREE.MeshStandardMaterial({
+        color: pal.stemColor,
+        emissive: pal.stemColor,
+        emissiveIntensity: 0.25,
+        roughness: 0.45
+      });
+      receptacleMesh = new THREE.Mesh(recGeo, recMat);
+      receptacleMesh.position.set(0, 0.80, 0);
+      flowerRoot.add(receptacleMesh);
+
+      leavesGroup = new THREE.Group();
+      flowerRoot.add(leavesGroup);
+
+      const sepalMat = new THREE.MeshStandardMaterial({
+        color: pal.stemColor,
+        emissive: pal.stemColor,
+        emissiveIntensity: 0.15,
+        roughness: 0.45,
+        side: THREE.DoubleSide
+      });
+
+      // Kelopak Bunga (Sepals)
+      for (let i = 0; i < 5; i++) {
+        const angle = (i / 5) * Math.PI * 2 + 0.3;
+        const sepalGeo = createPetalGeometry('lily', 0.35);
+        sepalGeo.scale(0.55, 0.48, 0.55);
+        const sepal = new THREE.Mesh(sepalGeo, sepalMat);
+
+        const pivot = new THREE.Group();
+        pivot.position.set(0, 0.81, 0);
+        pivot.rotation.y = angle;
+        sepal.rotation.x = 1.25;
+        pivot.add(sepal);
+        leavesGroup.add(pivot);
+      }
+
+      const leafConfigs = [
+        { y: -0.65, rotY: 0.4, scale: 1.05, tilt: 0.95 },
+        { y: -1.65, rotY: 3.55, scale: 1.25, tilt: 1.05 }
+      ];
+
+      leafConfigs.forEach((lc, idx) => {
+        const leafGeo = new THREE.PlaneGeometry(1.1, 2.1, 16, 24);
+        const pos = leafGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const u = pos.getX(i) / 1.1 + 0.5;
+          const v = pos.getY(i) / 2.1 + 0.5;
+          const s = (u - 0.5) * 2.0;
+          const widthEnv = Math.sin(v * Math.PI) * Math.pow(1.0 - v * 0.3, 0.7);
+          const x = s * 0.65 * widthEnv;
+          const y = v * 2.1;
+          const archZ = Math.sin(v * Math.PI) * 0.25 - Math.pow(v, 2.2) * 0.45 + (1 - s * s) * 0.08;
+          pos.setXYZ(i, x, y, archZ);
+        }
+        leafGeo.computeVertexNormals();
+
+        const leafMesh = new THREE.Mesh(leafGeo, sepalMat);
+        const pivot = new THREE.Group();
+        pivot.position.set(0, lc.y, 0);
+        pivot.rotation.y = lc.rotY;
+        leafMesh.rotation.x = lc.tilt;
+        leafMesh.scale.setScalar(lc.scale);
+        pivot.add(leafMesh);
+        leavesGroup.add(pivot);
+
+        leafMeshes.push({
+          pivot,
+          baseTilt: lc.tilt,
+          phase: idx * 1.8
+        });
+      });
+    }
+
+    function createPollenSystem() {
+      const count = 160;
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+      const phases = new Float32Array(count);
+      const speeds = new Float32Array(count);
+      const sizes = new Float32Array(count);
+
+      for (let i = 0; i < count; i++) {
+        const radius = 0.8 + Math.random() * 4.5;
+        const theta = Math.random() * Math.PI * 2;
+        const y = -1.5 + Math.random() * 5.2;
+        positions[i * 3] = Math.cos(theta) * radius;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = Math.sin(theta) * radius;
+        phases[i] = Math.random() * Math.PI * 2;
+        speeds[i] = 0.35 + Math.random() * 0.65;
+        sizes[i] = 0.6 + Math.random() * 1.4;
+      }
+
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+      geo.setAttribute('aSpeed', new THREE.BufferAttribute(speeds, 1));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uColor: { value: PALETTES[STATE.palette].particleColor.clone() },
+          uOpacity: { value: 1.0 },
+          uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) }
+        },
+        vertexShader: `
+          attribute float aPhase;
+          attribute float aSpeed;
+          attribute float aSize;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          varying float vAlpha;
+          void main() {
+            vec3 pos = position;
+            float t = uTime * aSpeed + aPhase;
+            pos.y += sin(t * 0.8) * 0.35 + mod(uTime * aSpeed * 0.18 + aPhase, 3.5) - 1.5;
+            pos.x += cos(t * 0.65) * 0.28;
+            pos.z += sin(t * 0.55) * 0.28;
+            vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+            gl_PointSize = aSize * 26.0 * uPixelRatio * (1.0 / -mvPosition.z);
+            float twinkle = 0.45 + 0.55 * sin(t * 2.4);
+            float heightFade = smoothstep(-2.0, -0.5, pos.y) * (1.0 - smoothstep(2.8, 4.2, pos.y));
+            vAlpha = twinkle * heightFade;
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          varying float vAlpha;
+          void main() {
+            vec2 uv = gl_PointCoord - 0.5;
+            float d = length(uv);
+            if (d > 0.5) discard;
+            float glow = pow(1.0 - d * 2.0, 2.2);
+            gl_FragColor = vec4(uColor * 1.6, glow * vAlpha * uOpacity);
+          }
+        `
+      });
+
+      pollenSystem = new THREE.Points(geo, mat);
+      scene.add(pollenSystem);
+    }
+
+    function createSparkleBurstSystem() {
+      const maxParticles = 120;
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(maxParticles * 3);
+      const alphas = new Float32Array(maxParticles);
+
+      for (let i = 0; i < maxParticles; i++) {
+        positions[i * 3 + 1] = -999;
+        alphas[i] = 0;
+        burstParticles.push({
+          active: false,
+          pos: new THREE.Vector3(0, -999, 0),
+          vel: new THREE.Vector3(),
+          life: 0,
+          maxLife: 1
+        });
+      }
+
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('aAlpha', new THREE.BufferAttribute(alphas, 1));
+
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uColor: { value: PALETTES[STATE.palette].tipColor.clone() },
+          uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) }
+        },
+        vertexShader: `
+          attribute float aAlpha;
+          uniform float uPixelRatio;
+          varying float vAlpha;
+          void main() {
+            vAlpha = aAlpha;
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = 22.0 * uPixelRatio * (1.0 / -mvPosition.z);
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          varying float vAlpha;
+          void main() {
+            float d = length(gl_PointCoord - 0.5);
+            if (d > 0.5) discard;
+            float core = pow(1.0 - d * 2.0, 2.0);
+            gl_FragColor = vec4(uColor * 2.0, core * vAlpha);
+          }
+        `
+      });
+
+      burstSystem = new THREE.Points(geo, mat);
+      scene.add(burstSystem);
+    }
+
+    function triggerSparkleBurst(worldPoint) {
+      let spawned = 0;
+      for (let i = 0; i < burstParticles.length && spawned < 24; i++) {
+        const p = burstParticles[i];
+        if (!p.active) {
+          p.active = true;
+          p.pos.copy(worldPoint);
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.random() * Math.PI;
+          const speed = 0.6 + Math.random() * 1.4;
+          p.vel.set(
+            Math.sin(phi) * Math.cos(theta) * speed,
+            Math.abs(Math.cos(phi)) * speed + 0.4,
+            Math.sin(phi) * Math.sin(theta) * speed
+          );
+          p.life = 0;
+          p.maxLife = 0.65 + Math.random() * 0.45;
+          spawned++;
+        }
+      }
+    }
+
+    function applyPalette(paletteKey) {
+      STATE.palette = paletteKey;
+      const pal = PALETTES[paletteKey];
+
+      document.getElementById('palette-name').textContent = pal.name;
+      const dot = document.getElementById('status-dot');
+      dot.style.backgroundColor = pal.dotColor;
+      dot.style.boxShadow = `0 0 10px ${pal.dotColor}`;
+
+      bgMesh.material.uniforms.uColorTop.value.copy(pal.bgTop);
+      bgMesh.material.uniforms.uColorBottom.value.copy(pal.bgBottom);
+      keyLight.color.setHex(pal.keyLight);
+      rimLight.color.setHex(pal.rimLight);
+      coreLight.color.copy(pal.glowColor);
+
+      petalMeshes.forEach(p => {
+        const u = p.mesh.material.uniforms;
+        u.uBaseColor.value.copy(pal.baseColor);
+        u.uMidColor.value.copy(pal.midColor);
+        u.uTipColor.value.copy(pal.tipColor);
+        u.uVeinColor.value.copy(pal.veinColor);
+        u.uGlowColor.value.copy(pal.glowColor);
+      });
+
+      stemMesh.material.color.copy(pal.stemColor);
+      if (receptacleMesh) {
+        receptacleMesh.material.color.copy(pal.stemColor);
+        receptacleMesh.material.emissive.copy(pal.stemColor);
+      }
+      leavesGroup.traverse(child => {
+        if (child.isMesh) {
+          child.material.color.copy(pal.stemColor);
+          child.material.emissive.copy(pal.stemColor);
+        }
+      });
+
+      stamensGroup.traverse(child => {
+        if (child.isMesh) {
+          child.material.emissive.copy(pal.stamenColor);
+        }
+      });
+
+      if (pistilGroup) {
+        pistilGroup.traverse(child => {
+          if (child.isMesh) {
+            child.material.emissive.copy(pal.pistilColor);
+          }
+        });
+      }
+
+      if (pollenSystem) {
+        pollenSystem.material.uniforms.uColor.value.copy(pal.particleColor);
+      }
+      if (burstSystem) {
+        burstSystem.material.uniforms.uColor.value.copy(pal.tipColor);
+      }
+    }
+
+    function setupEvents() {
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        composer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const domElem = renderer.domElement;
+      domElem.addEventListener('pointermove', (e) => {
+        const rect = domElem.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      });
+
+      let downPos = { x: 0, y: 0 };
+      domElem.addEventListener('pointerdown', (e) => {
+        downPos.x = e.clientX;
+        downPos.y = e.clientY;
+      });
+
+      domElem.addEventListener('pointerup', (e) => {
+        const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+        if (dist < 6) {
+          const rect = domElem.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+          raycaster.setFromCamera(pointer, camera);
+          const meshes = petalMeshes.map(p => p.mesh);
+          const hits = raycaster.intersectObjects(meshes, false);
+
+          if (hits.length > 0) {
+            const hit = hits[0];
+            const clickedIdx = hit.object.userData.index;
+            petalMeshes.forEach(p => {
+              const diff = Math.abs(p.mesh.userData.index - clickedIdx);
+              if (diff <= 3) {
+                p.mesh.userData.pulse = 0.01 + diff * 0.04;
+              }
+            });
+            triggerSparkleBurst(hit.point);
+            selectAnatomyPart('petal', false);
+          }
+        }
+      });
+
+      document.querySelectorAll('.species-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sp = btn.dataset.species;
+          if (sp === STATE.species) return;
+          STATE.species = sp;
+
+          document.querySelectorAll('.species-btn').forEach(b => {
+            b.classList.remove('bg-white/15', 'text-white', 'shadow-sm');
+            b.classList.add('text-white/60');
+          });
+          btn.classList.add('bg-white/15', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-white/60');
+
+          document.getElementById('species-badge').textContent = SPECIES_CONFIG[sp].label;
+          buildFlowerHead();
+          applyPalette(STATE.palette);
+        });
+      });
+
+      document.querySelectorAll('.palette-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const palKey = btn.dataset.palette;
+          document.querySelectorAll('.palette-btn').forEach(b => {
+            b.classList.remove('bg-white/10', 'border-white/25');
+            b.classList.add('bg-white/5', 'border-transparent');
+          });
+          btn.classList.remove('bg-white/5', 'border-transparent');
+          btn.classList.add('bg-white/10', 'border-white/25');
+
+          applyPalette(palKey);
+        });
+      });
+
+      const sliderBloom = document.getElementById('slider-bloom');
+      const valBloom = document.getElementById('val-bloom');
+
+      function updateBloomButtonUI(bloomValue) {
+        const isMostlyOpen = bloomValue >= 0.5;
+        const heroLabel = document.getElementById('hero-bloom-label');
+        const heroIcon = document.getElementById('hero-bloom-icon');
+        const panelLabel = document.getElementById('panel-bloom-label');
+        const panelIcon = document.getElementById('panel-bloom-icon');
+
+        if (isMostlyOpen) {
+          heroLabel.textContent = 'Kuncupkan';
+          heroIcon.textContent = '🌷';
+          panelLabel.textContent = 'Kuncupkan Bunga (Tutup)';
+          panelIcon.textContent = '🌷';
+        } else {
+          heroLabel.textContent = 'Mekarkan';
+          heroIcon.textContent = '🌸';
+          panelLabel.textContent = 'Mekarkan Bunga (Buka)';
+          panelIcon.textContent = '🌸';
+        }
+      }
+
+      function setBloomTarget(newTarget, smoothAuto = false) {
+        STATE.targetBloom = Math.max(0, Math.min(1, newTarget));
+        STATE.isAutoBlooming = smoothAuto;
+        sliderBloom.value = STATE.targetBloom.toFixed(3);
+        valBloom.textContent = `${Math.round(STATE.targetBloom * 100)}%`;
+        updateBloomButtonUI(STATE.targetBloom);
+      }
+
+      sliderBloom.addEventListener('input', (e) => {
+        setBloomTarget(parseFloat(e.target.value), false);
+      });
+
+      const toggleBloomAction = () => {
+        const shouldOpen = STATE.targetBloom < 0.5;
+        setBloomTarget(shouldOpen ? 1.0 : 0.0, true);
+      };
+      document.getElementById('btn-hero-bloom').addEventListener('click', toggleBloomAction);
+      document.getElementById('btn-panel-bloom').addEventListener('click', toggleBloomAction);
+      updateBloomButtonUI(STATE.targetBloom);
+
+      const sliderPetals = document.getElementById('slider-petals');
+      const valPetals = document.getElementById('val-petals');
+      sliderPetals.addEventListener('input', (e) => {
+        STATE.petalCount = parseInt(e.target.value, 10);
+        valPetals.textContent = STATE.petalCount;
+        buildFlowerHead();
+        applyPalette(STATE.palette);
+      });
+
+      const sliderGlow = document.getElementById('slider-glow');
+      const valGlow = document.getElementById('val-glow');
+      sliderGlow.addEventListener('input', (e) => {
+        STATE.glowIntensity = parseFloat(e.target.value);
+        valGlow.textContent = `${Math.round((STATE.glowIntensity / 1.5) * 100)}%`;
+        petalMeshes.forEach(p => {
+          p.mesh.material.uniforms.uGlowIntensity.value = STATE.glowIntensity;
+        });
+        bloomPass.strength = 0.25 + STATE.glowIntensity * 0.42;
+      });
+
+      const btnWind = document.getElementById('toggle-wind');
+      const windDot = document.getElementById('wind-indicator');
+      btnWind.addEventListener('click', () => {
+        STATE.windEnabled = !STATE.windEnabled;
+        if (STATE.windEnabled) {
+          windDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+          btnWind.classList.replace('bg-white/5', 'bg-white/12');
+        } else {
+          windDot.className = 'w-2 h-2 rounded-full bg-white/25';
+          btnWind.classList.replace('bg-white/12', 'bg-white/5');
+        }
+      });
+
+      const btnParticles = document.getElementById('toggle-particles');
+      const particlesDot = document.getElementById('particles-indicator');
+      btnParticles.addEventListener('click', () => {
+        STATE.particlesEnabled = !STATE.particlesEnabled;
+        if (STATE.particlesEnabled) {
+          particlesDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+          btnParticles.classList.replace('bg-white/5', 'bg-white/12');
+        } else {
+          particlesDot.className = 'w-2 h-2 rounded-full bg-white/25';
+          btnParticles.classList.replace('bg-white/12', 'bg-white/5');
+        }
+      });
+
+      // Toggle Label & Kartu Anatomi
+      const btnToggleAnatomy = document.getElementById('btn-toggle-anatomy');
+      const anatomyCard = document.getElementById('anatomy-card');
+      const anatomyBtnLabel = document.getElementById('anatomy-btn-label');
+
+      btnToggleAnatomy.addEventListener('click', () => {
+        STATE.anatomyVisible = !STATE.anatomyVisible;
+        if (STATE.anatomyVisible) {
+          anatomyCard.classList.remove('opacity-0', '-translate-x-6', 'pointer-events-none');
+          anatomyBtnLabel.textContent = 'Label Anatomi: ON';
+          btnToggleAnatomy.classList.add('bg-rose-500/20', 'border-rose-400/40');
+        } else {
+          anatomyCard.classList.add('opacity-0', '-translate-x-6', 'pointer-events-none');
+          anatomyBtnLabel.textContent = 'Label Anatomi: OFF';
+          btnToggleAnatomy.classList.remove('bg-rose-500/20', 'border-rose-400/40');
+        }
+      });
+
+      document.getElementById('btn-reset-cam').addEventListener('click', () => {
+        camera.position.set(0, 3.6, 7.6);
+        controls.target.set(0, 0.65, 0);
+        controls.update();
+      });
+
+      const btnToggleUI = document.getElementById('btn-toggle-ui');
+      const panel = document.getElementById('control-panel');
+      const header = document.getElementById('brand-header');
+      const hint = document.getElementById('interaction-hint');
+      const eyeOpen = document.getElementById('icon-eye-open');
+      const eyeClosed = document.getElementById('icon-eye-closed');
+      const toggleLabel = document.getElementById('toggle-ui-label');
+
+      btnToggleUI.addEventListener('click', () => {
+        STATE.uiVisible = !STATE.uiVisible;
+        if (STATE.uiVisible) {
+          panel.classList.remove('opacity-0', 'translate-y-6', 'pointer-events-none');
+          header.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+          if (STATE.anatomyVisible) {
+            anatomyCard.classList.remove('opacity-0', '-translate-x-6', 'pointer-events-none');
+          }
+          hint.classList.remove('opacity-0');
+          eyeOpen.classList.remove('hidden');
+          eyeClosed.classList.add('hidden');
+          toggleLabel.textContent = 'Hide UI';
+        } else {
+          panel.classList.add('opacity-0', 'translate-y-6', 'pointer-events-none');
+          header.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+          anatomyCard.classList.add('opacity-0', '-translate-x-6', 'pointer-events-none');
+          hint.classList.add('opacity-0');
+          eyeOpen.classList.add('hidden');
+          eyeClosed.classList.remove('hidden');
+          toggleLabel.textContent = 'Show UI';
+        }
+      });
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.1);
+      const elapsed = clock.getElapsedTime();
+
+      const lerpSpeed = STATE.isAutoBlooming ? 0.045 : 0.14;
+      STATE.bloom += (STATE.targetBloom - STATE.bloom) * lerpSpeed;
+      if (Math.abs(STATE.targetBloom - STATE.bloom) < 0.002) {
+        STATE.bloom = STATE.targetBloom;
+        STATE.isAutoBlooming = false;
+      }
+
+      if (STATE.isAutoBlooming) {
+        document.getElementById('slider-bloom').value = STATE.bloom.toFixed(3);
+        document.getElementById('val-bloom').textContent = `${Math.round(STATE.bloom * 100)}%`;
+      }
+
+      const windStrength = STATE.windEnabled ? 1.0 : 0.08;
+      const swayX = (Math.sin(elapsed * 1.15) * 0.045 + Math.sin(elapsed * 2.3) * 0.015) * windStrength;
+      const swayZ = (Math.cos(elapsed * 0.95) * 0.045 + Math.cos(elapsed * 1.9) * 0.015) * windStrength;
+
+      flowerRoot.rotation.x = swayX;
+      flowerRoot.rotation.z = swayZ;
+      petalsGroup.rotation.y = Math.sin(elapsed * 0.35) * 0.06 * windStrength;
+
+      raycaster.setFromCamera(pointer, camera);
+      const meshes = petalMeshes.map(p => p.mesh);
+      const hits = raycaster.intersectObjects(meshes, false);
+      const hoveredMesh = hits.length > 0 ? hits[0].object : null;
+      document.body.style.cursor = hoveredMesh ? 'pointer' : '';
+
+      const cfg = SPECIES_CONFIG[STATE.species];
+      petalMeshes.forEach(p => {
+        const { pivot, mesh, layerRatio, baseTheta, phaseOffset } = p;
+        const uniforms = mesh.material.uniforms;
+
+        const staggerStart = (1.0 - layerRatio) * 0.28;
+        const rawProgress = Math.max(0, Math.min(1, (STATE.bloom - staggerStart) / (1.0 - staggerStart)));
+        const easedProgress = rawProgress < 0.5
+          ? 4.0 * rawProgress * rawProgress * rawProgress
+          : 1.0 - Math.pow(-2.0 * rawProgress + 2.0, 3.0) / 2.0;
+
+        const closedAngle = THREE.MathUtils.lerp(cfg.budAngleInner, cfg.budAngleOuter, layerRatio);
+        const openAngle = THREE.MathUtils.lerp(cfg.openAngleInner, cfg.openAngleOuter, layerRatio);
+        const targetOpen = THREE.MathUtils.lerp(closedAngle, openAngle, easedProgress);
+
+        const baseRadius = THREE.MathUtils.lerp(0.03 + layerRatio * 0.08, 0.09 + layerRatio * 0.24, easedProgress);
+        pivot.position.x = Math.sin(baseTheta) * baseRadius;
+        pivot.position.z = Math.cos(baseTheta) * baseRadius;
+
+        const flutter = Math.sin(elapsed * 1.8 + phaseOffset) * 0.028 * (0.2 + layerRatio * 0.8) * (0.25 + 0.75 * STATE.bloom) * windStrength;
+        pivot.rotation.x = targetOpen + flutter;
+        mesh.rotation.z = Math.sin(elapsed * 1.2 + phaseOffset) * 0.02 * windStrength;
+
+        if (mesh.userData.pulse > 0) {
+          mesh.userData.pulse += dt * 1.4;
+          if (mesh.userData.pulse > 2.2) mesh.userData.pulse = 0;
+        }
+
+        const targetHover = (hoveredMesh === mesh) ? 1.0 : 0.0;
+        mesh.userData.hover += (targetHover - mesh.userData.hover) * 0.14;
+
+        uniforms.uTime.value = elapsed;
+        uniforms.uBloom.value = easedProgress;
+        uniforms.uPulse.value = mesh.userData.pulse;
+        uniforms.uHover.value = mesh.userData.hover;
+      });
+
+      stamenMeshes.forEach(s => {
+        const openSpread = s.baseTilt * (0.35 + STATE.bloom * 0.75);
+        const breeze = Math.sin(elapsed * 2.4 + s.phase) * 0.035 * windStrength;
+        s.pivot.rotation.x = openSpread + breeze;
+      });
+
+      leafMeshes.forEach(l => {
+        l.pivot.rotation.x = Math.sin(elapsed * 1.3 + l.phase) * 0.04 * windStrength;
+      });
+
+      if (pollenSystem) {
+        pollenSystem.material.uniforms.uTime.value = elapsed;
+        const targetOpacity = STATE.particlesEnabled ? 1.0 : 0.0;
+        pollenSystem.material.uniforms.uOpacity.value += (targetOpacity - pollenSystem.material.uniforms.uOpacity.value) * 0.08;
+      }
+
+      if (burstSystem) {
+        const posAttr = burstSystem.geometry.attributes.position;
+        const alphaAttr = burstSystem.geometry.attributes.aAlpha;
+        let needsUpdate = false;
+
+        for (let i = 0; i < burstParticles.length; i++) {
+          const bp = burstParticles[i];
+          if (bp.active) {
+            needsUpdate = true;
+            bp.life += dt;
+            if (bp.life >= bp.maxLife) {
+              bp.active = false;
+              posAttr.setXYZ(i, 0, -999, 0);
+              alphaAttr.setX(i, 0);
+            } else {
+              bp.pos.addScaledVector(bp.vel, dt);
+              bp.vel.multiplyScalar(0.95);
+              posAttr.setXYZ(i, bp.pos.x, bp.pos.y, bp.pos.z);
+              alphaAttr.setX(i, 1.0 - (bp.life / bp.maxLife));
+            }
+          }
+        }
+
+        if (needsUpdate) {
+          posAttr.needsUpdate = true;
+          alphaAttr.needsUpdate = true;
+        }
+      }
+
+      coreLight.intensity = (1.4 + STATE.glowIntensity * 1.5) * (0.9 + Math.sin(elapsed * 2.0) * 0.1);
+
+      controls.update();
+      flowerRoot.updateMatrixWorld();
+      updateAnatomyLabelsPosition();
+      composer.render();
+    }
+
+    window.onload = function () {
+      init();
+      animate();
+      setTimeout(() => document.getElementById('btn-hero-bloom').click(), 1200);
+    };
+  </script>
+</body>
+</html>
