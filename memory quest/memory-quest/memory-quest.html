@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memory Quest - Brain Island (QFest)</title>
+  <style>
+    /* =========================================================
+       MEMORY QUEST - BRAIN ISLAND (QFEST)
+       Tema: Bright Modern Islamic Arcade (Zamrud, Biru Malam, Emas & Ungu)
+       ========================================================= */
+    :root {
+      --mq-bg-dark: #071324;
+      --mq-bg-panel: #0e223d;
+      --mq-bg-card: #132d4f;
+      --mq-emerald: #10b981;
+      --mq-teal: #14b8a6;
+      --mq-cyan: #38bdf8;
+      --mq-purple: #8b5cf6;
+      --mq-gold: #facc15;
+      --mq-gold-soft: #fde047;
+      --mq-amber: #d97706;
+      --mq-red: #f43f5e;
+      --mq-text: #f8fafc;
+      --mq-text-muted: #cbd5e1;
+      --mq-border: rgba(250, 204, 21, 0.35);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #14365c 0%, #050d1a 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--mq-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Tombol Simulasi Pemanggil Wahana di Brain Island */
+    .mq-demo-launcher {
+      text-align: center;
+      padding: 32px;
+      background: rgba(14, 34, 61, 0.88);
+      border: 1.5px solid rgba(250, 204, 21, 0.4);
+      border-radius: 22px;
+      backdrop-filter: blur(10px);
+      max-width: 420px;
+      margin: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+
+    .mq-demo-launcher h2 {
+      margin: 0 0 8px;
+      color: var(--mq-gold);
+      font-size: 1.45rem;
+    }
+
+    .mq-demo-launcher p {
+      margin: 0 0 20px;
+      color: var(--mq-text-muted);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    /* Modal Overlay */
+    .mq-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(4, 10, 20, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--mq-text);
+      box-sizing: border-box;
+    }
+
+    .mq-modal-overlay.mq-open {
+      display: flex;
+      animation: mqFadeIn 0.24s ease-out;
+    }
+
+    .mq-modal-overlay *,
+    .mq-modal-overlay *::before,
+    .mq-modal-overlay *::after {
+      box-sizing: border-box;
+    }
+
+    /* Container Utama */
+    .mq-modal-container {
+      position: relative;
+      width: 100%;
+      max-width: 740px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: linear-gradient(155deg, var(--mq-bg-dark) 0%, #0d213b 50%, #171c47 100%);
+      border: 2px solid var(--mq-gold);
+      border-radius: 24px;
+      box-shadow:
+        0 0 42px rgba(16, 185, 129, 0.28),
+        0 0 22px rgba(250, 204, 21, 0.22),
+        inset 0 0 24px rgba(20, 184, 166, 0.14);
+      padding: 20px 24px 28px;
+    }
+
+    /* Dekorasi Latar Geometris Islami + Arcade */
+    .mq-bg-decor {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 22px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .mq-islamic-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23facc15' stroke-width='1'%3E%3Cpolygon points='30,4 37,23 56,30 37,37 30,56 23,37 4,30 23,23'/%3E%3Crect x='14' y='14' width='32' height='32' transform='rotate(45 30 30)'/%3E%3Ccircle cx='30' cy='30' r='6'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 60px 60px;
+    }
+
+    .mq-blob {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      filter: blur(78px);
+      opacity: 0.36;
+    }
+
+    .mq-blob-emerald {
+      top: -70px;
+      left: -70px;
+      background: var(--mq-emerald);
+    }
+
+    .mq-blob-gold {
+      bottom: -70px;
+      right: -70px;
+      background: var(--mq-purple);
+    }
+
+    /* Header */
+    .mq-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.28);
+    }
+
+    .mq-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--mq-gold);
+      background: rgba(16, 185, 129, 0.16);
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+
+    .mq-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--mq-emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--mq-emerald);
+      animation: mqPulse 1.5s infinite;
+    }
+
+    .mq-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mq-icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: var(--mq-text);
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mq-icon-btn:hover {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: var(--mq-gold);
+    }
+
+    .mq-close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--mq-text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mq-close-btn:hover {
+      background: var(--mq-red);
+      border-color: var(--mq-red);
+      transform: scale(1.05);
+    }
+
+    /* Screens */
+    .mq-screen {
+      position: relative;
+      z-index: 2;
+      display: none;
+    }
+
+    .mq-screen.mq-active {
+      display: block;
+      animation: mqSlideUp 0.28s ease-out;
+    }
+
+    /* Intro & Level Selector */
+    .mq-intro {
+      text-align: center;
+    }
+
+    .mq-hero-emoji {
+      font-size: 3.4rem;
+      display: inline-block;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.55));
+      animation: mqFloat 3s ease-in-out infinite;
+    }
+
+    .mq-arabic-greeting {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--mq-emerald);
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .mq-title {
+      font-size: 2.25rem;
+      font-weight: 900;
+      margin: 0 0 8px;
+      letter-spacing: 1.5px;
+      color: #ffffff;
+      text-shadow: 0 3px 0 #0b3b36, 0 0 20px rgba(16, 185, 129, 0.45);
+    }
+
+    .mq-title span {
+      color: var(--mq-gold);
+    }
+
+    .mq-subtitle {
+      margin: 0 auto 20px;
+      max-width: 530px;
+      color: var(--mq-text-muted);
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+
+    .mq-level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .mq-level-card {
+      background: rgba(19, 45, 79, 0.78);
+      border: 2px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 14px 12px;
+      cursor: pointer;
+      color: var(--mq-text);
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .mq-level-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--mq-emerald);
+    }
+
+    .mq-level-card.mq-selected {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.28), rgba(250, 204, 21, 0.2));
+      border-color: var(--mq-gold);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.3);
+    }
+
+    .mq-level-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #6ee7b7;
+      margin-bottom: 4px;
+    }
+
+    .mq-level-name {
+      display: block;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .mq-level-pairs {
+      font-size: 0.84rem;
+      color: var(--mq-gold);
+      font-weight: 700;
+    }
+
+    .mq-rules-box {
+      background: rgba(14, 34, 61, 0.9);
+      border: 1px solid var(--mq-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      text-align: left;
+      margin-bottom: 22px;
+    }
+
+    .mq-rules-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.94rem;
+      color: var(--mq-gold);
+    }
+
+    .mq-rules-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--mq-text-muted);
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    /* Buttons */
+    .mq-btn-primary {
+      background: linear-gradient(180deg, var(--mq-gold-soft) 0%, var(--mq-gold) 100%);
+      color: #071324;
+      border: none;
+      font-weight: 900;
+      font-size: 1.02rem;
+      letter-spacing: 0.7px;
+      padding: 13px 32px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #b45309, 0 0 20px rgba(250, 204, 21, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .mq-btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .mq-btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #b45309;
+    }
+
+    .mq-btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--mq-text);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 12px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mq-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--mq-emerald);
+    }
+
+    /* Game HUD */
+    .mq-hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: var(--mq-bg-panel);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .mq-stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 19, 36, 0.6);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+
+    .mq-stat-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      color: var(--mq-text-muted);
+      margin-bottom: 2px;
+    }
+
+    .mq-stat-val {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--mq-gold);
+    }
+
+    .mq-stat-val.mq-cyan { color: #6ee7b7; }
+    .mq-stat-val.mq-purple { color: #7dd3fc; }
+
+    /* Status & Top Controls */
+    .mq-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mq-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.32), rgba(20, 184, 166, 0.28));
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    .mq-toolbar-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mq-mini-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      color: var(--mq-gold);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mq-mini-btn:hover {
+      background: rgba(250, 204, 21, 0.18);
+    }
+
+    /* Card Grid & 3D Flip Animation */
+    .mq-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      perspective: 1000px;
+    }
+
+    .mq-board.mq-cols-5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .mq-card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 16px;
+    }
+
+    .mq-card.mq-flipped,
+    .mq-card.mq-matched {
+      transform: rotateY(180deg);
+    }
+
+    .mq-card:disabled {
+      cursor: default;
+    }
+
+    .mq-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Sisi Belakang / Tertutup Kartu (Ornamen Bintang Rub el Hizb) */
+    .mq-card-back {
+      background: linear-gradient(145deg, #0f3d3e 0%, #172554 100%);
+      border: 2px solid rgba(250, 204, 21, 0.6);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32), inset 0 0 14px rgba(16, 185, 129, 0.28);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mq-card:not(:disabled):hover .mq-card-back {
+      border-color: var(--mq-gold-soft);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.5);
+    }
+
+    .mq-card-back-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+      display: none;
+    }
+
+    .mq-card-back-img.mq-visible {
+      display: block;
+    }
+
+    .mq-card-star {
+      position: relative;
+      z-index: 1;
+      font-size: 1.65rem;
+      line-height: 1;
+      color: var(--mq-gold);
+      text-shadow: 0 2px 10px rgba(250, 204, 21, 0.45);
+    }
+
+    .mq-card-sub {
+      position: relative;
+      z-index: 1;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #6ee7b7;
+      margin-top: 4px;
+    }
+
+    /* Sisi Depan / Terbuka Kartu */
+    .mq-card-front {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #13315c 0%, #1d2d6b 100%);
+      border: 2px solid var(--mq-emerald);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.24);
+    }
+
+    .mq-card.mq-matched .mq-card-front {
+      background: linear-gradient(160deg, #064e3b 0%, #0f5132 100%);
+      border-color: var(--mq-gold);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.42);
+      animation: mqMatchPop 0.35s ease;
+    }
+
+    .mq-card.mq-mismatch .mq-card-front {
+      border-color: var(--mq-red);
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.45);
+    }
+
+    .mq-card-img {
+      width: 56%;
+      height: 56%;
+      object-fit: contain;
+      display: none;
+      margin-bottom: 4px;
+    }
+
+    .mq-card-img.mq-visible {
+      display: block;
+    }
+
+    .mq-card-icon {
+      font-size: 1.95rem;
+      line-height: 1.1;
+      margin-bottom: 3px;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    .mq-card-icon.mq-hidden {
+      display: none;
+    }
+
+    .mq-card-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .mq-card-ref {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--mq-gold);
+      margin-top: 2px;
+      opacity: 0.92;
+    }
+
+    /* Banner Hikmah / Tadabbur Singkat Saat Cocok */
+    .mq-wisdom-bar {
+      margin-top: 14px;
+      background: rgba(14, 34, 61, 0.92);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-left: 4px solid var(--mq-gold);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mq-wisdom-tag {
+      font-weight: 800;
+      color: var(--mq-gold);
+      white-space: nowrap;
+    }
+
+    /* Result Screen */
+    .mq-result {
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .mq-result-trophy-img {
+      display: none;
+      max-height: 82px;
+      width: auto;
+      margin: 0 auto 8px;
+      filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.55));
+      animation: mqPop 0.4s ease;
+    }
+
+    .mq-result-trophy-img.mq-visible {
+      display: block;
+    }
+
+    .mq-result-emoji {
+      font-size: 3.6rem;
+      margin-bottom: 8px;
+      animation: mqPop 0.4s ease;
+    }
+
+    .mq-result-emoji.mq-hidden {
+      display: none;
+    }
+
+    .mq-result-title {
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--mq-gold);
+    }
+
+    .mq-result-desc {
+      margin: 0 auto 22px;
+      color: var(--mq-text-muted);
+      font-size: 0.95rem;
+    }
+
+    .mq-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .mq-summary-card {
+      background: var(--mq-bg-panel);
+      border: 1px solid var(--mq-border);
+      border-radius: 14px;
+      padding: 14px 8px;
+    }
+
+    .mq-summary-num {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--mq-gold);
+    }
+
+    .mq-result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Animations */
+    @keyframes mqFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes mqSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes mqFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes mqPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    @keyframes mqPop {
+      0% { transform: scale(0.82); }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes mqMatchPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 640px) {
+      .mq-modal-container {
+        padding: 15px;
+        border-radius: 18px;
+      }
+
+      .mq-title {
+        font-size: 1.7rem;
+      }
+
+      .mq-level-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mq-hud {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .mq-board,
+      .mq-board.mq-cols-5 {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .mq-card-icon {
+        font-size: 1.5rem;
+      }
+
+      .mq-card-label {
+        font-size: 0.62rem;
+      }
+
+      .mq-card-ref {
+        display: none;
+      }
+
+      .mq-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .mq-result-actions .mq-btn-primary,
+      .mq-result-actions .mq-btn-secondary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Simulasi Tombol Wahana di Brain Island -->
+  <div class="mq-demo-launcher">
+    <h2>🏝️ Brain Island — QFest</h2>
+    <p>Uji ketajaman hafalan &amp; tadabbur visualmu lewat wahana arcade <strong>Memory Quest</strong>.</p>
+    <button type="button" class="mq-btn-primary" onclick="window.MemoryQuest.open()">
+      ☪️ Buka Memory Quest
+    </button>
+  </div>
+
+  <!-- Modal Wahana Memory Quest -->
+  <div id="memory-quest-modal" class="mq-modal-overlay mq-open" aria-hidden="false" role="dialog" aria-labelledby="mq-title">
+    <div class="mq-modal-container">
+      <!-- Latar Geometris Islami -->
+      <div class="mq-bg-decor">
+        <div class="mq-blob mq-blob-emerald"></div>
+        <div class="mq-blob mq-blob-gold"></div>
+        <div class="mq-islamic-pattern"></div>
+      </div>
+
+      <!-- Header -->
+      <header class="mq-header">
+        <div class="mq-badge">
+          <span class="mq-dot"></span> BRAIN ISLAND // QUR'ANIC MEMORY
+        </div>
+        <div class="mq-header-actions">
+          <button type="button" class="mq-icon-btn" id="mq-btn-sound" title="Toggle Suara" aria-pressed="false">
+            🔊 Audio
+          </button>
+          <button type="button" class="mq-close-btn" id="mq-btn-close" title="Tutup Permainan" aria-label="Tutup">
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <!-- SCREEN 1: PEMBUKA & PILIH LEVEL -->
+      <section id="mq-screen-intro" class="mq-screen mq-intro mq-active">
+        <div class="mq-hero-emoji" aria-hidden="true">🕌</div>
+        <div class="mq-arabic-greeting">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <h1 id="mq-title" class="mq-title">MEMORY <span>QUEST</span></h1>
+        <p class="mq-subtitle">
+          Latih kekuatan hafalan dan fokus melalui simbol-simbol kisah dan ayat kauniyah dalam Al-Qur'an!
+        </p>
+
+        <div class="mq-level-grid" id="mq-level-grid">
+          <button type="button" class="mq-level-card mq-selected" data-level="1">
+            <span class="mq-level-tag">LEVEL 1 • MUBTADI</span>
+            <span class="mq-level-name">Fajr</span>
+            <span class="mq-level-pairs">6 Pasang (12 Kartu)</span>
+          </button>
+          <button type="button" class="mq-level-card" data-level="2">
+            <span class="mq-level-tag">LEVEL 2 • MUTAWASSITH</span>
+            <span class="mq-level-name">Nur</span>
+            <span class="mq-level-pairs">8 Pasang (16 Kartu)</span>
+          </button>
+          <button type="button" class="mq-level-card" data-level="3">
+            <span class="mq-level-tag">LEVEL 3 • HAFIZH</span>
+            <span class="mq-level-name">Hikmah</span>
+            <span class="mq-level-pairs">10 Pasang (20 Kartu)</span>
+          </button>
+        </div>
+
+        <div class="mq-rules-box">
+          <h3>📖 Petunjuk Bermain:</h3>
+          <ul>
+            <li>Di awal level, seluruh kartu terbuka sejenak agar kamu dapat menghafal posisinya.</li>
+            <li>Setelah tertutup, buka <strong>maksimal 2 kartu</strong> pada setiap giliran.</li>
+            <li>Setiap pasangan yang cocok akan memunculkan catatan hikmah Qur'ani singkat.</li>
+            <li>Selesaikan dengan percobaan paling sedikit dan waktu tercepat untuk skor maksimal!</li>
+          </ul>
+        </div>
+
+        <button type="button" id="mq-btn-start" class="mq-btn-primary">
+          ▶ MULAI QUEST
+        </button>
+      </section>
+
+      <!-- SCREEN 2: AREA PERMAINAN -->
+      <section id="mq-screen-game" class="mq-screen">
+        <div class="mq-hud">
+          <div class="mq-stat-box">
+            <span class="mq-stat-label">LEVEL</span>
+            <span class="mq-stat-val mq-cyan" id="mq-hud-level">1</span>
+          </div>
+          <div class="mq-stat-box">
+            <span class="mq-stat-label">WAKTU</span>
+            <span class="mq-stat-val" id="mq-hud-time">00:00</span>
+          </div>
+          <div class="mq-stat-box">
+            <span class="mq-stat-label">PERCOBAAN</span>
+            <span class="mq-stat-val mq-purple" id="mq-hud-attempts">0</span>
+          </div>
+          <div class="mq-stat-box">
+            <span class="mq-stat-label">SKOR</span>
+            <span class="mq-stat-val" id="mq-hud-score">0</span>
+          </div>
+        </div>
+
+        <div class="mq-toolbar">
+          <div class="mq-status-pill" id="mq-status-text">
+            👀 Hafalkan posisi kartu...
+          </div>
+          <div class="mq-toolbar-btns">
+            <button type="button" class="mq-mini-btn" id="mq-btn-level-menu">Ganti Level</button>
+            <button type="button" class="mq-mini-btn" id="mq-btn-restart">↻ Restart</button>
+          </div>
+        </div>
+
+        <div class="mq-board" id="mq-board" role="grid" aria-label="Papan Kartu Memory Quest"></div>
+
+        <!-- Bar Hikmah Qur'ani -->
+        <div class="mq-wisdom-bar" id="mq-wisdom-bar">
+          <span class="mq-wisdom-tag">✨ Tadabbur:</span>
+          <span id="mq-wisdom-text">Cocokkan pasangan kartu untuk membuka mutiara hikmah Qur'ani!</span>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: HASIL AKHIR -->
+      <section id="mq-screen-result" class="mq-screen mq-result">
+        <img id="mq-result-trophy-img" class="mq-result-trophy-img" alt="Trofi Memory Quest" />
+        <div class="mq-result-emoji" id="mq-result-emoji">🏆</div>
+        <h2 class="mq-result-title" id="mq-result-title">MASYAALLAH, TUNTAS!</h2>
+        <p class="mq-result-desc" id="mq-result-desc">
+          Alhamdulillah, seluruh pasangan kartu berhasil ditemukan!
+        </p>
+
+        <div class="mq-summary-grid">
+          <div class="mq-summary-card">
+            <span class="mq-stat-label">SKOR AKHIR</span>
+            <div class="mq-summary-num" id="mq-final-score">0</div>
+          </div>
+          <div class="mq-summary-card">
+            <span class="mq-stat-label">WAKTU</span>
+            <div class="mq-summary-num mq-cyan" id="mq-final-time">00:00</div>
+          </div>
+          <div class="mq-summary-card">
+            <span class="mq-stat-label">PERCOBAAN</span>
+            <div class="mq-summary-num" id="mq-final-attempts">0</div>
+          </div>
+          <div class="mq-summary-card">
+            <span class="mq-stat-label">EFISIENSI</span>
+            <div class="mq-summary-num" id="mq-final-efficiency">0%</div>
+          </div>
+        </div>
+
+        <div class="mq-result-actions">
+          <button type="button" id="mq-btn-next-level" class="mq-btn-primary">
+            Level Berikutnya ➔
+          </button>
+          <button type="button" id="mq-btn-replay" class="mq-btn-secondary">
+            ↻ Main Lagi
+          </button>
+          <button type="button" id="mq-btn-menu" class="mq-btn-secondary">
+            Pilih Level
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Memory Quest (Nuansa Qur'ani) - Mini-Game Brain Island (QFest)
+     * Vanilla JS | Terisolasi & Proteksi Maksimal 2 Kartu Terbuka
+     */
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. KONFIGURASI ASET LOKAL (./assets/)
+         ========================================================= */
+      const MQ_ASSETS = {
+        cardBackImage: './assets/images/card-back.png',
+        trophyImage: './assets/images/trophy.png',
+        audio: {
+          flip: './assets/audio/flip.mp3',
+          match: './assets/audio/match.mp3',
+          mismatch: './assets/audio/mismatch.mp3',
+          win: './assets/audio/win.mp3'
+        }
+      };
+
+      /* =========================================================
+         2. DATA LEVEL & BANK SIMBOL QUR'ANI (10 PASANG)
+         ========================================================= */
+      const LEVEL_CONFIG = {
+        1: { pairs: 6, previewSeconds: 3.0, label: 'Level 1 • Fajr' },
+        2: { pairs: 8, previewSeconds: 3.8, label: 'Level 2 • Nur' },
+        3: { pairs: 10, previewSeconds: 4.5, label: 'Level 3 • Hikmah' }
+      };
+
+      const CARD_DECK_POOL = [
+        {
+          id: 'kaabah',
+          label: 'Baitullah',
+          ref: 'QS. Al-Baqarah: 125',
+          icon: '🕋',
+          image: './assets/images/item-1.png',
+          wisdom: 'Ka’bah dijadikan kiblat pemersatu umat dan tempat aman penuh keberkahan.'
+        },
+        {
+          id: 'mushaf',
+          label: 'Al-Furqan',
+          ref: 'QS. Al-Isra: 9',
+          icon: '📖',
+          image: './assets/images/item-2.png',
+          wisdom: 'Al-Qur’an menjadi petunjuk (Huda) menuju jalan yang paling lurus.'
+        },
+        {
+          id: 'hilal',
+          label: 'Hilal',
+          ref: 'QS. Al-Baqarah: 189',
+          icon: '🌙',
+          image: '',
+          wisdom: 'Fase bulan sabit menjadi penanda waktu ibadah dan kalender bagi manusia.'
+        },
+        {
+          id: 'olive',
+          label: 'Zaitun',
+          ref: 'QS. An-Nur: 35',
+          icon: '🫒',
+          image: '',
+          wisdom: 'Pohon zaitun yang diberkahi menjadi perumpamaan cahaya petunjuk Ilahi.'
+        },
+        {
+          id: 'honey',
+          label: 'An-Nahl',
+          ref: 'QS. An-Nahl: 69',
+          icon: '🍯',
+          image: '',
+          wisdom: 'Dari perut lebah keluar madu beraneka warna yang mengandung obat bagi manusia.'
+        },
+        {
+          id: 'ship',
+          label: 'Bahtera Nuh',
+          ref: 'QS. Hud: 37',
+          icon: '⛵',
+          image: '',
+          wisdom: 'Bahtera Nabi Nuh AS berlayar di atas gelombang sebagai bukti pertolongan Allah.'
+        },
+        {
+          id: 'mountain',
+          label: 'Jibal',
+          ref: 'QS. An-Naba: 7',
+          icon: '⛰️',
+          image: '',
+          wisdom: 'Gunung-gunung diciptakan sebagai pasak yang menyeimbangkan lapisan bumi.'
+        },
+        {
+          id: 'stars',
+          label: 'An-Najm',
+          ref: 'QS. An-Nahl: 16',
+          icon: '✨',
+          image: '',
+          wisdom: 'Bintang-bintang di langit menjadi penunjuk arah bagi musafir di kegelapan malam.'
+        },
+        {
+          id: 'rain',
+          label: 'Al-Ghaits',
+          ref: 'QS. Al-Anbiya: 30',
+          icon: '🌧️',
+          image: '',
+          wisdom: 'Dari air yang turun dari langit, Allah menghidupkan segala sesuatu di muka bumi.'
+        },
+        {
+          id: 'dates',
+          label: 'Kurma',
+          ref: 'QS. Maryam: 25',
+          icon: '🌴',
+          image: '',
+          wisdom: 'Buah kurma segar (ruthab) menjadi rezeki penuh energi bagi Sayyidah Maryam.'
+        }
+      ];
+
+      const MATCH_POINTS = 150;
+      const MISMATCH_RESOLVE_MS = 750;
+
+      /* =========================================================
+         3. STATE PERMAINAN
+         ========================================================= */
+      const state = {
+        selectedLevel: 1,
+        phase: 'IDLE', // IDLE | PREVIEW | PLAYING | RESOLVING | FINISHED
+        cards: [],
+        flippedIndices: [], // Maksimal 2 indeks kartu aktif per giliran
+        matchedCount: 0,
+        totalPairs: 6,
+        attempts: 0,
+        score: 0,
+        elapsedSeconds: 0,
+        timerId: null,
+        previewTimeoutId: null,
+        resolveTimeoutId: null,
+        soundEnabled: true
+      };
+
+      const dom = {};
+      const audioPlayers = {};
+
+      function cacheDOM() {
+        dom.modal = document.getElementById('memory-quest-modal');
+        dom.btnSound = document.getElementById('mq-btn-sound');
+        dom.btnClose = document.getElementById('mq-btn-close');
+
+        dom.screenIntro = document.getElementById('mq-screen-intro');
+        dom.screenGame = document.getElementById('mq-screen-game');
+        dom.screenResult = document.getElementById('mq-screen-result');
+
+        dom.levelCards = Array.from(document.querySelectorAll('.mq-level-card'));
+        dom.btnStart = document.getElementById('mq-btn-start');
+
+        dom.hudLevel = document.getElementById('mq-hud-level');
+        dom.hudTime = document.getElementById('mq-hud-time');
+        dom.hudAttempts = document.getElementById('mq-hud-attempts');
+        dom.hudScore = document.getElementById('mq-hud-score');
+        dom.statusText = document.getElementById('mq-status-text');
+        dom.wisdomText = document.getElementById('mq-wisdom-text');
+        dom.btnLevelMenu = document.getElementById('mq-btn-level-menu');
+        dom.btnRestart = document.getElementById('mq-btn-restart');
+        dom.board = document.getElementById('mq-board');
+
+        dom.resultTrophyImg = document.getElementById('mq-result-trophy-img');
+        dom.resultEmoji = document.getElementById('mq-result-emoji');
+        dom.resultTitle = document.getElementById('mq-result-title');
+        dom.resultDesc = document.getElementById('mq-result-desc');
+        dom.finalScore = document.getElementById('mq-final-score');
+        dom.finalTime = document.getElementById('mq-final-time');
+        dom.finalAttempts = document.getElementById('mq-final-attempts');
+        dom.finalEfficiency = document.getElementById('mq-final-efficiency');
+        dom.btnNextLevel = document.getElementById('mq-btn-next-level');
+        dom.btnReplay = document.getElementById('mq-btn-replay');
+        dom.btnMenu = document.getElementById('mq-btn-menu');
+      }
+
+      function setupAssets() {
+        if (dom.resultTrophyImg && MQ_ASSETS.trophyImage) {
+          dom.resultTrophyImg.onload = () => {
+            dom.resultTrophyImg.classList.add('mq-visible');
+            if (dom.resultEmoji) dom.resultEmoji.classList.add('mq-hidden');
+          };
+          dom.resultTrophyImg.onerror = () => {
+            dom.resultTrophyImg.classList.remove('mq-visible');
+            if (dom.resultEmoji) dom.resultEmoji.classList.remove('mq-hidden');
+          };
+          dom.resultTrophyImg.src = MQ_ASSETS.trophyImage;
+        }
+
+        Object.entries(MQ_ASSETS.audio).forEach(([key, src]) => {
+          if (!src) return;
+          const el = new Audio(src);
+          el.preload = 'auto';
+          audioPlayers[key] = el;
+        });
+      }
+
+      function playSfx(name) {
+        if (!state.soundEnabled) return;
+        const player = audioPlayers[name];
+        if (!player) return;
+        try {
+          player.currentTime = 0;
+          player.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      function toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        if (dom.btnSound) {
+          dom.btnSound.textContent = state.soundEnabled ? '🔊 Audio' : '🔇 Mute';
+          dom.btnSound.setAttribute('aria-pressed', String(!state.soundEnabled));
+        }
+      }
+
+      /* =========================================================
+         4. UTILITAS WAKTU, ACAK & NAVIGASI
+         ========================================================= */
+      function clearTimers() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        if (state.previewTimeoutId) {
+          clearTimeout(state.previewTimeoutId);
+          state.previewTimeoutId = null;
+        }
+        if (state.resolveTimeoutId) {
+          clearTimeout(state.resolveTimeoutId);
+          state.resolveTimeoutId = null;
+        }
+      }
+
+      function formatTime(totalSec) {
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function showScreen(screenEl) {
+        [dom.screenIntro, dom.screenGame, dom.screenResult].forEach((el) => {
+          if (el) el.classList.remove('mq-active');
+        });
+        if (screenEl) screenEl.classList.add('mq-active');
+      }
+
+      /* =========================================================
+         5. LOGIKA INTI MEMORY QUEST
+         ========================================================= */
+      function selectLevel(levelNum) {
+        const validLevel = LEVEL_CONFIG[levelNum] ? levelNum : 1;
+        state.selectedLevel = validLevel;
+        dom.levelCards.forEach((btn) => {
+          btn.classList.toggle('mq-selected', Number(btn.dataset.level) === validLevel);
+        });
+      }
+
+      function openModal() {
+        if (!dom.modal) return;
+        playSfx('flip');
+        dom.modal.classList.add('mq-open');
+        dom.modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        clearTimers();
+        state.phase = 'IDLE';
+        showScreen(dom.screenIntro);
+      }
+
+      function closeModal() {
+        if (!dom.modal) return;
+        clearTimers();
+        state.phase = 'IDLE';
+        dom.modal.classList.remove('mq-open');
+        dom.modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (window.parent !== window) {
+          const targetOrigin = window.location.origin === 'null' ? '*' : window.location.origin;
+          window.parent.postMessage({ type: 'qfest:close-brain-game' }, targetOrigin);
+        }
+      }
+
+      function startLevel(levelNum = state.selectedLevel) {
+        clearTimers();
+        selectLevel(levelNum);
+
+        const cfg = LEVEL_CONFIG[state.selectedLevel];
+        const chosenItems = shuffle(CARD_DECK_POOL).slice(0, cfg.pairs);
+        const duplicated = shuffle([...chosenItems, ...chosenItems]).map((item, idx) => ({
+          uid: `${item.id}-${idx}`,
+          pairId: item.id,
+          label: item.label,
+          ref: item.ref,
+          icon: item.icon,
+          image: item.image,
+          wisdom: item.wisdom,
+          matched: false,
+          el: null
+        }));
+
+        state.cards = duplicated;
+        state.flippedIndices = [];
+        state.matchedCount = 0;
+        state.totalPairs = cfg.pairs;
+        state.attempts = 0;
+        state.score = 0;
+        state.elapsedSeconds = 0;
+        state.phase = 'PREVIEW';
+
+        updateHUD();
+        renderBoard(true);
+        showScreen(dom.screenGame);
+
+        dom.statusText.textContent = `👀 Hafalkan kartu (${cfg.previewSeconds} detik)...`;
+        dom.wisdomText.textContent = 'Perhatikan posisi setiap simbol ayat kauniyah dan kisah Qur’ani...';
+
+        // Fase pratinjau: tampilkan semua kartu beberapa detik, lalu tutup seluruhnya
+        state.previewTimeoutId = setTimeout(() => {
+          state.cards.forEach((card) => {
+            if (card.el) card.el.classList.remove('mq-flipped');
+          });
+          state.phase = 'PLAYING';
+          dom.statusText.textContent = '🎯 Pilih 2 kartu untuk dicocokkan!';
+          dom.wisdomText.textContent = 'Cocokkan pasangan kartu untuk membuka mutiara hikmah Qur’ani!';
+          startTimer();
+        }, cfg.previewSeconds * 1000);
+      }
+
+      function startTimer() {
+        if (state.timerId) clearInterval(state.timerId);
+        state.timerId = setInterval(() => {
+          if (state.phase === 'PLAYING' || state.phase === 'RESOLVING') {
+            state.elapsedSeconds += 1;
+            dom.hudTime.textContent = formatTime(state.elapsedSeconds);
+          }
+        }, 1000);
+      }
+
+      function updateHUD() {
+        dom.hudLevel.textContent = String(state.selectedLevel);
+        dom.hudTime.textContent = formatTime(state.elapsedSeconds);
+        dom.hudAttempts.textContent = String(state.attempts);
+        dom.hudScore.textContent = String(state.score);
+      }
+
+      function renderBoard(showPreviewOpen) {
+        dom.board.innerHTML = '';
+        dom.board.classList.toggle('mq-cols-5', state.totalPairs === 10);
+
+        state.cards.forEach((card, index) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mq-card' + (showPreviewOpen ? ' mq-flipped' : '');
+          btn.setAttribute('aria-label', `Kartu ${index + 1}`);
+
+          const backImgHtml = MQ_ASSETS.cardBackImage
+            ? `<img class="mq-card-back-img" src="${MQ_ASSETS.cardBackImage}" alt="" onload="this.classList.add('mq-visible')" onerror="this.remove()" />`
+            : '';
+
+          const frontImgHtml = card.image
+            ? `<img class="mq-card-img" src="${card.image}" alt="${card.label}" onload="this.classList.add('mq-visible'); this.nextElementSibling.classList.add('mq-hidden')" onerror="this.remove()" />`
+            : '';
+
+          btn.innerHTML = `
+            <div class="mq-card-face mq-card-back">
+              ${backImgHtml}
+              <span class="mq-card-star">۞</span>
+              <span class="mq-card-sub">QFEST</span>
+            </div>
+            <div class="mq-card-face mq-card-front">
+              ${frontImgHtml}
+              <span class="mq-card-icon">${card.icon}</span>
+              <span class="mq-card-label">${card.label}</span>
+              <span class="mq-card-ref">${card.ref}</span>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => handleCardClick(index));
+          card.el = btn;
+          dom.board.appendChild(btn);
+        });
+      }
+
+      function handleCardClick(index) {
+        // Proteksi keras: hanya boleh memilih saat fase PLAYING dan maksimal 2 kartu terbuka
+        if (state.phase !== 'PLAYING') return;
+        if (state.flippedIndices.length >= 2) return;
+
+        const card = state.cards[index];
+        if (!card || card.matched) return;
+        if (state.flippedIndices.includes(index)) return;
+
+        playSfx('flip');
+        card.el.classList.add('mq-flipped');
+        state.flippedIndices.push(index);
+
+        if (state.flippedIndices.length === 2) {
+          state.phase = 'RESOLVING';
+          state.attempts += 1;
+          dom.hudAttempts.textContent = String(state.attempts);
+          evaluatePair();
+        }
+      }
+
+      function evaluatePair() {
+        const [idxA, idxB] = state.flippedIndices;
+        const cardA = state.cards[idxA];
+        const cardB = state.cards[idxB];
+
+        if (cardA.pairId === cardB.pairId) {
+          // Cocok: tetap terbuka
+          cardA.matched = true;
+          cardB.matched = true;
+          cardA.el.classList.add('mq-matched');
+          cardB.el.classList.add('mq-matched');
+          cardA.el.disabled = true;
+          cardB.el.disabled = true;
+
+          state.matchedCount += 1;
+          state.score += MATCH_POINTS;
+          dom.hudScore.textContent = String(state.score);
+          playSfx('match');
+          dom.statusText.textContent = `✨ MasyaAllah! ${cardA.label} cocok (+${MATCH_POINTS})`;
+          dom.wisdomText.textContent = `${cardA.wisdom} (${cardA.ref})`;
+
+          state.flippedIndices = [];
+
+          if (state.matchedCount === state.totalPairs) {
+            finishLevel();
+          } else {
+            state.phase = 'PLAYING';
+          }
+        } else {
+          // Tidak cocok: tutup kembali setelah jeda singkat
+          playSfx('mismatch');
+          dom.statusText.textContent = '💫 Belum cocok, coba ingat posisinya!';
+          cardA.el.classList.add('mq-mismatch');
+          cardB.el.classList.add('mq-mismatch');
+
+          state.resolveTimeoutId = setTimeout(() => {
+            cardA.el.classList.remove('mq-flipped', 'mq-mismatch');
+            cardB.el.classList.remove('mq-flipped', 'mq-mismatch');
+            state.flippedIndices = [];
+
+            if (state.phase === 'RESOLVING') {
+              state.phase = 'PLAYING';
+              dom.statusText.textContent = '🎯 Pilih 2 kartu untuk dicocokkan!';
+            }
+          }, MISMATCH_RESOLVE_MS);
+        }
+      }
+
+      function finishLevel() {
+        clearTimers();
+        state.phase = 'FINISHED';
+        playSfx('win');
+
+        // Bonus efisiensi percobaan dan kecepatan waktu
+        const efficiency = Math.min(100, Math.round((state.totalPairs / Math.max(state.attempts, 1)) * 100));
+        const efficiencyBonus = Math.round((efficiency / 100) * 300);
+        const parTime = state.totalPairs * 5;
+        const timeBonus = Math.max(0, (parTime - state.elapsedSeconds) * 10);
+
+        state.score += efficiencyBonus + timeBonus;
+        dom.hudScore.textContent = String(state.score);
+
+        dom.finalScore.textContent = String(state.score);
+        dom.finalTime.textContent = formatTime(state.elapsedSeconds);
+        dom.finalAttempts.textContent = String(state.attempts);
+        dom.finalEfficiency.textContent = `${efficiency}%`;
+
+        dom.resultTitle.textContent = `Alhamdulillah, ${LEVEL_CONFIG[state.selectedLevel].label} Tuntas!`;
+        dom.resultDesc.textContent = `Bonus efisiensi +${efficiencyBonus} & bonus waktu +${timeBonus} ditambahkan ke skormu!`;
+
+        if (dom.btnNextLevel) {
+          const hasNext = Boolean(LEVEL_CONFIG[state.selectedLevel + 1]);
+          dom.btnNextLevel.style.display = hasNext ? 'inline-block' : 'none';
+        }
+
+        showScreen(dom.screenResult);
+      }
+
+      /* =========================================================
+         6. INISIALISASI & API PUBLIK
+         ========================================================= */
+      function init() {
+        cacheDOM();
+        if (!dom.modal) return;
+        setupAssets();
+
+        dom.levelCards.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            playSfx('flip');
+            selectLevel(Number(btn.dataset.level));
+          });
+        });
+
+        dom.btnSound.addEventListener('click', toggleSound);
+        dom.btnClose.addEventListener('click', closeModal);
+        dom.btnStart.addEventListener('click', () => startLevel(state.selectedLevel));
+        dom.btnRestart.addEventListener('click', () => startLevel(state.selectedLevel));
+        dom.btnLevelMenu.addEventListener('click', () => {
+          clearTimers();
+          state.phase = 'IDLE';
+          showScreen(dom.screenIntro);
+        });
+
+        dom.btnNextLevel.addEventListener('click', () => {
+          const next = state.selectedLevel + 1;
+          if (LEVEL_CONFIG[next]) startLevel(next);
+        });
+        dom.btnReplay.addEventListener('click', () => startLevel(state.selectedLevel));
+        dom.btnMenu.addEventListener('click', () => {
+          clearTimers();
+          state.phase = 'IDLE';
+          showScreen(dom.screenIntro);
+        });
+
+        dom.modal.addEventListener('click', (e) => {
+          if (e.target === dom.modal) closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && dom.modal.classList.contains('mq-open')) {
+            closeModal();
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+      window.MemoryQuest = {
+        open: openModal,
+        start: function (level = 1) {
+          openModal();
+          startLevel(level);
+        },
+        close: closeModal
+      };
+    })();
+  </script>
+</body>
+</html>

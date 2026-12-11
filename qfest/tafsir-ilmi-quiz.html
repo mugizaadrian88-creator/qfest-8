@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tafsir Ilmi Quiz | QFest - Brain Island</title>
+    <!-- Font Google: Space Grotesk untuk nuansa Arcade Modern & Plus Jakarta Sans untuk keterbacaan maksimal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. VARIABEL DESAIN & PALET WARNA (BIRU TUA, PUTIH, KUNING ARCADE)
+           ========================================================================== */
+        :root {
+            --bg-deep: #0B132B;
+            --bg-card: #1C2541;
+            --bg-elevated: #253256;
+            --border-subtle: rgba(255, 255, 255, 0.12);
+            --border-bright: rgba(255, 209, 102, 0.45);
+            
+            --text-white: #FFFFFF;
+            --text-soft: #E2E8F0;
+            --text-muted: #94A3B8;
+            
+            --accent-yellow: #FFD166;
+            --accent-yellow-hover: #FACC15;
+            --accent-sky: #38BDF8;
+            
+            --status-correct: #10B981;
+            --status-correct-bg: rgba(16, 185, 129, 0.15);
+            --status-wrong: #EF4444;
+            --status-wrong-bg: rgba(239, 68, 68, 0.15);
+            
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+            
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-white);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Latar Belakang Pola Geometris Halus */
+        .geo-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            opacity: 0.26;
+        }
+
+        .geo-shape {
+            position: absolute;
+            border: 2px solid var(--accent-yellow);
+            animation: floatGeo 20s infinite ease-in-out;
+        }
+
+        .geo-1 {
+            width: 148px;
+            height: 148px;
+            top: 8%;
+            left: -34px;
+            border-radius: 28px;
+            transform: rotate(15deg);
+        }
+
+        .geo-2 {
+            width: 210px;
+            height: 210px;
+            bottom: 8%;
+            right: -64px;
+            border-radius: 50%;
+            border-color: var(--accent-sky);
+            animation-delay: -6s;
+        }
+
+        .geo-3 {
+            width: 96px;
+            height: 96px;
+            top: 46%;
+            right: 7%;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            background: rgba(255, 209, 102, 0.08);
+            border: none;
+            animation-delay: -11s;
+        }
+
+        @keyframes floatGeo {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-18px) rotate(10deg); }
+        }
+
+        /* ==========================================================================
+           2. HEADER INTEGRASI QFEST - BRAIN ISLAND
+           ========================================================================== */
+        .qfest-navbar {
+            position: relative;
+            z-index: 10;
+            background: rgba(11, 19, 43, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 14px 20px;
+        }
+
+        .nav-container {
+            max-width: 940px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .qfest-badge {
+            background: var(--accent-yellow);
+            color: var(--bg-deep);
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .island-title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-white);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .island-title span {
+            color: var(--accent-yellow);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-nav {
+            background: var(--bg-card);
+            color: var(--text-soft);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-nav:hover {
+            background: var(--bg-elevated);
+            color: var(--text-white);
+            border-color: var(--accent-yellow);
+        }
+
+        /* ==========================================================================
+           3. KONTAINER UTAMA & SISTEM LAYAR (SCREENS)
+           ========================================================================== */
+        .app-wrapper {
+            position: relative;
+            z-index: 5;
+            flex: 1;
+            width: 100%;
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 24px 16px 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .screen {
+            display: none;
+            animation: screenFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes screenFadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================================
+           4. LAYAR AWAL (START SCREEN)
+           ========================================================================== */
+        .hero-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 34px 28px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-sky), var(--accent-yellow), var(--accent-sky));
+        }
+
+        .arcade-emblem {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 18px;
+            background: rgba(255, 209, 102, 0.12);
+            border: 2px solid var(--accent-yellow);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 25px rgba(255, 209, 102, 0.2);
+        }
+
+        .game-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.85rem, 4.8vw, 2.75rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+
+        .game-title span {
+            color: var(--accent-yellow);
+        }
+
+        .game-subtitle {
+            color: var(--text-soft);
+            font-size: 0.98rem;
+            max-width: 640px;
+            margin: 0 auto 16px;
+            line-height: 1.65;
+        }
+
+        .adab-note {
+            background: rgba(11, 19, 43, 0.65);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            max-width: 660px;
+            margin: 0 auto 26px;
+            font-size: 0.84rem;
+            color: #BAE6FD;
+            line-height: 1.55;
+            text-align: left;
+        }
+
+        .adab-note strong {
+            color: var(--accent-yellow);
+        }
+
+        /* Aturan & Kategori Singkat */
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .rule-item {
+            background: rgba(11, 19, 43, 0.55);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .rule-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: rgba(255, 209, 102, 0.15);
+            color: var(--accent-yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+        }
+
+        .rule-text h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+            color: var(--text-white);
+        }
+
+        .rule-text p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        /* Pilihan Tingkat Kesulitan */
+        .difficulty-section-title {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-yellow);
+            margin-bottom: 14px;
+        }
+
+        .difficulty-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        @media (max-width: 680px) {
+            .difficulty-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-card {
+                padding: 26px 18px;
+            }
+        }
+
+        .diff-card {
+            background: var(--bg-deep);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 20px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .diff-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-yellow);
+            background: var(--bg-elevated);
+            box-shadow: 0 10px 25px rgba(255, 209, 102, 0.15);
+        }
+
+        .diff-badge {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 99px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .diff-easy .diff-badge { background: rgba(16, 185, 129, 0.2); color: #34D399; }
+        .diff-medium .diff-badge { background: rgba(255, 209, 102, 0.2); color: var(--accent-yellow); }
+        .diff-hard .diff-badge { background: rgba(244, 63, 94, 0.2); color: #FB7185; }
+
+        .diff-name {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 6px;
+        }
+
+        .diff-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            line-height: 1.45;
+        }
+
+        .best-score-pill {
+            margin-top: auto;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.78rem;
+            color: var(--text-soft);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .best-score-pill strong {
+            color: var(--accent-yellow);
+            font-family: var(--font-display);
+        }
+
+        /* ==========================================================================
+           5. LAYAR KUIS (GAMEPLAY SCREEN)
+           ========================================================================== */
+        .hud-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .hud-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hud-level-tag {
+            background: var(--accent-yellow);
+            color: var(--bg-deep);
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .hud-progress-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 155px;
+        }
+
+        .hud-progress-text {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-soft);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-deep);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-yellow);
+            border-radius: 99px;
+            width: 20%;
+            transition: width 0.4s ease;
+        }
+
+        .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .score-box {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-bright);
+            padding: 6px 14px;
+            border-radius: 10px;
+            text-align: right;
+        }
+
+        .score-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .score-value {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent-yellow);
+        }
+
+        /* Kartu Soal */
+        .challenge-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 26px 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        @media (max-width: 600px) {
+            .challenge-card {
+                padding: 20px 16px;
+            }
+        }
+
+        .challenge-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #7DD3FC;
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 99px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .btn-hint {
+            background: rgba(255, 209, 102, 0.12);
+            border: 1px solid var(--accent-yellow);
+            color: var(--accent-yellow);
+            font-family: var(--font-body);
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 99px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-hint:hover:not(:disabled) {
+            background: var(--accent-yellow);
+            color: var(--bg-deep);
+        }
+
+        .btn-hint:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .question-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-white);
+        }
+
+        .question-prompt {
+            font-size: 0.98rem;
+            color: var(--text-soft);
+            line-height: 1.65;
+            margin-bottom: 20px;
+        }
+
+        /* Kotak Hint */
+        .hint-box {
+            display: none;
+            background: rgba(255, 209, 102, 0.1);
+            border-left: 4px solid var(--accent-yellow);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #FEF08A;
+            line-height: 1.55;
+            animation: screenFadeIn 0.25s ease;
+        }
+
+        .hint-box.visible {
+            display: block;
+        }
+
+        /* ==========================================================================
+           6. AREA VISUAL KUIS (AYAT RUJUKAN, POLA KOSMOS SVG, PREMIS DEDUKSI)
+           ========================================================================== */
+        .visual-stage {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 22px;
+        }
+
+        .shape-sequence {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(6px, 2vw, 14px);
+        }
+
+        .shape-slot {
+            width: 68px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            background: var(--bg-card);
+            color: var(--accent-yellow);
+            font-family: var(--font-display);
+            font-size: 1.7rem;
+            font-weight: 700;
+        }
+
+        .shape-slot svg {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        @media (max-width: 420px) {
+            .shape-slot {
+                width: 56px;
+                height: 56px;
+            }
+        }
+
+        .verse-banner {
+            background: linear-gradient(135deg, rgba(28, 37, 65, 0.95), rgba(37, 50, 86, 0.7));
+            border: 1px solid var(--border-bright);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .verse-ref-tag {
+            display: inline-block;
+            background: rgba(255, 209, 102, 0.18);
+            color: var(--accent-yellow);
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            letter-spacing: 0.03em;
+        }
+
+        .verse-meaning {
+            font-size: 0.96rem;
+            color: var(--text-white);
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        /* Pola Kosmos & Alam (Visual SVG + Tahapan) */
+        .cosmos-sequence {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .cosmos-node {
+            flex: 1 1 135px;
+            max-width: 190px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 8px;
+        }
+
+        .cosmos-node.mystery {
+            border-style: dashed;
+            border-color: var(--accent-yellow);
+            background: rgba(255, 209, 102, 0.08);
+            color: var(--accent-yellow);
+            min-height: 118px;
+        }
+
+        .cosmos-node-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-soft);
+            line-height: 1.35;
+        }
+
+        /* Petunjuk Deduksi Tafsir Ilmi */
+        .clues-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .clue-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.93rem;
+            color: var(--text-soft);
+            line-height: 1.5;
+        }
+
+        .clue-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--accent-yellow);
+            color: var(--bg-deep);
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* ==========================================================================
+           7. PILIHAN GANDA & INTERAKSI URUTAN PROSES ALAM
+           ========================================================================== */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .options-grid.visual-options {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media (max-width: 640px) {
+            .options-grid,
+            .options-grid.visual-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            background: var(--bg-deep);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            color: var(--text-white);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.45;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .option-btn.visual-opt {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 132px;
+            text-align: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent-yellow);
+            background: var(--bg-elevated);
+            transform: translateY(-2px);
+        }
+
+        .option-key {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-yellow);
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct {
+            border-color: var(--status-correct);
+            background: var(--status-correct-bg);
+            color: #FFFFFF;
+        }
+
+        .option-btn.correct .option-key {
+            background: var(--status-correct);
+            color: var(--bg-deep);
+            border-color: var(--status-correct);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--status-wrong);
+            background: var(--status-wrong-bg);
+            animation: shakeAnim 0.35s ease;
+        }
+
+        .option-btn.wrong .option-key {
+            background: var(--status-wrong);
+            color: #FFFFFF;
+            border-color: var(--status-wrong);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        /* Urutan Proses Alam (Sequence Builder) */
+        .sequence-builder {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .seq-instruction {
+            font-size: 0.85rem;
+            color: var(--accent-yellow);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            line-height: 1.45;
+        }
+
+        .seq-row {
+            background: var(--bg-deep);
+            border: 2px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        .seq-row.locked-correct {
+            border-color: var(--status-correct);
+            background: var(--status-correct-bg);
+        }
+
+        .seq-row.locked-wrong {
+            border-color: var(--status-wrong);
+            background: var(--status-wrong-bg);
+        }
+
+        .seq-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .seq-pos {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--accent-yellow);
+            color: var(--bg-deep);
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .seq-label {
+            font-weight: 600;
+            font-size: 0.93rem;
+            color: var(--text-white);
+            line-height: 1.4;
+        }
+
+        .seq-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-move {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-white);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .btn-move:hover:not(:disabled) {
+            background: var(--accent-yellow);
+            color: var(--bg-deep);
+            border-color: var(--accent-yellow);
+        }
+
+        .btn-move:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            width: 100%;
+            margin-top: 18px;
+            background: var(--accent-yellow);
+            color: var(--bg-deep);
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 15px 24px;
+            font-family: var(--font-display);
+            font-size: 1.02rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(255, 209, 102, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-yellow-hover);
+            transform: translateY(-2px);
+        }
+
+        /* ==========================================================================
+           8. PANEL UMPAN BALIK, AYAT RUJUKAN & ANALISIS TAFSIR ILMI
+           ========================================================================== */
+        .feedback-panel {
+            display: none;
+            margin-top: 22px;
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            border: 1px solid var(--border-subtle);
+            animation: screenFadeIn 0.3s ease;
+        }
+
+        .feedback-panel.visible {
+            display: block;
+        }
+
+        .feedback-panel.is-correct {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: var(--status-correct);
+        }
+
+        .feedback-panel.is-wrong {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: var(--status-wrong);
+        }
+
+        .feedback-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .status-title {
+            font-family: var(--font-display);
+            font-size: 1.08rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .is-correct .status-title { color: #34D399; }
+        .is-wrong .status-title { color: #F87171; }
+
+        .points-earned {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.88rem;
+            padding: 4px 12px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent-yellow);
+        }
+
+        .analysis-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .analysis-box {
+            background: rgba(11, 19, 43, 0.72);
+            border-radius: 10px;
+            padding: 13px 15px;
+            font-size: 0.91rem;
+            line-height: 1.62;
+            color: var(--text-soft);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .analysis-box strong {
+            color: var(--accent-yellow);
+            display: block;
+            margin-bottom: 4px;
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .analysis-box.caution-box strong {
+            color: #7DD3FC;
+        }
+
+        /* ==========================================================================
+           9. LAYAR HASIL AKHIR (RESULTS SCREEN)
+           ========================================================================== */
+        .result-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 34px 26px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .rank-badge {
+            display: inline-block;
+            background: rgba(255, 209, 102, 0.15);
+            border: 1px solid var(--accent-yellow);
+            color: var(--accent-yellow);
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 6px 16px;
+            border-radius: 99px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 12px;
+        }
+
+        .result-title {
+            font-family: var(--font-display);
+            font-size: 1.95rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .result-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+            line-height: 1.55;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .stat-box {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 16px 10px;
+        }
+
+        .stat-val {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--accent-yellow);
+            display: block;
+        }
+
+        .stat-lbl {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: block;
+        }
+
+        .summary-list {
+            text-align: left;
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .summary-list h4 {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            color: var(--text-soft);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.88rem;
+            gap: 10px;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .summary-status {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 4px 9px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .summary-status.ok { background: var(--status-correct-bg); color: #34D399; }
+        .summary-status.no { background: var(--status-wrong-bg); color: #F87171; }
+
+        .result-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 520px) {
+            .result-actions { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: 1fr; }
+        }
+
+        .btn-secondary {
+            background: var(--bg-deep);
+            color: var(--text-white);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-yellow);
+            background: var(--bg-elevated);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dekorasi Latar Geometris -->
+    <div class="geo-bg" aria-hidden="true">
+        <div class="geo-shape geo-1"></div>
+        <div class="geo-shape geo-2"></div>
+        <div class="geo-shape geo-3"></div>
+    </div>
+
+    <!-- Header Integrasi QFest - Brain Island -->
+    <header class="qfest-navbar">
+        <div class="nav-container">
+            <div class="brand-group">
+                <span class="qfest-badge">QFest</span>
+                <div class="island-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2">
+                        <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    Wahana <span>Brain Island</span> • <small style="color: #FFD166; font-weight: 600;">Tafsir Ilmi</small>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <button type="button" class="btn-nav" id="btnHomeNav" title="Kembali ke Menu Utama Tafsir Ilmi Quiz">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    </svg>
+                    Menu Wahana
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama Kuis Interaktif -->
+    <main class="app-wrapper">
+
+        <!-- ======================================================================
+             LAYAR 1: START SCREEN (PILIH TINGKAT KESULITAN)
+             ====================================================================== -->
+        <section id="screenStart" class="screen active">
+            <div class="hero-card">
+                <div class="arcade-emblem">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                        <polygon points="17.5 3 21 10 14 10 17.5 3"></polygon>
+                        <circle cx="6.5" cy="17.5" r="3.5"></circle>
+                        <polygon points="17.5 14 21 17.5 17.5 21 14 17.5 17.5 14"></polygon>
+                    </svg>
+                </div>
+
+                <h1 class="game-title">TAFSIR <span>ILMI QUIZ</span></h1>
+                <p class="game-subtitle">
+                    Renungkan ayat-ayat kauniyah melalui fenomena alam dan temuan sains secara kritis serta proporsional di wahana <strong>Brain Island • QFest</strong>. Selesaikan 5 tantangan di setiap level.
+                </p>
+
+                <div class="rules-grid">
+                    <div class="rule-item">
+                        <div class="rule-icon">05</div>
+                        <div class="rule-text">
+                            <h4>5 Tantangan Tafsir Ilmi</h4>
+                            <p>Kaitan ayat dan fenomena alam, evaluasi bukti sains, serta kehati-hatian dalam menafsirkan.</p>
+                        </div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon">200</div>
+                        <div class="rule-text">
+                            <h4>Skor & Hint</h4>
+                            <p>Jawaban tepat bernilai maksimal 200 poin. Hint mengurangi 50 poin (min. 50 poin benar).</p>
+                        </div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon">علم</div>
+                        <div class="rule-text">
+                            <h4>Tadabbur & Sains</h4>
+                            <p>Pembahasan logis dan proporsional bahwa tafsir ilmi melengkapi tadabbur seiring sains.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="difficulty-section-title">Pilih Tingkat Kesulitan</h2>
+                <div class="difficulty-grid">
+                    <!-- Easy -->
+                    <button type="button" class="diff-card diff-easy" data-difficulty="easy">
+                        <span class="diff-badge">Level 1</span>
+                        <div class="diff-name">EASY</div>
+                        <p class="diff-desc">Air, lebah, cahaya, angin, dan siklus hujan dalam ayat kauniyah.</p>
+                        <div class="best-score-pill">
+                            <span>Skor Terbaik</span>
+                            <strong id="bestEasy">0</strong>
+                        </div>
+                    </button>
+
+                    <!-- Medium -->
+                    <button type="button" class="diff-card diff-medium" data-difficulty="medium">
+                        <span class="diff-badge">Level 2</span>
+                        <div class="diff-name">MEDIUM</div>
+                        <p class="diff-desc">Atmosfer, peredaran benda langit, air, tumbuhan, dan bukti pengamatan.</p>
+                        <div class="best-score-pill">
+                            <span>Skor Terbaik</span>
+                            <strong id="bestMedium">0</strong>
+                        </div>
+                    </button>
+
+                    <!-- Hard -->
+                    <button type="button" class="diff-card diff-hard" data-difficulty="hard">
+                        <span class="diff-badge">Level 3</span>
+                        <div class="diff-name">HARD</div>
+                        <p class="diff-desc">Kosmologi, geologi, dan batas klaim sains dalam penafsiran ayat.</p>
+                        <div class="best-score-pill">
+                            <span>Skor Terbaik</span>
+                            <strong id="bestHard">0</strong>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             LAYAR 2: GAMEPLAY SCREEN
+             ====================================================================== -->
+        <section id="screenGame" class="screen">
+            <!-- HUD / Progress Bar -->
+            <div class="hud-bar">
+                <div class="hud-left">
+                    <span class="hud-level-tag" id="hudDifficulty">EASY</span>
+                    <div class="hud-progress-wrap">
+                        <div class="hud-progress-text">
+                            <span>Soal</span>
+                            <span id="hudProgressCount">1 / 5</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="hudProgressBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hud-right">
+                    <div class="score-box">
+                        <span class="score-label">Skor Saat Ini</span>
+                        <span class="score-value" id="hudScore">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Soal -->
+            <div class="challenge-card">
+                <div class="challenge-header">
+                    <span class="type-badge" id="challengeTypeBadge">Number Pattern</span>
+                    <button type="button" class="btn-hint" id="btnUseHint">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M9 18h6"></path>
+                            <path d="M10 22h4"></path>
+                            <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path>
+                        </svg>
+                        Gunakan Hint (-50 Poin)
+                    </button>
+                </div>
+
+                <h2 class="question-title" id="questionTitle">Judul Tantangan</h2>
+                <p class="question-prompt" id="questionPrompt">Deskripsi pertanyaan akan muncul di sini.</p>
+
+                <!-- Kotak Hint -->
+                <div class="hint-box" id="hintBox">
+                    <strong>💡 Petunjuk Logika &amp; Tafsir Ilmi:</strong> <span id="hintText"></span>
+                </div>
+
+                <!-- Area Visual Soal -->
+                <div class="visual-stage" id="visualStage"></div>
+
+                <!-- Area Interaksi Jawaban (Pilihan Ganda atau Susun Urutan) -->
+                <div id="interactionArea"></div>
+
+                <!-- Panel Umpan Balik & Penjelasan Logika + Tafsir Ilmi -->
+                <div class="feedback-panel" id="feedbackPanel">
+                    <div class="feedback-status">
+                        <span class="status-title" id="feedbackStatusTitle">Jawaban Benar!</span>
+                        <span class="points-earned" id="feedbackPoints">+200 Poin</span>
+                    </div>
+                    <div class="explanation-box">
+                        <strong>Penjelasan Logika &amp; Pendekatan Tafsir Ilmi</strong>
+                        <span id="explanationText"></span>
+                        <div id="adabNoteText" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 0.84rem; color: #CBD5E1;"></div>
+                    </div>
+                    <button type="button" class="btn-primary" id="btnNextChallenge">
+                        Soal Berikutnya →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             LAYAR 3: RESULTS SCREEN (HASIL AKHIR)
+             ====================================================================== -->
+        <section id="screenResult" class="screen">
+            <div class="result-card">
+                <span class="rank-badge" id="resultRankBadge">Gelar Brain Island</span>
+                <h2 class="result-title" id="resultTitle">Misi Selesai!</h2>
+                <p class="result-subtitle" id="resultSubtitle">Ringkasan performa logika &amp; tadabbur tafsir ilmi kamu di QFest Brain Island.</p>
+
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <span class="stat-val" id="resTotalScore">0</span>
+                        <span class="stat-lbl">Total Skor</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-val" id="resAccuracy">0%</span>
+                        <span class="stat-lbl">Akurasi Logika</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-val" id="resCorrectCount">0/5</span>
+                        <span class="stat-lbl">Soal Terpecahkan</span>
+                    </div>
+                </div>
+
+                <div class="summary-list">
+                    <h4>Evaluasi Tiap Soal</h4>
+                    <div id="resultSummaryContainer"></div>
+                </div>
+
+                <div class="result-actions">
+                    <button type="button" class="btn-secondary" id="btnChangeDiff">Ganti Level</button>
+                    <button type="button" class="btn-primary" style="margin-top: 0;" id="btnPlayAgain">Main Ulang Level Ini</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================================================
+         JAVASCRIPT: DATA TAFSIR ILMI TERPISAH & ENGINE KUIS MODULAR
+         ========================================================================== -->
+    <script>
+        /**
+         * ========================================================================
+         * 2. STRUKTUR DATA KUIS TAFSIR ILMI TERPISAH (TAFSIR_ILMI_QUIZ_DATA)
+         * Mudah dikembangkan: Cukup tambahkan objek soal baru pada array level.
+         * Setiap level memiliki empat soal analisis pilihan ganda dan satu
+         * soal urutan proses, semuanya terkait ayat kauniyah dan fenomena alam.
+         * ========================================================================
+         */
+        const TAFSIR_ILMI_QUIZ_DATA = {
+            easy: [
+                {
+                    id: 'easy-1',
+                    type: 'logical_deduction',
+                    typeLabel: '1. Ayat Kauniyah & Kehidupan',
+                    title: 'Air dan Kehidupan — QS. Al-Anbiya: 30',
+                    question: 'QS. Al-Anbiya: 30 menyebut hubungan air dengan kehidupan. Simpulan manakah yang paling bertanggung jawab secara ilmiah?',
+                    visualData: [
+                        'Ayat mengajak manusia memperhatikan hubungan air dengan makhluk hidup.',
+                        'Air menjadi bagian penting sel dan membantu banyak proses biologis.',
+                        'Rincian mekanisme kehidupan dipelajari melalui pengamatan dan penelitian sains.'
+                    ],
+                    options: [
+                        'Air berperan penting bagi kehidupan; rincian mekanismenya dijelaskan lewat penelitian sains.',
+                        'Ayat tersebut memuat seluruh rincian biokimia sel secara eksplisit.',
+                        'Setiap makhluk hidup hanya dapat bertahan dengan meminum air cair.',
+                        'Air tidak terlibat dalam proses yang berlangsung di dalam sel.'
+                    ],
+                    correctAnswer: 'Air berperan penting bagi kehidupan; rincian mekanismenya dijelaskan lewat penelitian sains.',
+                    hint: 'Pilih jawaban yang menghubungkan pesan ayat dengan temuan biologi tanpa mengklaim lebih dari yang dinyatakan.',
+                    explanation: 'QS. Al-Anbiya: 30 mengajak merenungkan hubungan air dan kehidupan. Biologi menjelaskan berbagai peran air dalam sel dan organisme; ayat ini bukan uraian lengkap tentang seluruh mekanisme biokimia.',
+                    adabNote: 'Catatan Tafsir Ilmi: Fenomena kehidupan dapat memperkaya tadabbur, sementara rincian penafsiran tetap memperhatikan bahasa, konteks, dan bukti ilmiah.'
+                },
+                {
+                    id: 'easy-2',
+                    type: 'logical_deduction',
+                    typeLabel: '2. Makhluk Hidup & Ayat Kauniyah',
+                    title: 'Lebah dan Madu — QS. An-Nahl: 68–69',
+                    question: 'QS. An-Nahl: 68–69 mengajak manusia memperhatikan lebah dan madu. Kaitan dengan biologi manakah yang paling tepat?',
+                    visualData: [
+                        'Lebah mengunjungi bunga dan mengumpulkan nektar sebagai salah satu sumber makanannya.',
+                        'Lebah mengolah dan menyimpan bahan tersebut di sarangnya hingga menjadi madu.',
+                        'Sumber bunga dan lingkungan dapat memengaruhi karakter madu.'
+                    ],
+                    options: [
+                        'Ayat mengarahkan perhatian pada perilaku lebah dan madu; ilmu biologi mengkaji prosesnya lebih rinci.',
+                        'Madu dibuat oleh bunga tanpa keterlibatan lebah.',
+                        'Semua serangga menghasilkan madu dengan cara yang sama.',
+                        'Ayat tersebut menyatakan bahwa komposisi setiap madu selalu identik.'
+                    ],
+                    correctAnswer: 'Ayat mengarahkan perhatian pada perilaku lebah dan madu; ilmu biologi mengkaji prosesnya lebih rinci.',
+                    hint: 'Perhatikan hubungan lebah, bunga, dan madu tanpa menyamakan semua spesies atau lingkungan.',
+                    explanation: 'QS. An-Nahl: 68–69 menyebut lebah, tempat yang dibuatnya, dan madu. Pengamatan biologi menerangkan perilaku mencari makan dan proses pembentukan madu; karakter madu dapat berbeda menurut sumber nektar dan lingkungannya.',
+                    adabNote: 'Catatan Tafsir Ilmi: Ayat memberi ruang untuk mengamati alam, tetapi rincian biologis harus ditopang penelitian dan tidak dipaksakan ke dalam teks.'
+                },
+                {
+                    id: 'easy-3',
+                    type: 'logical_deduction',
+                    typeLabel: '3. Astronomi & Bahasa Ayat',
+                    title: 'Matahari dan Bulan — QS. Yunus: 5',
+                    question: 'QS. Yunus: 5 menyebut matahari dan bulan dengan ungkapan yang berbeda. Penjelasan astronomi manakah yang sesuai dengan pengamatan?',
+                    visualData: [
+                        'Matahari adalah bintang yang menghasilkan energi dan memancarkan cahaya.',
+                        'Bulan tampak terang karena memantulkan cahaya Matahari.',
+                        'Astronomi menguji model benda langit melalui pengamatan dan pengukuran.'
+                    ],
+                    options: [
+                        'Matahari memancarkan cahaya sendiri, sedangkan Bulan memantulkan cahaya Matahari.',
+                        'Bulan menghasilkan sebagian besar cahaya yang terlihat di malam hari.',
+                        'Matahari dan Bulan sama-sama planet yang mengorbit Bumi.',
+                        'Ayat tersebut memuat seluruh rincian fisika cahaya secara langsung.'
+                    ],
+                    correctAnswer: 'Matahari memancarkan cahaya sendiri, sedangkan Bulan memantulkan cahaya Matahari.',
+                    hint: 'Bedakan bintang sebagai sumber cahaya dengan Bulan yang tampak terang karena pantulan.',
+                    explanation: 'Pengamatan astronomi menunjukkan bahwa Matahari adalah bintang, sementara cahaya Bulan yang terlihat merupakan pantulan cahaya Matahari. QS. Yunus: 5 mengajak merenungkan tanda-tanda alam; istilah ayat dan istilah fisika memiliki konteks masing-masing.',
+                    adabNote: 'Catatan Tafsir Ilmi: Hubungkan ayat dengan pengetahuan yang teruji secara hati-hati, bukan dengan klaim bahwa ayat merupakan buku teks astronomi.'
+                },
+                {
+                    id: 'easy-4',
+                    type: 'logical_deduction',
+                    typeLabel: '4. Angin & Ekologi',
+                    title: 'Angin dan Penyerbukan — QS. Al-Hijr: 22',
+                    question: 'QS. Al-Hijr: 22 menggunakan ungkapan tentang angin sebagai “lawāqiḥ”. Pernyataan manakah yang paling seimbang saat mengaitkannya dengan sains?',
+                    visualData: [
+                        'Sebagian tumbuhan mengandalkan angin untuk membawa serbuk sari.',
+                        'Tumbuhan lain dibantu serangga atau mekanisme penyerbukan yang berbeda.',
+                        'Tafsir atas ungkapan ayat perlu mempertimbangkan bahasa dan penjelasan ulama.'
+                    ],
+                    options: [
+                        'Angin dapat membantu penyerbukan pada tumbuhan tertentu, tetapi bukan satu-satunya cara penyerbukan.',
+                        'Semua tumbuhan hanya dapat berkembang biak jika dibantu angin.',
+                        'Ayat itu menjelaskan seluruh mekanisme reproduksi semua tumbuhan.',
+                        'Penyerbukan tidak pernah melibatkan serangga atau hewan lain.'
+                    ],
+                    correctAnswer: 'Angin dapat membantu penyerbukan pada tumbuhan tertentu, tetapi bukan satu-satunya cara penyerbukan.',
+                    hint: 'Pilih jawaban yang sesuai dengan keragaman cara penyerbukan di alam.',
+                    explanation: 'Angin memang membawa serbuk sari pada tumbuhan tertentu, sedangkan banyak tumbuhan lain dibantu serangga atau cara lain. QS. Al-Hijr: 22 dapat menjadi bahan tadabbur tentang peran angin, dengan tetap membedakan teks ayat dari rincian botani modern.',
+                    adabNote: 'Catatan Tafsir Ilmi: Kaitan ayat dan temuan sains perlu disampaikan secara proporsional serta terbuka pada keragaman fenomena alam.'
+                },
+                {
+                    id: 'easy-5',
+                    type: 'sequence_puzzle',
+                    typeLabel: '5. Siklus Air & Ayat Kauniyah',
+                    title: 'Angin, Awan, dan Hujan — QS. Ar-Rum: 48',
+                    question: 'QS. Ar-Rum: 48 menyebut angin dan awan sebelum turunnya hujan. Susun model sederhana siklus air dari penguapan hingga air kembali mengalir:',
+                    items: [
+                        { id: 'evap', text: 'Penguapan air dari permukaan laut dan daratan' },
+                        { id: 'cond', text: 'Uap air mendingin dan berkondensasi menjadi awan' },
+                        { id: 'rain', text: 'Titik air jatuh ke permukaan sebagai hujan' },
+                        { id: 'flow', text: 'Air mengalir kembali ke sungai, tanah, dan laut' }
+                    ],
+                    correctOrder: ['evap', 'cond', 'rain', 'flow'],
+                    hint: 'Setelah air menguap dan membentuk awan, barulah hujan turun dan air mengalir kembali.',
+                    explanation: 'Ini model sederhana siklus hidrologi: penguapan, kondensasi, hujan, lalu aliran atau resapan. QS. Ar-Rum: 48 menggambarkan angin yang menggerakkan awan dan turunnya hujan, bukan diagram teknis seluruh siklus air.',
+                    adabNote: 'Catatan Tafsir Ilmi: Model sains membantu menjelaskan proses yang diamati, sedangkan ayat direnungkan sesuai bahasa dan konteksnya.'
+                }
+            ],
+
+            medium: [
+                {
+                    id: 'med-1',
+                    type: 'logical_deduction',
+                    typeLabel: '1. Atmosfer & Ayat Kauniyah',
+                    title: 'Awan dan Hujan Es — QS. An-Nur: 43',
+                    question: 'QS. An-Nur: 43 menyebut awan, hujan, dan hujan es. Penjelasan meteorologi manakah yang paling sesuai dengan pengamatan modern?',
+                    visualData: [
+                        'Di dalam awan badai, arus udara dapat membawa tetes air ke wilayah bersuhu di bawah titik beku.',
+                        'Lapisan es dapat bertambah saat partikel bergerak di dalam awan.',
+                        'Ukuran dan terbentuknya hujan es dipengaruhi kondisi atmosfer.'
+                    ],
+                    options: [
+                        'Hujan es dapat terbentuk melalui pertumbuhan lapisan es di dalam awan badai.',
+                        'Setiap awan pasti menghasilkan hujan es dengan ukuran yang sama.',
+                        'Petir selalu berarti hujan es akan jatuh di lokasi pengamat.',
+                        'Ayat tersebut memberikan rumus lengkap untuk memprediksi ukuran setiap butir es.'
+                    ],
+                    correctAnswer: 'Hujan es dapat terbentuk melalui pertumbuhan lapisan es di dalam awan badai.',
+                    hint: 'Perhatikan proses yang dapat terjadi di awan badai dan perbedaan kondisi atmosfer.',
+                    explanation: 'Meteorologi menjelaskan bahwa hujan es dapat tumbuh di dalam awan badai melalui proses pembekuan dan penambahan lapisan es. QS. An-Nur: 43 menyebut awan, hujan, dan hujan es; uraian rinci mekanismenya berasal dari penelitian atmosfer.',
+                    adabNote: 'Catatan Tafsir Ilmi: Jangan menyamakan gambaran ayat dengan diagram meteorologi modern secara harfiah; gunakan sains sebagai penjelas fenomena yang teramati.'
+                },
+                {
+                    id: 'med-2',
+                    type: 'logical_deduction',
+                    typeLabel: '2. Astronomi & Keteraturan Alam',
+                    title: 'Peredaran Benda Langit — QS. Ya-Sin: 38–40',
+                    question: 'QS. Ya-Sin: 38–40 mengajak manusia memperhatikan peredaran benda langit. Sikap ilmiah manakah yang tepat saat menghubungkannya dengan astronomi?',
+                    visualData: [
+                        'Astronomi mempelajari gerak benda langit melalui pengamatan berulang dan model yang dapat diuji.',
+                        'Gerak yang terlihat bergantung pada posisi pengamat dan kerangka acuan.',
+                        'Ayat mengarahkan perhatian pada keteraturan alam, bukan menyajikan persamaan orbit secara rinci.'
+                    ],
+                    options: [
+                        'Ayat mengajak merenungkan keteraturan gerak; model astronomi diuji dengan data dan kerangka acuan yang jelas.',
+                        'Satu pengamatan dari Bumi cukup untuk menentukan seluruh lintasan benda langit.',
+                        'Ayat menetapkan bahwa semua benda langit mengorbit Bumi dengan lintasan yang sama.',
+                        'Model astronomi tidak perlu diperbarui ketika ditemukan data baru.'
+                    ],
+                    correctAnswer: 'Ayat mengajak merenungkan keteraturan gerak; model astronomi diuji dengan data dan kerangka acuan yang jelas.',
+                    hint: 'Gabungkan ajakan mengamati dengan cara kerja astronomi yang berbasis bukti.',
+                    explanation: 'Astronomi menggunakan pengamatan dan model untuk menjelaskan gerak Matahari, Bulan, dan benda langit lain. QS. Ya-Sin: 38–40 mengajak merenungkan keteraturan ciptaan; penentuan lintasan dan kerangka acuannya merupakan kerja sains.',
+                    adabNote: 'Catatan Tafsir Ilmi: Jangan mengunci makna ayat pada satu model astronomi; bedakan pesan ayat dari teori ilmiah yang diuji dan diperbarui.'
+                },
+                {
+                    id: 'med-3',
+                    type: 'odd_one_out',
+                    typeLabel: '3. Siklus Air & Batas Klaim',
+                    title: 'Air yang Diturunkan dengan Ukuran — QS. Al-Mu’minun: 18',
+                    question: 'QS. Al-Mu’minun: 18 menyebut air yang diturunkan dengan ukuran. Klaim manakah yang melampaui ayat dan pengetahuan hidrologi?',
+                    visualData: null,
+                    options: [
+                        'Siklus hidrologi melibatkan penguapan, pembentukan awan, hujan, dan aliran air.',
+                        'Air hujan dapat meresap ke tanah atau mengalir menuju sungai dan laut.',
+                        'Ketersediaan air berbeda menurut wilayah, musim, dan kondisi lingkungan.',
+                        'Ayat tersebut menetapkan angka curah hujan tahunan yang sama di semua tempat.'
+                    ],
+                    correctAnswer: 'Ayat tersebut menetapkan angka curah hujan tahunan yang sama di semua tempat.',
+                    hint: 'Pilih pernyataan yang mengubah pesan umum ayat menjadi angka pasti yang tidak disebutkan.',
+                    explanation: 'Ayat tersebut menyebut air yang diturunkan dengan ukuran, sedangkan hidrologi mengamati siklus dan variasi ketersediaan air. Tidak ada dasar untuk menyimpulkan bahwa ayat menetapkan angka curah hujan yang seragam bagi semua wilayah.',
+                    adabNote: 'Catatan Tafsir Ilmi: Kaitan ayat dan data alam harus dibangun dengan bukti, bukan dengan menambahkan angka atau rincian yang tidak dinyatakan.'
+                },
+                {
+                    id: 'med-4',
+                    type: 'logical_deduction',
+                    typeLabel: '4. Tumbuhan & Isyarat Kehidupan',
+                    title: 'Hujan dan Tumbuh-tumbuhan — QS. Al-An’am: 99',
+                    question: 'QS. Al-An’am: 99 mengajak memperhatikan air hujan dan beragam tumbuhan yang tumbuh. Simpulan manakah yang paling sesuai dengan biologi tumbuhan?',
+                    visualData: [
+                        'Air dibutuhkan tumbuhan untuk berbagai proses, termasuk transportasi zat dan fotosintesis.',
+                        'Pertumbuhan juga dipengaruhi cahaya, unsur hara, suhu, dan jenis tumbuhan.',
+                        'Ayat menyebut hujan dan hasil tumbuhan sebagai tanda untuk direnungkan.'
+                    ],
+                    options: [
+                        'Air penting bagi tumbuhan, tetapi pertumbuhan berlangsung melalui beberapa faktor dan proses.',
+                        'Air hujan saja selalu cukup untuk menumbuhkan semua jenis tanaman.',
+                        'Fotosintesis dapat berlangsung tanpa cahaya maupun air.',
+                        'Ayat tersebut merinci seluruh proses fotosintesis modern.'
+                    ],
+                    correctAnswer: 'Air penting bagi tumbuhan, tetapi pertumbuhan berlangsung melalui beberapa faktor dan proses.',
+                    hint: 'Pertimbangkan air bersama faktor lain yang dibutuhkan tumbuhan.',
+                    explanation: 'Air berperan penting dalam kehidupan tumbuhan, tetapi pertumbuhan juga melibatkan cahaya, unsur hara, suhu, dan proses biologis lainnya. QS. Al-An’am: 99 mengajak memperhatikan hujan dan keragaman hasil tumbuhan; rincian mekanismenya dipelajari melalui biologi.',
+                    adabNote: 'Catatan Tafsir Ilmi: Sains membantu menguraikan proses yang dapat diamati, tanpa menjadikan ayat sebagai buku teks biologi.'
+                },
+                {
+                    id: 'med-5',
+                    type: 'sequence_puzzle',
+                    typeLabel: '5. Biologi Tumbuhan & Ayat Kauniyah',
+                    title: 'Dari Biji Menjadi Tumbuhan — QS. Al-An’am: 99',
+                    question: 'Susun model sederhana pertumbuhan tumbuhan dari biji hingga menghasilkan buah. QS. Al-An’am: 99 mengajak memperhatikan tumbuhnya tanaman dan hasilnya:',
+                    items: [
+                        { id: 'flower_fruit', text: 'Muncul bunga dan terbentuk buah/biji baru' },
+                        { id: 'seed_dormant', text: 'Biji berada dalam keadaan dorman di tanah' },
+                        { id: 'sprout', text: 'Biji menyerap air dan berkecambah memunculkan akar & tunas' },
+                        { id: 'vegetative', text: 'Batang dan daun tumbuh berkembang melakukan fotosintesis' }
+                    ],
+                    correctOrder: ['seed_dormant', 'sprout', 'vegetative', 'flower_fruit'],
+                    hint: 'Biji menyerap air dan berkecambah sebelum tumbuh, berbunga, lalu menghasilkan buah.',
+                    explanation: 'Ini model umum pertumbuhan tumbuhan: biji berkecambah, tumbuh vegetatif, lalu berbunga dan berbuah. QS. Al-An’am: 99 menyebut hujan, tumbuhan, dan buah sebagai tanda yang dapat diamati; urutan rinci tersebut dijelaskan oleh ilmu botani.',
+                    adabNote: 'Catatan Tafsir Ilmi: Bedakan tahapan ilmiah yang dipelajari melalui observasi dari pesan ayat yang mengajak manusia merenungkan kehidupan.'
+                }
+            ],
+
+            hard: [
+                {
+                    id: 'hard-1',
+                    type: 'logical_deduction',
+                    typeLabel: '1. Geologi & Ajakan Mengamati',
+                    title: 'Mengamati Gunung — QS. Al-Ghashiyah: 17–20',
+                    question: 'QS. Al-Ghashiyah: 17–20 mengajak manusia memperhatikan ciptaan, termasuk gunung. Bagaimana geologi modern sebaiknya dihubungkan dengan ayat tersebut?',
+                    visualData: [
+                        'Geologi meneliti batuan, struktur, dan proses pembentukan gunung melalui bukti lapangan.',
+                        'Tektonik lempeng merupakan model ilmiah yang didukung banyak pengamatan geologi.',
+                        'Ayat mengajak manusia mengamati alam, tetapi tidak menyebut teori tektonik lempeng secara eksplisit.'
+                    ],
+                    options: [
+                        'Gunakan bukti geologi untuk mengkaji gunung, tanpa mengklaim ayat merinci teori tektonik lempeng.',
+                        'Anggap setiap istilah tentang gunung sebagai nama teknis untuk satu jenis batuan.',
+                        'Nyatakan bahwa ayat tersebut menjelaskan semua tahapan pembentukan gunung secara rinci.',
+                        'Tolak hasil pengamatan geologi karena tidak berbentuk penafsiran ayat.'
+                    ],
+                    correctAnswer: 'Gunakan bukti geologi untuk mengkaji gunung, tanpa mengklaim ayat merinci teori tektonik lempeng.',
+                    hint: 'Bedakan ajakan ayat untuk mengamati dengan model geologi yang dibangun dari bukti.',
+                    explanation: 'Geologi menjelaskan pembentukan gunung melalui pengamatan batuan dan proses tektonik. QS. Al-Ghashiyah: 17–20 mengajak manusia memperhatikan ciptaan; menghubungkannya dengan sains perlu dilakukan tanpa menganggap ayat sebagai uraian teknis geologi.',
+                    adabNote: 'Catatan Tafsir Ilmi: Hargai pesan ayat dan bukti ilmiah sekaligus; jangan memaksakan teori tertentu ke dalam teks.'
+                },
+                {
+                    id: 'hard-2',
+                    type: 'logical_deduction',
+                    typeLabel: '2. Laut, Ekologi & Tafsir',
+                    title: 'Dua Perairan yang Bertemu — QS. Ar-Rahman: 19–20',
+                    question: 'QS. Ar-Rahman: 19–20 menggambarkan dua perairan yang bertemu dengan suatu batas. Pengamatan ilmiah manakah yang dapat dibahas secara hati-hati?',
+                    visualData: [
+                        'Air dengan kadar garam atau suhu berbeda dapat bertemu di muara dan wilayah peralihan.',
+                        'Perbedaan massa jenis dan arus dapat membentuk batas atau lapisan yang terlihat.',
+                        'Di banyak muara, air tawar dan air asin tetap mengalami pencampuran secara bertahap.'
+                    ],
+                    options: [
+                        'Batas massa air dapat tampak karena perbedaan sifatnya, meski pencampuran tetap dapat terjadi.',
+                        'Air tawar dan air asin selalu dipisahkan oleh dinding fisik yang tidak dapat ditembus.',
+                        'Semua laut memiliki kadar garam dan suhu yang persis sama.',
+                        'Ayat tersebut menyatakan bahwa air tidak pernah bercampur dalam kondisi apa pun.'
+                    ],
+                    correctAnswer: 'Batas massa air dapat tampak karena perbedaan sifatnya, meski pencampuran tetap dapat terjadi.',
+                    hint: 'Pikirkan batas peralihan massa air, bukan dinding yang sepenuhnya menghentikan pencampuran.',
+                    explanation: 'Di wilayah pertemuan massa air, perbedaan salinitas, suhu, dan arus dapat membentuk zona peralihan, tetapi pencampuran tetap berlangsung. QS. Ar-Rahman: 19–20 menjadi bahan tadabbur; klaim hidrologi harus mengikuti pengamatan di lokasi yang diteliti.',
+                    adabNote: 'Catatan Tafsir Ilmi: Hindari klaim populer bahwa perairan selalu terpisah sempurna; fenomena alam dan tafsir ayat perlu dijelaskan dengan cermat.'
+                },
+                {
+                    id: 'hard-3',
+                    type: 'odd_one_out',
+                    typeLabel: '3. Astrofisika & Batas Klaim',
+                    title: 'Besi dan Alam Semesta — QS. Al-Hadid: 25',
+                    question: 'QS. Al-Hadid: 25 menyebut besi. Manakah pernyataan yang melampaui bukti jika diklaim sebagai kesimpulan langsung tafsir ilmi?',
+                    visualData: null,
+                    options: [
+                        'Besi adalah unsur kimia yang banyak digunakan dalam kehidupan manusia.',
+                        'Astrofisika meneliti pembentukan unsur berat melalui proses di bintang dan peristiwa kosmik.',
+                        'Asal-usul unsur di Bumi dapat dipelajari melalui model pembentukan tata surya dan bukti geokimia.',
+                        'Ayat tersebut menjelaskan secara rinci proses supernova yang membentuk setiap atom besi di Bumi.'
+                    ],
+                    correctAnswer: 'Ayat tersebut menjelaskan secara rinci proses supernova yang membentuk setiap atom besi di Bumi.',
+                    hint: 'Pilih pernyataan yang mengubah penyebutan besi menjadi uraian teknis astrofisika yang tidak ada di teks.',
+                    explanation: 'Sains mengkaji asal-usul unsur melalui astrofisika dan geokimia. QS. Al-Hadid: 25 menyebut besi dan manfaatnya; ayat tersebut tidak menguraikan mekanisme nukleosintesis bintang atau asal setiap atom besi.',
+                    adabNote: 'Catatan Tafsir Ilmi: Temuan kosmologi dapat menjadi bahan refleksi, tetapi jangan menyandangkan mekanisme ilmiah terperinci kepada ayat tanpa dasar tafsir yang kuat.'
+                },
+                {
+                    id: 'hard-4',
+                    type: 'logical_deduction',
+                    typeLabel: '4. Kosmologi & Metode Tafsir',
+                    title: 'Kosmos yang Meluas — QS. Adz-Dzariyat: 47',
+                    question: 'Sebagian terjemahan QS. Adz-Dzariyat: 47 mengaitkan ayat dengan keluasan atau pengembangan langit. Sikap tafsir ilmi manakah yang paling proporsional?',
+                    visualData: [
+                        'Kosmologi modern menguji model pengembangan alam semesta dengan pengamatan, seperti pergeseran merah galaksi.',
+                        'Terjemahan dan penafsiran ungkapan ayat perlu dikaji melalui bahasa Arab serta konteks tafsir.',
+                        'Model ilmiah menjelaskan data dan dapat diperbaiki jika bukti baru muncul.'
+                    ],
+                    options: [
+                        'Kaji bahasa dan tafsir ayat, lalu gunakan kosmologi sebagai bahan tadabbur tanpa menganggapnya bukti tunggal makna ayat.',
+                        'Nyatakan bahwa ayat secara eksplisit memuat seluruh persamaan kosmologi modern.',
+                        'Anggap setiap model kosmologi saat ini pasti benar dan tidak mungkin berubah.',
+                        'Tolak pengamatan astronomi karena tidak berasal dari kitab tafsir.'
+                    ],
+                    correctAnswer: 'Kaji bahasa dan tafsir ayat, lalu gunakan kosmologi sebagai bahan tadabbur tanpa menganggapnya bukti tunggal makna ayat.',
+                    hint: 'Pertimbangkan perbedaan antara penafsiran bahasa, data astronomi, dan model ilmiah yang dapat berkembang.',
+                    explanation: 'Pengembangan alam semesta didukung pengamatan kosmologi, tetapi hubungan langsungnya dengan QS. Adz-Dzariyat: 47 bergantung pada kajian bahasa dan tafsir. Sains dapat memperkaya tadabbur tanpa mengunci makna ayat pada satu model.',
+                    adabNote: 'Catatan Tafsir Ilmi: Hormati wahyu dan metode sains; jangan menyamakan kepastian teks dengan model ilmiah yang terus diuji.'
+                },
+                {
+                    id: 'hard-5',
+                    type: 'sequence_puzzle',
+                    typeLabel: '5. Metode Kajian Tafsir Ilmi',
+                    title: 'Menyusun Kajian Tafsir Ilmi yang Bertanggung Jawab',
+                    question: 'Susun langkah kajian yang menghubungkan ayat kauniyah dengan fenomena sains secara hati-hati:',
+                    items: [
+                        { id: 'evidence', text: 'Kaji bukti pengamatan dan model sains tepercaya yang relevan' },
+                        { id: 'context', text: 'Pelajari bahasa ayat, konteks, dan penjelasan tafsir yang relevan' },
+                        { id: 'phenomenon', text: 'Rumuskan fenomena alam yang memang berkaitan dengan ayat' },
+                        { id: 'comparison', text: 'Bandingkan dengan hati-hati dan jelaskan batas kesimpulan' }
+                    ],
+                    correctOrder: ['context', 'phenomenon', 'evidence', 'comparison'],
+                    hint: 'Mulai dari memahami ayat, tentukan fenomena, periksa bukti sains, lalu simpulkan dengan batas yang jelas.',
+                    explanation: 'Kajian yang bertanggung jawab dimulai dari bahasa dan konteks ayat, lalu menentukan fenomena yang relevan, memeriksa bukti sains, dan membandingkannya tanpa memaksakan kesimpulan.',
+                    adabNote: 'Catatan Tafsir Ilmi: Metode ini menjaga agar tafsir tidak menjadi pencocokan bebas antara ayat dan setiap teori baru.'
+                }
+            ]
+        };
+
+        /**
+         * ========================================================================
+         * 3. STATE & KONTROLER KUIS
+         * ========================================================================
+         */
+        const GAME_CONFIG = {
+            BASE_POINTS: 200,
+            HINT_PENALTY: 50,
+            MIN_CORRECT_POINTS: 50,
+            STORAGE_KEY: 'qfest_brain_island_tafsir_ilmi_v1'
+        };
+
+        const state = {
+            difficulty: 'easy',
+            currentIndex: 0,
+            score: 0,
+            hintUsed: false,
+            answered: false,
+            currentSequenceOrder: [],
+            resultsHistory: [] // { title, typeLabel, isCorrect, points }
+        };
+
+        function renderGeoSVG(config, size) {
+            const sideCounts = {
+                triangle: 3,
+                square: 4,
+                pentagon: 5,
+                hexagon: 6,
+                diamond: 4
+            };
+            const color = config.color;
+            const fill = config.fillType === 'outline' ? 'none' : color;
+            const fillOpacity = config.fillType === 'tinted' ? '0.22' : '1';
+            const rotation = Number(config.rotate) || 0;
+            let shapeMarkup;
+
+            if (config.shape === 'circle') {
+                shapeMarkup = `<circle cx="50" cy="50" r="38" fill="${fill}" fill-opacity="${fillOpacity}" stroke="${color}" stroke-width="4"/>`;
+            } else {
+                const sides = sideCounts[config.shape];
+                if (!sides) {
+                    throw new Error(`Unknown quiz shape: ${config.shape}`);
+                }
+
+                const startAngle = config.shape === 'square' ? -135 : -90;
+                const points = Array.from({ length: sides }, (_, index) => {
+                    const angle = (startAngle + (360 * index) / sides) * (Math.PI / 180);
+                    const x = 50 + 38 * Math.cos(angle);
+                    const y = 50 + 38 * Math.sin(angle);
+                    return `${x.toFixed(2)},${y.toFixed(2)}`;
+                }).join(' ');
+                shapeMarkup = `<polygon points="${points}" fill="${fill}" fill-opacity="${fillOpacity}" stroke="${color}" stroke-width="4" stroke-linejoin="round"/>`;
+            }
+
+            const innerDot = config.innerDot
+                ? `<circle cx="50" cy="50" r="5" fill="${color}"/>`
+                : '';
+            const transform = rotation ? ` transform="rotate(${rotation} 50 50)"` : '';
+
+            return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g${transform}>${shapeMarkup}${innerDot}</g></svg>`;
+        }
+
+        // Referensi Elemen DOM
+        const screens = {
+            start: document.getElementById('screenStart'),
+            game: document.getElementById('screenGame'),
+            result: document.getElementById('screenResult')
+        };
+
+        /**
+         * Navigasi Antar Layar
+         */
+        function showScreen(screenName) {
+            Object.values(screens).forEach(el => el.classList.remove('active'));
+            screens[screenName].classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * Manajemen Skor Terbaik (LocalStorage)
+         */
+        function loadBestScores() {
+            try {
+                const raw = localStorage.getItem(GAME_CONFIG.STORAGE_KEY);
+                const data = raw ? JSON.parse(raw) : { easy: 0, medium: 0, hard: 0 };
+                document.getElementById('bestEasy').textContent = data.easy || 0;
+                document.getElementById('bestMedium').textContent = data.medium || 0;
+                document.getElementById('bestHard').textContent = data.hard || 0;
+                return data;
+            } catch (e) {
+                return { easy: 0, medium: 0, hard: 0 };
+            }
+        }
+
+        function saveBestScore(difficulty, newScore) {
+            try {
+                const current = loadBestScores();
+                if (newScore > (current[difficulty] || 0)) {
+                    current[difficulty] = newScore;
+                    localStorage.setItem(GAME_CONFIG.STORAGE_KEY, JSON.stringify(current));
+                    loadBestScores();
+                }
+            } catch (e) {
+                // Abaikan jika penyimpanan lokal dibatasi browser
+            }
+        }
+
+        /**
+         * Memulai Sesi Kuis Baru
+         */
+        function startGame(difficulty) {
+            state.difficulty = difficulty;
+            state.currentIndex = 0;
+            state.score = 0;
+            state.resultsHistory = [];
+
+            document.getElementById('hudDifficulty').textContent = difficulty.toUpperCase();
+            updateHUD();
+            showScreen('game');
+            renderChallenge();
+        }
+
+        /**
+         * Memperbarui Bar Progres & Skor di HUD
+         */
+        function updateHUD() {
+            const total = TAFSIR_ILMI_QUIZ_DATA[state.difficulty].length;
+            const currentNum = state.currentIndex + 1;
+            const percentage = (currentNum / total) * 100;
+
+            document.getElementById('hudProgressCount').textContent = `${currentNum} / ${total}`;
+            document.getElementById('hudProgressBar').style.width = `${percentage}%`;
+            document.getElementById('hudScore').textContent = state.score;
+        }
+
+        /**
+         * Merender Tantangan Aktif Berdasarkan Jenisnya
+         */
+        function renderChallenge() {
+            const puzzle = TAFSIR_ILMI_QUIZ_DATA[state.difficulty][state.currentIndex];
+            state.hintUsed = false;
+            state.answered = false;
+
+            // Reset UI Hint & Feedback
+            const btnHint = document.getElementById('btnUseHint');
+            btnHint.disabled = false;
+            btnHint.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M9 18h6"></path>
+                    <path d="M10 22h4"></path>
+                    <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path>
+                </svg>
+                Gunakan Hint (-50 Poin)
+            `;
+            document.getElementById('hintBox').classList.remove('visible');
+            document.getElementById('hintText').textContent = puzzle.hint;
+
+            const feedbackPanel = document.getElementById('feedbackPanel');
+            feedbackPanel.classList.remove('visible', 'is-correct', 'is-wrong');
+
+            // Set Header & Teks Soal
+            document.getElementById('challengeTypeBadge').textContent = puzzle.typeLabel;
+            document.getElementById('questionTitle').textContent = puzzle.title;
+            document.getElementById('questionPrompt').textContent = puzzle.question;
+
+            const visualStage = document.getElementById('visualStage');
+            const interactionArea = document.getElementById('interactionArea');
+            visualStage.innerHTML = '';
+            interactionArea.innerHTML = '';
+
+            // Render berdasarkan tipe puzzle
+            if (puzzle.type === 'number_pattern') {
+                visualStage.style.display = 'block';
+                const seqHtml = puzzle.visualData.map(item => `
+                    <div class="num-tile ${item === '?' ? 'mystery' : ''}">${item}</div>
+                `).join('');
+                visualStage.innerHTML = `<div class="number-sequence">${seqHtml}</div>`;
+                renderMultipleChoice(puzzle, false);
+            } 
+            else if (puzzle.type === 'shape_pattern') {
+                visualStage.style.display = 'block';
+                const shapeHtml = puzzle.visualData.map(item => {
+                    if (item === '?') {
+                        return `<div class="shape-slot mystery">?</div>`;
+                    }
+                    return `<div class="shape-slot">${renderGeoSVG(item, 54)}</div>`;
+                }).join('');
+                visualStage.innerHTML = `<div class="shape-sequence">${shapeHtml}</div>`;
+                renderMultipleChoice(puzzle, true);
+            } 
+            else if (puzzle.type === 'odd_one_out') {
+                visualStage.style.display = 'none';
+                const hasShapes = typeof puzzle.options[0] === 'object';
+                renderMultipleChoice(puzzle, hasShapes);
+            } 
+            else if (puzzle.type === 'logical_deduction') {
+                visualStage.style.display = 'block';
+                const cluesHtml = puzzle.visualData.map((clue, idx) => `
+                    <div class="clue-item">
+                        <span class="clue-num">${idx + 1}</span>
+                        <span>${clue}</span>
+                    </div>
+                `).join('');
+                visualStage.innerHTML = `<div class="clues-list">${cluesHtml}</div>`;
+                renderMultipleChoice(puzzle, false);
+            } 
+            else if (puzzle.type === 'sequence_puzzle') {
+                visualStage.style.display = 'none';
+                state.currentSequenceOrder = [...puzzle.items];
+                renderSequencePuzzle(puzzle);
+            }
+
+            updateHUD();
+        }
+
+        /**
+         * Merender Pilihan Ganda (Teks maupun Visual SVG)
+         */
+        function renderMultipleChoice(puzzle, isVisual) {
+            const interactionArea = document.getElementById('interactionArea');
+            const keys = ['A', 'B', 'C', 'D'];
+            
+            const grid = document.createElement('div');
+            grid.className = `options-grid ${isVisual ? 'visual-options' : ''}`;
+
+            puzzle.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `option-btn ${isVisual ? 'visual-opt' : ''}`;
+                
+                const optionValue = typeof opt === 'object' ? opt.id : opt;
+                btn.dataset.value = optionValue;
+
+                if (isVisual && typeof opt === 'object') {
+                    btn.innerHTML = `
+                        ${renderGeoSVG(opt.shapeConfig, 52)}
+                        <span style="font-size: 0.85rem; margin-top: 6px;">${opt.label}</span>
+                    `;
+                } else {
+                    btn.innerHTML = `
+                        <span class="option-key">${keys[idx]}</span>
+                        <span>${opt}</span>
+                    `;
+                }
+
+                btn.addEventListener('click', () => handleMultipleChoiceAnswer(optionValue, btn));
+                grid.appendChild(btn);
+            });
+
+            interactionArea.appendChild(grid);
+        }
+
+        /**
+         * Evaluasi Jawaban Pilihan Ganda
+         */
+        function handleMultipleChoiceAnswer(selectedValue, clickedBtn) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const puzzle = TAFSIR_ILMI_QUIZ_DATA[state.difficulty][state.currentIndex];
+            const isCorrect = selectedValue === puzzle.correctAnswer;
+
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.value === puzzle.correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (!isCorrect) {
+                clickedBtn.classList.add('wrong');
+            }
+
+            finalizeQuestion(isCorrect);
+        }
+
+        /**
+         * Merender Tantangan Susun Urutan (Sequence Puzzle)
+         */
+        function renderSequencePuzzle(puzzle) {
+            const interactionArea = document.getElementById('interactionArea');
+            
+            const container = document.createElement('div');
+            container.className = 'sequence-builder';
+            container.innerHTML = `
+                <div class="seq-instruction">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M7 15l5 5 5-5"></path>
+                        <path d="M7 9l5-5 5 5"></path>
+                    </svg>
+                    Gunakan tombol panah ▲ / ▼ untuk menyusun urutan yang benar:
+                </div>
+                <div id="sequenceRowsList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                <button type="button" class="btn-primary" id="btnSubmitSequence">Periksa Urutan Jawaban</button>
+            `;
+
+            interactionArea.appendChild(container);
+            updateSequenceRowsUI();
+
+            document.getElementById('btnSubmitSequence').addEventListener('click', handleSequenceSubmit);
+        }
+
+        function updateSequenceRowsUI() {
+            const listEl = document.getElementById('sequenceRowsList');
+            if (!listEl) return;
+
+            listEl.innerHTML = '';
+            state.currentSequenceOrder.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'seq-row';
+                row.dataset.itemId = item.id;
+
+                row.innerHTML = `
+                    <div class="seq-left">
+                        <span class="seq-pos">${index + 1}</span>
+                        <span class="seq-label">${item.text}</span>
+                    </div>
+                    <div class="seq-controls">
+                        <button type="button" class="btn-move" data-dir="up" ${index === 0 || state.answered ? 'disabled' : ''} title="Geser ke Atas">▲</button>
+                        <button type="button" class="btn-move" data-dir="down" ${index === state.currentSequenceOrder.length - 1 || state.answered ? 'disabled' : ''} title="Geser ke Bawah">▼</button>
+                    </div>
+                `;
+
+                const btnUp = row.querySelector('[data-dir="up"]');
+                const btnDown = row.querySelector('[data-dir="down"]');
+
+                btnUp.addEventListener('click', () => moveSequenceItem(index, -1));
+                btnDown.addEventListener('click', () => moveSequenceItem(index, 1));
+
+                listEl.appendChild(row);
+            });
+        }
+
+        function moveSequenceItem(index, direction) {
+            if (state.answered) return;
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= state.currentSequenceOrder.length) return;
+
+            const temp = state.currentSequenceOrder[index];
+            state.currentSequenceOrder[index] = state.currentSequenceOrder[targetIndex];
+            state.currentSequenceOrder[targetIndex] = temp;
+
+            updateSequenceRowsUI();
+        }
+
+        function handleSequenceSubmit() {
+            if (state.answered) return;
+            state.answered = true;
+
+            const puzzle = TAFSIR_ILMI_QUIZ_DATA[state.difficulty][state.currentIndex];
+            const userIds = state.currentSequenceOrder.map(item => item.id);
+            const isCorrect = userIds.every((id, idx) => id === puzzle.correctOrder[idx]);
+
+            updateSequenceRowsUI();
+            const submitBtn = document.getElementById('btnSubmitSequence');
+            if (submitBtn) submitBtn.style.display = 'none';
+
+            const rows = document.querySelectorAll('.seq-row');
+            rows.forEach((row, idx) => {
+                const itemId = row.dataset.itemId;
+                if (itemId === puzzle.correctOrder[idx]) {
+                    row.classList.add('locked-correct');
+                } else {
+                    row.classList.add('locked-wrong');
+                }
+            });
+
+            finalizeQuestion(isCorrect);
+        }
+
+        /**
+         * Menyelesaikan Penilaian Soal & Menampilkan Penjelasan Logika + Tafsir Ilmi
+         */
+        function finalizeQuestion(isCorrect) {
+            const puzzle = TAFSIR_ILMI_QUIZ_DATA[state.difficulty][state.currentIndex];
+            document.getElementById('btnUseHint').disabled = true;
+
+            let earned = 0;
+            if (isCorrect) {
+                const rawPoints = GAME_CONFIG.BASE_POINTS - (state.hintUsed ? GAME_CONFIG.HINT_PENALTY : 0);
+                earned = Math.max(GAME_CONFIG.MIN_CORRECT_POINTS, rawPoints);
+                state.score += earned;
+            }
+
+            state.resultsHistory.push({
+                title: puzzle.title,
+                typeLabel: puzzle.typeLabel,
+                isCorrect: isCorrect,
+                points: earned
+            });
+
+            updateHUD();
+
+            // Tampilkan Panel Penjelasan
+            const panel = document.getElementById('feedbackPanel');
+            const statusTitle = document.getElementById('feedbackStatusTitle');
+            const pointsBadge = document.getElementById('feedbackPoints');
+            const explanationText = document.getElementById('explanationText');
+            const adabNoteText = document.getElementById('adabNoteText');
+            const nextBtn = document.getElementById('btnNextChallenge');
+
+            panel.classList.add('visible', isCorrect ? 'is-correct' : 'is-wrong');
+            statusTitle.innerHTML = isCorrect 
+                ? '✓ Analisis Tepat! Jawaban Benar' 
+                : '✕ Belum Tepat! Mari Cermati Pola & Isyaratnya';
+            pointsBadge.textContent = isCorrect ? `+${earned} Poin` : '+0 Poin';
+            explanationText.textContent = puzzle.explanation;
+            adabNoteText.textContent = puzzle.adabNote || '';
+
+            const isLastQuestion = state.currentIndex >= TAFSIR_ILMI_QUIZ_DATA[state.difficulty].length - 1;
+            nextBtn.textContent = isLastQuestion ? 'Lihat Hasil Akhir Brain Island →' : 'Soal Berikutnya →';
+        }
+
+        /**
+         * Menampilkan Layar Hasil Akhir & Gelar Brain Island
+         */
+        function showFinalResults() {
+            const totalQuestions = TAFSIR_ILMI_QUIZ_DATA[state.difficulty].length;
+            const correctCount = state.resultsHistory.filter(r => r.isCorrect).length;
+            const accuracy = Math.round((correctCount / totalQuestions) * 100);
+
+            saveBestScore(state.difficulty, state.score);
+
+            // Tentukan Gelar / Peringkat Brain Island
+            let rankTitle = 'Penjelajah Ayat & Alam';
+            let subtitle = 'Terus asah ketajaman nalar dan tadabburmu di wahana Brain Island!';
+
+            if (correctCount === 5 && state.score >= 950) {
+                rankTitle = 'Cendekia Tafsir Ilmi QFest';
+                subtitle = 'Luar biasa! Seluruh tantangan pola dan deduksi berhasil kamu jawab dengan presisi tinggi.';
+            } else if (correctCount >= 4) {
+                rankTitle = 'Peneliti Pola Kauniyah';
+                subtitle = 'Kemampuan analisis logika dan keterkaitan fenomena alammu sangat kuat!';
+            } else if (correctCount >= 2) {
+                rankTitle = 'Pemikir Brain Island';
+                subtitle = 'Progres yang baik! Coba mainkan kembali untuk menyempurnakan skor dan pemahamanmu.';
+            }
+
+            document.getElementById('resultRankBadge').textContent = rankTitle;
+            document.getElementById('resultTitle').textContent = `Level ${state.difficulty.toUpperCase()} Selesai!`;
+            document.getElementById('resultSubtitle').textContent = subtitle;
+
+            document.getElementById('resTotalScore').textContent = state.score;
+            document.getElementById('resAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('resCorrectCount').textContent = `${correctCount}/${totalQuestions}`;
+
+            // Render Ringkasan Per Soal
+            const summaryContainer = document.getElementById('resultSummaryContainer');
+            summaryContainer.innerHTML = state.resultsHistory.map(item => `
+                <div class="summary-item">
+                    <div>
+                        <div style="font-weight: 600; color: #FFFFFF;">${item.title}</div>
+                        <div style="font-size: 0.78rem; color: #94A3B8;">${item.typeLabel}</div>
+                    </div>
+                    <span class="summary-status ${item.isCorrect ? 'ok' : 'no'}">
+                        ${item.isCorrect ? `BENAR (+${item.points})` : 'SALAH (0)'}
+                    </span>
+                </div>
+            `).join('');
+
+            showScreen('result');
+        }
+
+        /**
+         * ========================================================================
+         * 4. INISIALISASI EVENT LISTENERS
+         * ========================================================================
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadBestScores();
+
+            // Pilih tingkat kesulitan dari Start Screen
+            document.querySelectorAll('.diff-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const diff = card.dataset.difficulty;
+                    startGame(diff);
+                });
+            });
+
+            // Tombol Hint
+            document.getElementById('btnUseHint').addEventListener('click', () => {
+                if (state.hintUsed || state.answered) return;
+                state.hintUsed = true;
+                document.getElementById('hintBox').classList.add('visible');
+                const btn = document.getElementById('btnUseHint');
+                btn.disabled = true;
+                btn.textContent = '💡 Hint Aktif (-50 Poin)';
+            });
+
+            // Tombol Soal Berikutnya
+            document.getElementById('btnNextChallenge').addEventListener('click', () => {
+                const total = TAFSIR_ILMI_QUIZ_DATA[state.difficulty].length;
+                if (state.currentIndex + 1 < total) {
+                    state.currentIndex++;
+                    renderChallenge();
+                } else {
+                    showFinalResults();
+                }
+            });
+
+            // Navigasi Kembali ke Menu Utama Wahana
+            document.getElementById('btnHomeNav').addEventListener('click', () => {
+                loadBestScores();
+                showScreen('start');
+            });
+
+            document.getElementById('btnChangeDiff').addEventListener('click', () => {
+                loadBestScores();
+                showScreen('start');
+            });
+
+            // Main Ulang Level yang Sama
+            document.getElementById('btnPlayAgain').addEventListener('click', () => {
+                startGame(state.difficulty);
+            });
+        });
+    </script>
+</body>
+</html>

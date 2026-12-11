@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Q-FEST 8 — Official Website & Digital Playground</title>
+<!-- TAILWIND CDN + THEME Q-FEST -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        qblue: '#0538D6',
+        'qblue-deep': '#021C78',
+        qcyan: '#00E5FF',
+        qmagenta: '#FF007A',
+        qyellow: '#FFE033',
+        qmint: '#2CE69B',
+      },
+      fontFamily: {
+        display: ['Outfit', 'sans-serif'],
+        body: ['"Plus Jakarta Sans"', 'sans-serif'],
+        monoLabel: ['"Space Mono"', 'monospace'],
+      }
+    }
+  }
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+<style>
+  body { background-color: #0538D6; }
+
+  .circuit-grid {
+    background-image:
+      radial-gradient(circle at 2px 2px, rgba(0,229,255,.16) 1.5px, transparent 0),
+      linear-gradient(to right, rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 36px 36px, 72px 72px, 72px 72px;
+  }
+  .cobalt-stage { background: radial-gradient(circle at 50% 48%, #123CF2 0%, #0A30D8 58%, #0723A8 100%); }
+  .clay-card {
+    box-shadow: 0 18px 34px -8px rgba(2,18,88,.48), inset 0 2px 4px rgba(255,255,255,.55), inset 0 -5px 10px rgba(0,0,0,.14);
+    transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease;
+  }
+  .clay-card:hover { transform: translateY(-7px) scale(1.015); }
+  .btn-3d-yellow {
+    background: linear-gradient(180deg, #FFEA61 0%, #FFD000 100%);
+    box-shadow: 0 10px 22px rgba(255,208,0,.35), inset 0 2px 2px rgba(255,255,255,.8), inset 0 -3px 0 #D99B00;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .btn-3d-yellow:hover { transform: translateY(-2px); }
+  .btn-3d-yellow:active { transform: translateY(2px); box-shadow: 0 4px 10px rgba(255,208,0,.3), inset 0 2px 2px rgba(255,255,255,.8), inset 0 -2px 0 #D99B00; }
+  .glass-card { background: rgba(255,255,255,.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.18); }
+  .sticker-card { filter: drop-shadow(0 12px 20px rgba(3,12,68,.45)); transition: transform .28s cubic-bezier(.22,1,.36,1); }
+  .sticker-card:hover { transform: scale(1.04) rotate(0deg) !important; }
+  .web-anchor.anchored { outline: 1px dashed rgba(255,255,255,.32); outline-offset: 4px; }
+  @keyframes floatSlow { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-12px) rotate(2deg)} }
+  @keyframes floatReverse { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(10px) rotate(-3deg)} }
+  @keyframes pulseDot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.85)} }
+  .anim-float { animation: floatSlow 5.5s ease-in-out infinite; }
+  .anim-float-rev { animation: floatReverse 6.2s ease-in-out infinite; }
+  .live-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+  ::selection { background: #FFE033; color: #021C78; }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: #021C78; }
+  ::-webkit-scrollbar-thumb { background: #00E5FF; border-radius: 5px; }
+
+  /* ============ HORIZONTAL SCROLL ISLANDS ============ */
+  #playground {
+    background-image:
+      linear-gradient(180deg, rgba(2,20,92,0.5), rgba(3,37,150,0.72)),
+      url("assets/bg-sky.jpg");
+    background-size: cover;
+    background-position: center 45%;
+  }
+
+  .islands-carousel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 50%;
+    gap: clamp(24px, 5vw, 68px);
+    padding: 28px max(24px, calc((100% - min(68vw, 320px)) / 2));
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overscroll-behavior-x: contain;
+  }
+  .islands-carousel::-webkit-scrollbar { display: none; }
+
+  .island-card {
+    flex: 0 0 min(68vw, 320px);
+    scroll-snap-align: center;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    text-align: center;
+    transition: transform 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
+    cursor: pointer;
+    position: relative;
+    transform: scale(0.82);
+    opacity: 0.72;
+    filter: saturate(0.85);
+  }
+  .island-card.is-active {
+    transform: scale(1.06);
+    opacity: 1;
+    filter: saturate(1);
+  }
+  .island-card img {
+    width: 100%;
+    aspect-ratio: 1;
+    height: auto;
+    object-fit: contain;
+    border-radius: 0;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 22px 18px rgba(0,0,0,0.32));
+    transition: filter 0.35s ease;
+  }
+  .island-card.is-active img {
+    filter: drop-shadow(0 28px 22px rgba(0,0,0,0.42));
+  }
+  .island-card h3 { font-family: 'Outfit', sans-serif; font-size: 1.6rem; margin-bottom: 6px; }
+  .island-card p { font-size: 0.85rem; color: rgba(255,255,255,0.78); margin-bottom: 14px; }
+
+  .island-carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 4px;
+  }
+  .island-carousel-arrow {
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    color: white;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .island-carousel-arrow:hover { background: rgba(0,229,255,0.22); transform: scale(1.08); }
+  .island-pagination { display: flex; align-items: center; gap: 10px; }
+  .island-dot {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .island-dot[aria-current="true"] { background: #00E5FF; transform: scale(1.35); }
+
+  .btn-explore {
+    display: inline-block;
+    padding: 10px 24px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #00E5FF, #2563EB);
+    color: #021C78;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform 0.2s;
+  }
+  .btn-explore:hover { transform: scale(1.05); }
+
+  /* ============ MODAL WAHANA (LOBBY) ============ */
+  .wahana-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(2, 14, 61, 0.95);
+    backdrop-filter: blur(15px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    padding: 20px;
+  }
+  .wahana-modal.active { opacity: 1; pointer-events: auto; }
+  .modal-content {
+    background: linear-gradient(145deg, #0A30D8, #021C78);
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 32px;
+    padding: 40px;
+    max-width: 600px;
+    width: 100%;
+    position: relative;
+    transform: translateY(50px);
+    transition: transform 0.4s ease;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+  }
+  .wahana-modal.active .modal-content { transform: translateY(0); }
+  .modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: #FF007A; }
+  .wahana-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 30px;
+  }
+  .wahana-item {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .wahana-item:hover { background: rgba(0,229,255,0.15); border-color: #00E5FF; transform: translateY(-5px); }
+  .wahana-item .icon { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+  .wahana-item h4 { font-family: 'Outfit', sans-serif; font-size: 1.1rem; margin-bottom: 5px; }
+  .wahana-item p { font-size: 0.75rem; color: rgba(255,255,255,0.6); }
+  .brain-game-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: none;
+    flex-direction: column;
+    background: #020e3d;
+  }
+  .brain-game-modal.active { display: flex; }
+  .brain-game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 20px;
+    background: #021c78;
+    border-bottom: 1px solid rgba(0,229,255,0.35);
+    color: white;
+  }
+  .brain-game-header h2 { margin: 0; font-size: 1rem; }
+  .brain-game-back {
+    flex: 0 0 auto;
+    border: 1px solid rgba(0,229,255,0.5);
+    border-radius: 999px;
+    padding: 9px 16px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .brain-game-frame {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+    background: #050c1a;
+  }
+  @media (max-width: 600px) {
+    .brain-game-header { padding: 10px 12px; }
+    .brain-game-header h2 { font-size: 0.85rem; }
+    .brain-game-back { padding: 8px 12px; font-size: 0.75rem; }
+  }
+</style>
+<link rel="stylesheet" href="../qfest/cloud-transition.css" />
+</head>
+
+<body class="font-body bg-qblue text-white overflow-x-hidden antialiased circuit-grid">
+<div id="cloud-transition" class="cloud-transition" aria-hidden="true">
+  <div class="cloud-scene" aria-hidden="true">
+    <span class="cloud-puff cloud-puff-left"></span>
+    <span class="cloud-puff cloud-puff-center"></span>
+    <span class="cloud-puff cloud-puff-right"></span>
+  </div>
+  <p class="cloud-caption">Memasuki wahana...</p>
+</div>
+
+<!-- ============ [1] HEADER ============ -->
+<header id="siteHeader" class="sticky top-0 z-40 transition-all duration-300 bg-[#0538D6]/85 backdrop-blur-lg border-b border-white/15">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-20">
+      <a href="#top" class="flex items-center gap-3 group">
+        <img src="assets/qfest-logo.png" alt="Logo Q-FEST 8" class="h-12 w-32 object-cover object-center transition-transform group-hover:scale-105"/>
+      </a>
+
+     <nav class="hidden lg:flex items-center gap-1 bg-white/10 p-1.5 rounded-full border border-white/15">
+  <a href="#top" class="px-3.5 py-1.5 rounded-full bg-white text-qblue font-bold text-sm shadow-sm">Home</a>
+  <a href="#about" class="px-3.5 py-1.5 rounded-full text-white/90 hover:bg-white/10 font-medium text-sm transition">About</a>
+  <a href="#curiosity-lab" class="px-3.5 py-1.5 rounded-full text-white/90 hover:bg-white/10 font-medium text-sm transition">Playground</a>
+  <a href="#events" class="px-3.5 py-1.5 rounded-full text-white/90 hover:bg-white/10 font-medium text-sm transition">Events</a>
+  <a href="#timeline" class="px-3.5 py-1.5 rounded-full text-white/90 hover:bg-white/10 font-medium text-sm transition">Timeline</a>
+  <a href="#webinar" class="px-3.5 py-1.5 rounded-full text-white/90 hover:bg-white/10 font-medium text-sm transition">Webinar</a>
+  <a href="#system-preview" class="px-3.5 py-1.5 rounded-full text-white/90 hover:bg-white/10 font-medium text-sm transition">Wrapped</a>
+  <a href="../qfest/index.html" class="px-3.5 py-1.5 rounded-full text-white/90 hover:bg-white/10 font-medium text-sm transition">Halaman Resmi</a>
+</nav>
+      <div class="flex items-center gap-2">
+        <button id="nav-register-btn" onclick="openRegisterModal()" class="px-4 sm:px-5 py-2 rounded-full border-2 border-white/85 hover:border-qyellow hover:bg-qyellow hover:text-qblue-deep font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 cursor-pointer">
+           Daftar Sekarang <span aria-hidden="true">→</span>
+        </button>
+        <button id="nav-profile-pill" onclick="openRegisterModal()" class="hidden items-center gap-2.5 pl-1.5 pr-3.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-qcyan/60 transition-all shadow-md cursor-pointer">
+          <div id="nav-avatar-slot" class="w-8 h-8 rounded-full overflow-hidden border-2 border-qyellow bg-qblue-deep flex items-center justify-center shrink-0"></div>
+          <div class="text-left leading-tight">
+            <div id="nav-profile-name" class="text-xs font-extrabold max-w-[96px] truncate">Peserta</div>
+            <div id="nav-profile-xp" class="text-[10px] font-monoLabel font-bold text-qyellow">150 XP</div>
+          </div>
+        </button>
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-full bg-white/10 text-white" aria-label="Toggle Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+   <div id="mobile-menu" class="hidden lg:hidden bg-[#032596] border-t border-white/15 px-4 pt-3 pb-5 space-y-2">
+    <a href="#top" class="block px-4 py-2.5 rounded-xl bg-white text-qblue font-bold text-sm">Home</a>
+    <a href="#curiosity-lab" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Lumina Cabinet</a>
+    <a href="#events" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Official Events</a>
+    <a href="#timeline" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Timeline</a>
+    <a href="#playground" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Digital Playground</a>
+    <a href="#webinar" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Webinar</a>
+    <a href="#gallery" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Living Canvas</a>
+    <a href="#venue" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Venue & Contact</a>
+    <a href="../qfest/index.html" class="block px-4 py-2.5 rounded-xl hover:bg-white/10 font-medium text-sm">Halaman Resmi</a>
+  </div>
+</header>
+
+<main>
+<!-- ============ [2] HERO — FOTO 3D SEBAGAI BACKGROUND ============ -->
+<section id="top" class="relative overflow-hidden bg-qblue min-h-[92vh] flex flex-col justify-center">
+
+  <!-- LAPIS 1: foto background -->
+  <img src="assets/Kota Langit Ceria dengan Lingkaran Infinity.png"
+  
+       class="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
+       onerror="this.remove();" />
+
+  <!-- LAPIS 2: kabut tipis dari kiri (biar teks makin kebaca). Hapus kalau kurang suka -->
+  <div class="absolute inset-0 bg-gradient-to-r from-[#0538D6]/85 via-[#0538D6]/40 to-transparent pointer-events-none"></div>
+
+  <!-- LAPIS 3: konten depan -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-24 sm:py-28">
+    <div class="max-w-xl">
+
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/40 bg-white/10 backdrop-blur-md text-xs font-bold tracking-widest uppercase mb-6">
+        Digital Creative Festival • 2026
+      </div>
+
+      <h1 class="font-display font-black text-5xl sm:text-6xl xl:text-7xl leading-[0.95] tracking-tight uppercase">
+        Let Your <br /> Ideas
+        <span class="relative inline-block">
+          Play.
+          <svg class="absolute -bottom-2 left-0 w-full h-4" viewBox="0 0 220 18" fill="none">
+            <path d="M4 12C58 4 148 3 216 11" stroke="#FFE033" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </h1>
+
+      <p class="mt-6 text-base sm:text-lg text-white/90 font-medium leading-relaxed">
+        <strong class="text-qcyan">Berakar pada Al-Qur'an, Tangguh di Era Digital.</strong><br />
+        Explore. Play. Create. A festival built for a generation of thinkers and creators.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <a href="#curiosity-lab" class="btn-3d-yellow px-7 py-4 rounded-full text-qblue-deep font-extrabold text-sm sm:text-base inline-flex items-center gap-2.5">
+          Enter Q-Fest <span class="text-lg leading-none">→</span>
+        </a>
+        <a href="#events" class="px-7 py-4 rounded-full border-2 border-white/80 hover:bg-white hover:text-qblue font-bold text-sm sm:text-base transition-all">
+          Discover Events
+        </a>
+      </div>
+    </div>
+
+    <!-- 4 KARTU BAWAH (didesain di atas foto) -->
+    <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+
+      <a href="#curiosity-lab" class="clay-card rounded-[26px] bg-gradient-to-br from-[#8854FF] to-[#6B35F2] p-5 flex items-center justify-between">
+        <div class="flex items-center gap-3.5">
+          <span class="w-10 h-10 rounded-full bg-[#141829] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>
+          </span>
+          <div><h3 class="font-display font-extrabold text-lg leading-tight">Explore</h3><p class="text-xs text-white/85">Step into the Lumina Cabinet.</p></div>
+        </div>
+        <span class="w-8 h-8 rounded-full bg-[#141829] text-white flex items-center justify-center text-sm">→</span>
+      </a>
+
+      <a href="#curiosity-lab" class="clay-card rounded-[26px] bg-gradient-to-br from-[#FFE44D] to-[#FFCA1A] p-5 flex items-center justify-between text-[#141829]">
+        <div class="flex items-center gap-3.5">
+          <span class="w-10 h-10 rounded-full bg-[#141829] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="4"/><path d="M7 12h2M8 11v2"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+          </span>
+          <div><h3 class="font-display font-extrabold text-lg leading-tight">Let's Play</h3><p class="text-xs text-[#141829]/80">Take a break, play something fun.</p></div>
+        </div>
+        <span class="w-8 h-8 rounded-full bg-[#141829] text-white flex items-center justify-center text-sm">→</span>
+      </a>
+
+      <a href="#events" class="clay-card rounded-[26px] bg-gradient-to-br from-[#6DF5B8] to-[#2CE69B] p-5 flex items-center justify-between text-[#0B2239]">
+        <div class="flex items-center gap-3.5">
+          <span class="w-10 h-10 rounded-full bg-[#141829] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a2 2 0 0 0 2 4M16 6h3a2 2 0 0 1-2 4"/><path d="M12 12v4M9 20h6M10 16h4"/></svg>
+          </span>
+          <div><h3 class="font-display font-extrabold text-lg leading-tight">Events</h3><p class="text-xs text-[#0B2239]/80">Join competitions &amp; special events.</p></div>
+        </div>
+        <span class="w-8 h-8 rounded-full bg-[#141829] text-white flex items-center justify-center text-sm">→</span>
+      </a>
+
+      <button onclick="openRegisterModal()" class="clay-card rounded-[26px] bg-gradient-to-br from-[#FF6BB3] to-[#F73E97] p-5 flex items-center justify-between text-left cursor-pointer">
+        <div class="flex items-center gap-3.5">
+          <span class="w-10 h-10 rounded-full bg-[#141829] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-1-1-2-2-2h-2a2 2 0 0 1-2-2v-2c0-1-1-2-2-2z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="10" r="1"/></svg>
+          </span>
+          <div><h3 class="font-display font-extrabold text-lg leading-tight">Create</h3><p class="text-xs text-white/90">Unleash your creativity here.</p></div>
+        </div>
+        <span class="w-8 h-8 rounded-full bg-[#141829] text-white flex items-center justify-center text-sm">→</span>
+      </button>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ [4] LUMINA CABINET + SPIDER ============ -->
+<section id="curiosity-lab" class="cobalt-stage relative w-full min-h-[780px] sm:min-h-[840px] border-y-2 border-qcyan/30 overflow-hidden flex flex-col justify-between py-8 px-4 sm:px-10">
+  <div class="relative z-20 max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4">
+    <div class="web-anchor flex items-center gap-3 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md">
+      <span class="px-2.5 py-0.5 rounded-full bg-qcyan text-qblue-deep font-monoLabel text-[11px] font-bold">ZONE 02</span>
+      <span class="text-xs sm:text-sm font-bold text-white">Q-FEST 8 LUMINA CABINET — DIGITAL PLAYGROUND</span>
+    </div>
+    <button type="button" id="clear-webs-btn" class="web-anchor flex items-center gap-1.5 bg-white/15 hover:bg-qmagenta border border-white/30 px-3.5 py-1.5 rounded-full text-[11px] font-monoLabel tracking-wider uppercase transition cursor-pointer shadow">
+      <span class="px-1.5 py-0.5 rounded bg-white text-qblue-deep font-bold">DEL</span>
+      <span>Clear Webs</span>
+    </button>
+  </div>
+
+  <div class="relative z-10 my-auto flex flex-col items-center justify-center text-center pointer-events-none select-none py-16">
+    <div id="cabinet-hero-word" class="web-anchor pointer-events-auto px-6 py-2 rounded-3xl">
+      <span class="block font-monoLabel text-xs sm:text-sm tracking-[0.28em] text-qcyan uppercase mb-2">A PERSONAL ARCHIVE OF THE WONDERFULLY RANDOM</span>
+      <h2 class="font-display font-black text-[15vw] sm:text-[12vw] lg:text-[10.5rem] leading-[0.86] tracking-[-0.04em] text-white/95 drop-shadow-xl">
+        Q-Fest
+      </h2>
+    </div>
+  </div>
+
+  <div id="radio-widget" class="web-anchor sticker-card relative sm:absolute left-0 sm:left-10 top-auto sm:top-[24%] z-20 w-full max-w-[250px] mx-auto sm:mx-0 mb-6 sm:mb-0 -rotate-2">
+    <div class="bg-[#1C46EC]/90 backdrop-blur-md border border-white/25 rounded-2xl p-3.5 text-white shadow-xl">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-qyellow via-qmagenta to-qcyan flex items-center justify-center shrink-0">
+          <span class="text-[9px] font-extrabold text-qblue-deep bg-white/90 px-1.5 py-0.5 rounded">FM</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div id="radio-title" class="text-xs font-bold truncate">Quranic Wave FM</div>
+          <div id="radio-artist" class="text-[10px] text-white/75 truncate">Q-Fest 8 Focus Beats</div>
+        </div>
+      </div>
+      <div class="mt-2.5 flex items-center justify-between px-2 text-white">
+        <button type="button" id="radio-prev" aria-label="Previous track" class="p-1 hover:text-qyellow cursor-pointer">◀</button>
+        <button type="button" id="radio-play-btn" aria-label="Play or Pause" class="w-8 h-8 rounded-full bg-white text-[#0A30D8] flex items-center justify-center shadow cursor-pointer">
+          <span id="icon-play">▶</span>
+          <span id="icon-pause" class="hidden">⏸</span>
+        </button>
+        <button type="button" id="radio-next" aria-label="Next track" class="p-1 hover:text-qyellow cursor-pointer">▶|</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sticker-sibika" class="web-anchor sticker-card relative sm:absolute right-0 sm:right-10 top-auto sm:top-[30%] z-20 w-full max-w-[190px] mx-auto sm:mx-0 rotate-3">
+    <div class="bg-[#F6F5F0] text-[#111111] p-2.5 rounded-xl border-2 border-white shadow-xl">
+      <div class="bg-[#0A30D8] text-white rounded-lg p-2.5 text-center border border-[#111111]">
+        <div class="text-[8.5px] font-monoLabel uppercase tracking-wider text-qcyan">Say hello to Si Bika</div>
+        <div class="my-1.5 mx-auto w-12 h-12 rounded-full bg-qyellow text-qblue-deep flex items-center justify-center font-black text-lg border-2 border-[#111111]">ب</div>
+      </div>
+      <div class="mt-2 bg-white border border-[#111111]/20 p-2 rounded-lg text-[11px] leading-snug italic text-[#111111]">
+        “Berakar pada Al-Qur’an, Tangguh di Era Digital.”
+      </div>
+    </div>
+  </div>
+
+  <div class="relative z-20 max-w-7xl w-full mx-auto flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mt-8">
+    <div id="curiosity-caption" class="web-anchor p-2.5 rounded-xl">
+      <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">Lumina Cabinet</h3>
+      <p class="text-xs text-white/80 mt-1">Gerakkan kursor untuk memandu Laba-Laba Q-Fest merajut jaring.</p>
+    </div>
+    <div class="flex items-center gap-3 px-4 py-2 rounded-full bg-black/30 backdrop-blur-md border border-white/15 text-[11px] font-monoLabel text-white/85">
+      <span id="spider-state-text" class="text-qcyan">SPIDER: SPINNING SILK</span>
+      <span>•</span>
+      <span>WEBS: <strong id="web-count" class="text-qyellow">0</strong></span>
+    </div>
+  </div>
+
+  <canvas id="spider-web-canvas" class="absolute inset-0 w-full h-full z-30 pointer-events-none"></canvas>
+</section>
+<!-- ============ HORIZONTAL SCROLL ISLANDS ============ -->
+<section id="playground" class="scroll-mt-20 py-14 border-y border-white/10 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="text-center mb-6">
+      <span class="inline-block px-3 py-1 rounded-full bg-qyellow/20 border border-qyellow/40 text-qyellow font-monoLabel text-xs font-bold uppercase mb-4">04 — Digital Playground</span>
+      <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight mb-4">Geser untuk Menjelajah</h2>
+      <p class="text-white/70 max-w-2xl mx-auto">Pilih pulau favoritmu. Setiap pulau memiliki wahana dan mini-games unik.</p>
+    </div>
+
+    <!-- Carousel Container -->
+    <div class="islands-carousel">
+
+      <!-- Island 1: Brain -->
+      <div class="island-card" onclick="openIslandModal('brain')" role="button" tabindex="0" aria-label="Pilih Brain Island">
+        <img src="assets/island-brain.png" alt="Brain Island" onerror="this.src='https://via.placeholder.com/400x300/8854FF/FFFFFF?text=Brain+Island'">
+        <h3 class="text-white">🧠 Brain Island</h3>
+        <p>Ruang sains, logika, dan pendalaman ilmu.</p>
+        <span class="btn-explore">Masuk Realm →</span>
+      </div>
+
+      <!-- Island 2: Creative -->
+      <div class="island-card" onclick="openIslandModal('creative')" role="button" tabindex="0" aria-label="Pilih Creative Island">
+        <img src="assets/island-creative.png" alt="Creative Island" onerror="this.src='https://via.placeholder.com/400x300/FFE44D/141829?text=Creative+Island'">
+        <h3 class="text-white">🎨 Creative Island</h3>
+        <p>Studio seni, visual, dan ekspresi tanpa batas.</p>
+        <span class="btn-explore">Masuk Realm →</span>
+      </div>
+
+      <!-- Island 3: Social -->
+      <div class="island-card" onclick="openIslandModal('social')" role="button" tabindex="0" aria-label="Pilih Social Island">
+        <img src="assets/island-social.png" alt="Social Island" onerror="this.src='https://via.placeholder.com/400x300/2CE69B/0B2239?text=Social+Island'">
+        <h3 class="text-white">🤝 Social Island</h3>
+        <p>Komunitas, diskusi, dan kolaborasi peserta.</p>
+        <span class="btn-explore">Masuk Realm →</span>
+      </div>
+
+      <!-- Island 4: Collective -->
+      <div class="island-card" onclick="openIslandModal('collective')" role="button" tabindex="0" aria-label="Pilih Collective Island">
+        <img src="assets/island-collective.png" alt="Collective Island" onerror="this.src='https://via.placeholder.com/400x300/FF007A/FFFFFF?text=Collective+Island'">
+        <h3 class="text-white">🌐 Collective Island</h3>
+        <p>Dampak sosial, donasi, dan proyek bersama.</p>
+        <span class="btn-explore">Masuk Realm →</span>
+      </div>
+
+    </div>
+    <div class="island-carousel-controls" aria-label="Navigasi pulau">
+      <button id="island-prev" class="island-carousel-arrow" type="button" aria-label="Pulau sebelumnya">‹</button>
+      <div class="island-pagination" aria-label="Pilih pulau"></div>
+      <button id="island-next" class="island-carousel-arrow" type="button" aria-label="Pulau berikutnya">›</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODAL LOBBY WAHANA ============ -->
+<div id="wahana-modal" class="wahana-modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeIslandModal()">✕</button>
+    <div id="modal-header">
+      <span class="text-qcyan font-monoLabel text-xs uppercase tracking-widest">LOBBY</span>
+      <h2 id="modal-title" class="font-display font-black text-3xl text-white mt-2">Nama Pulau</h2>
+      <p id="modal-desc" class="text-white/70 mt-2">Deskripsi pulau akan muncul di sini.</p>
+    </div>
+
+    <div id="wahana-list" class="wahana-grid">
+      <!-- Tombol wahana akan di-inject oleh JavaScript -->
+    </div>
+  </div>
+</div>
+<div id="brain-game-modal" class="brain-game-modal" role="dialog" aria-modal="true" aria-labelledby="brain-game-title" aria-hidden="true">
+  <div class="brain-game-header">
+    <h2 id="brain-game-title">Wahana Brain Island</h2>
+    <button type="button" class="brain-game-back" onclick="returnToIslandSelection()">← Kembali ke pilih pulau</button>
+  </div>
+  <iframe id="brain-game-frame" class="brain-game-frame" title="Wahana Brain Island" allow="fullscreen"></iframe>
+</div>
+<!-- ============ [SECTION BARU] TIMELINE 2027 ============ -->
+<section id="timeline" class="py-20 bg-[#032596]/60 border-y border-white/10 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="mb-12">
+      <span class="inline-block px-3 py-1 rounded-full bg-qmagenta/20 border border-qmagenta/40 text-qcyan font-monoLabel text-xs font-bold uppercase mb-4">05 — Event Timeline</span>
+      <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight mb-4">Event Timeline</h2>
+      <p class="text-white/70 max-w-2xl">Dari pendaftaran hingga acara puncak. Semua tercatat, semua terukur.</p>
+    </div>
+
+    <ol class="relative border-l-2 border-qcyan/30 ml-3 sm:ml-6 space-y-12">
+      <!-- Item 1 -->
+      <li class="ml-6 sm:ml-10 relative">
+        <span class="absolute -left-[31px] sm:-left-[39px] w-4 h-4 rounded-full bg-qcyan shadow-[0_0_14px_#00E5FF]"></span>
+        <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/20 font-monoLabel text-[11px] tracking-wider text-qcyan mb-2">JUNI 2027</span>
+        <h3 class="font-display font-bold text-xl text-white">Pembukaan Pendaftaran</h3>
+        <p class="text-sm text-white/75 mt-1">Registrasi online dibuka + Digital Pass pertama tercetak (+150 XP).</p>
+      </li>
+      
+      <!-- Item 2 -->
+      <li class="ml-6 sm:ml-10 relative">
+        <span class="absolute -left-[31px] sm:-left-[39px] w-4 h-4 rounded-full bg-qyellow shadow-[0_0_14px_#FFE033]"></span>
+        <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/20 font-monoLabel text-[11px] tracking-wider text-qyellow mb-2">JULI 2027</span>
+        <h3 class="font-display font-bold text-xl text-white">Technical Meeting & Workshop</h3>
+        <p class="text-sm text-white/75 mt-1">Briefing peserta + workshop persiapan lomba cabang digital.</p>
+      </li>
+
+      <!-- Item 3 -->
+      <li class="ml-6 sm:ml-10 relative">
+        <span class="absolute -left-[31px] sm:-left-[39px] w-4 h-4 rounded-full bg-qmint shadow-[0_0_14px_#2CE69B]"></span>
+        <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/20 font-monoLabel text-[11px] tracking-wider text-qmint mb-2">26 JULI 2027</span>
+        <h3 class="font-display font-bold text-xl text-white">Webinar Internasional</h3>
+        <p class="text-sm text-white/75 mt-1">Sesi keynote dengan pembicara global (Akan diumumkan).</p>
+      </li>
+
+      <!-- Item 4 -->
+      <li class="ml-6 sm:ml-10 relative">
+        <span class="absolute -left-[31px] sm:-left-[39px] w-4 h-4 rounded-full bg-qmagenta shadow-[0_0_14px_#FF007A]"></span>
+        <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/20 font-monoLabel text-[11px] tracking-wider text-qmagenta mb-2">1 AGUSTUS 2027</span>
+        <h3 class="font-display font-bold text-xl text-white">Acara Puncak: Grand Final & Awarding</h3>
+        <p class="text-sm text-white/75 mt-1">Pengumuman juara, Santunan Dhuafa, dan pembagian <strong class="text-white">Q-Fest Wrapped</strong>.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+<!-- ============ [SECTION BARU] WEBINAR INTERNASIONAL ============ -->
+<section id="webinar" class="py-20 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="mb-12">
+      <span class="inline-block px-3 py-1 rounded-full bg-qcyan/20 border border-qcyan/40 text-qcyan font-monoLabel text-xs font-bold uppercase mb-4">06 — International Webinar</span>
+      <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight mb-4">Webinar Internasional</h2>
+      <p class="text-white/70 max-w-2xl">Sesi keynote dengan pembicara dari berbagai negara. Tanggal resmi: <strong class="text-white">26 Juli 2027</strong>.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Card 1: Keynote -->
+      <div class="glass-card rounded-3xl p-7 border-qcyan/30 hover:border-qcyan transition-colors relative">
+        <div class="absolute top-4 right-4 px-3 py-1 rounded-full bg-qyellow/20 text-qyellow text-[10px] font-monoLabel font-bold tracking-wider">COMING SOON</div>
+        <div class="flex items-center justify-between mb-5">
+          <span class="px-3 py-1 rounded-full bg-qcyan text-qblue-deep font-extrabold text-xs uppercase">🌍 Keynote</span>
+          <span class="font-monoLabel text-xs text-white/60">26 JULI 2027 • 19.00 WIB</span>
+        </div>
+        <h3 class="font-display font-bold text-2xl leading-tight mb-2 text-white">Revelation & Artificial Intelligence</h3>
+        <p class="text-sm text-white/75 mb-6">Menempatkan Al-Qur'an sebagai kompas etika di tengah ledakan AI — perspektif sarjana Muslim kontemporer.</p>
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#8854FF] to-qblue flex items-center justify-center font-black text-lg text-white">?</div>
+          <div>
+            <p class="text-sm font-bold text-white">Pembicara Internasional</p>
+            <p class="text-xs text-white/60">Akan diumumkan</p>
+          </div>
+        </div>
+        <button onclick="openRegisterModal()" class="w-full py-3 rounded-xl bg-white/15 hover:bg-qcyan hover:text-qblue-deep font-bold text-sm cursor-pointer transition">Notifikasi Saya →</button>
+      </div>
+
+      <!-- Card 2: Workshop -->
+      <div class="glass-card rounded-3xl p-7 border-qmagenta/30 hover:border-qmagenta transition-colors relative">
+        <div class="absolute top-4 right-4 px-3 py-1 rounded-full bg-qyellow/20 text-qyellow text-[10px] font-monoLabel font-bold tracking-wider">COMING SOON</div>
+        <div class="flex items-center justify-between mb-5">
+          <span class="px-3 py-1 rounded-full bg-qmagenta text-white font-extrabold text-xs uppercase">🎨 Workshop</span>
+          <span class="font-monoLabel text-xs text-white/60">26 JULI 2027 • 15.00 WIB</span>
+        </div>
+        <h3 class="font-display font-bold text-2xl leading-tight mb-2 text-white">3D Hybrid Design untuk Dakwah Visual</h3>
+        <p class="text-sm text-white/75 mb-6">Bedah proses membuat visual 3D playful ala Q-Fest — dari sketsa hingga motion graphics siap posting.</p>
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-qyellow to-[#FF8A00] flex items-center justify-center font-black text-lg text-qblue-deep">?</div>
+          <div>
+            <p class="text-sm font-bold text-white">Praktisi Motion Design</p>
+            <p class="text-xs text-white/60">Akan diumumkan</p>
+          </div>
+        </div>
+        <button onclick="openRegisterModal()" class="w-full py-3 rounded-xl bg-white/15 hover:bg-qmagenta font-bold text-sm cursor-pointer transition">Notifikasi Saya →</button>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ [SECTION BARU] LIVING CANVAS (PIXEL ART) ============ -->
+<section id="gallery" class="py-20 bg-[#032596]/60 border-y border-white/10 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="mb-12">
+      <span class="inline-block px-3 py-1 rounded-full bg-qmagenta/20 border border-qmagenta/40 text-qcyan font-monoLabel text-xs font-bold uppercase mb-4">07 — Living Canvas</span>
+      <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight mb-4">Gallery & Kontribusi Peserta</h2>
+      <p class="text-white/70 max-w-2xl">Ruang pamer kolektif. Setiap karya yang diupload ke Creative Island akan muncul di sini sebagai bagian dari Living Canvas Q-Fest 8.</p>
+    </div>
+
+    <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-qcyan/40 relative">
+      <div class="absolute top-4 right-4 px-3 py-1 rounded-full bg-qyellow/20 text-qyellow text-[10px] font-monoLabel font-bold tracking-wider">COMING SOON • LIVE SIMULATION</div>
+      
+      <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Canvas Area -->
+        <div class="flex-1">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white">Pixel Kaligrafi Wall</h3>
+              <p class="text-xs text-white/60 font-monoLabel">Klik pixel putih untuk mewarnai • progres kanvas tersimpan di browser</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="resetCanvas()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-qmagenta text-xs font-bold cursor-pointer transition">Reset</button>
+              <button onclick="fillRandom()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-qcyan hover:text-qblue-deep text-xs font-bold cursor-pointer transition">Random Fill</button>
+            </div>
+          </div>
+          
+          <div class="bg-[#020E3D] rounded-2xl p-4 border border-white/10">
+            <div id="pixel-canvas" class="grid gap-0 mx-auto" style="grid-template-columns: repeat(32, 1fr); max-width: 480px;"></div>
+          </div>
+          
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button onclick="setColor('#00E5FF')" class="w-8 h-8 rounded-full bg-[#00E5FF] border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="Cyan"></button>
+            <button onclick="setColor('#FF007A')" class="w-8 h-8 rounded-full bg-[#FF007A] border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="Magenta"></button>
+            <button onclick="setColor('#FFE033')" class="w-8 h-8 rounded-full bg-[#FFE033] border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="Yellow"></button>
+            <button onclick="setColor('#2CE69B')" class="w-8 h-8 rounded-full bg-[#2CE69B] border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="Mint"></button>
+            <button onclick="setColor('#8854FF')" class="w-8 h-8 rounded-full bg-[#8854FF] border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="Purple"></button>
+            <button onclick="setColor('#FFFFFF')" class="w-8 h-8 rounded-full bg-white border-2 border-white/50 hover:scale-110 transition cursor-pointer" title="White (Eraser)"></button>
+          </div>
+        </div>
+
+        <!-- Stats Panel -->
+        <div class="lg:w-80">
+          <div class="bg-gradient-to-br from-[#0B42E8] via-[#4C24B8] to-[#FF007A] rounded-2xl p-6 border border-white/25">
+            <p class="font-monoLabel text-[11px] uppercase text-qcyan mb-2">LIVE STATS</p>
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between items-baseline mb-1">
+                  <span class="text-sm text-white/80">Total Pixel Terwarnai</span>
+                  <span id="pixel-count" class="font-display font-black text-2xl text-qyellow">0</span>
+                </div>
+                <div class="h-2 rounded-full bg-white/20 overflow-hidden">
+                  <div id="pixel-progress" class="h-full rounded-full bg-qyellow transition-all duration-300" style="width:0%"></div>
+                </div>
+                <p class="text-[10px] text-white/60 mt-1">Target: 512 pixel (32×16 grid)</p>
+              </div>
+              
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white/10 rounded-xl p-3 text-center">
+                  <div class="font-display font-black text-xl text-qcyan" id="artist-count">24</div>
+                  <p class="text-[10px] text-white/70">Artists</p>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 text-center">
+                  <div class="font-display font-black text-xl text-qmint" id="xp-earned">0 XP</div>
+                  <p class="text-[10px] text-white/70">Your XP</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 glass-card rounded-2xl p-4">
+            <p class="text-xs text-white/80 mb-2"><strong class="text-qcyan">Cara Main:</strong></p>
+            <ul class="text-[11px] text-white/70 space-y-1">
+              <li>1. Pilih warna dari palet di bawah canvas</li>
+              <li>2. Klik pixel putih untuk mewarnai</li>
+              <li>3. Selesaikan misi yang tervalidasi untuk mengumpulkan XP akun.</li>
+              <li>4. Karya tersimpan di browser (simulasi)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ [SECTION BARU] VENUE & CONTACT ============ -->
+<section id="venue" class="py-20 bg-[#020E3D] border-t border-white/10 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="mb-12">
+      <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/80 font-monoLabel text-xs font-bold uppercase mb-4">09 — Venue & Contact</span>
+      <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight mb-4 text-white">Lokasi & Informasi Kontak</h2>
+      <p class="text-white/70 max-w-2xl">Temui kami di acara puncak atau hubungi panitia untuk informasi lebih lanjut.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Card 1: Venue -->
+      <div class="glass-card rounded-3xl p-7 border-qcyan/20 hover:border-qcyan transition-colors">
+        <div class="text-4xl mb-4">📍</div>
+        <h3 class="font-display font-bold text-xl mb-2 text-white">Venue Acara Puncak</h3>
+        <p class="text-sm text-white/75 mb-4">Aula Utama Universitas<br />Jakarta, Indonesia</p>
+        <div class="pt-4 border-t border-white/10">
+          <p class="text-xs font-monoLabel text-qcyan font-bold">1 AGUSTUS 2027</p>
+          <p class="text-xs text-white/60">08.00 - 21.00 WIB</p>
+        </div>
+      </div>
+
+      <!-- Card 2: Contact -->
+      <div class="glass-card rounded-3xl p-7 border-qmagenta/20 hover:border-qmagenta transition-colors">
+        <div class="text-4xl mb-4">📧</div>
+        <h3 class="font-display font-bold text-xl mb-2 text-white">Kontak Panitia</h3>
+        <ul class="text-sm text-white/75 space-y-2 mb-4">
+          <li class="flex items-center gap-2"><span class="text-qcyan">✉</span> info@qfest8.id</li>
+          <li class="flex items-center gap-2"><span class="text-qcyan">📱</span> +62 812-XXXX-XXXX</li>
+          <li class="flex items-center gap-2"><span class="text-qcyan">📷</span> @qfest.official</li>
+        </ul>
+        <div class="pt-4 border-t border-white/10">
+          <p class="text-xs text-white/60">Respon cepat via WhatsApp & Email</p>
+        </div>
+      </div>
+
+      <!-- Card 3: Links -->
+      <div class="glass-card rounded-3xl p-7 border-qmint/20 hover:border-qmint transition-colors">
+        <div class="text-4xl mb-4">🔗</div>
+        <h3 class="font-display font-bold text-xl mb-2 text-white">Tautan Resmi</h3>
+        <ul class="text-sm space-y-3">
+          <li><a href="#" class="text-white/75 hover:text-qmint transition flex items-center gap-2">📄 Proposal Lengkap <span class="text-xs">↗</span></a></li>
+          <li><a href="#" class="text-white/75 hover:text-qmint transition flex items-center gap-2">📋 Syarat & Ketentuan <span class="text-xs">↗</span></a></li>
+          <li><a href="#" class="text-white/75 hover:text-qmint transition flex items-center gap-2">❓ FAQ Peserta <span class="text-xs">↗</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ [SECTION BARU] SPONSORS & PARTNERS ============ -->
+<section id="sponsor" class="py-20 bg-[#010A2E] border-t border-white/5 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="text-center mb-12">
+      <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/80 font-monoLabel text-xs font-bold uppercase mb-4">10 — Sponsors & Partners</span>
+      <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight mb-4 text-white">Didukung Oleh</h2>
+    </div>
+
+    <!-- Platinum Sponsors -->
+    <p class="font-monoLabel text-xs text-qyellow tracking-widest uppercase mb-6 text-center">Platinum Partners</p>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+      <div class="glass-card rounded-2xl h-24 flex items-center justify-center text-white/40 font-bold text-sm border-white/5 hover:border-qyellow/50 transition">Logo Sponsor 1</div>
+      <div class="glass-card rounded-2xl h-24 flex items-center justify-center text-white/40 font-bold text-sm border-white/5 hover:border-qyellow/50 transition">Logo Sponsor 2</div>
+      <div class="glass-card rounded-2xl h-24 flex items-center justify-center text-white/40 font-bold text-sm border-white/5 hover:border-qyellow/50 transition">Logo Sponsor 3</div>
+      <div class="glass-card rounded-2xl h-24 flex items-center justify-center text-white/40 font-bold text-sm border-white/5 hover:border-qyellow/50 transition">Logo Sponsor 4</div>
+    </div>
+
+    <!-- Media & Community Partners -->
+    <p class="font-monoLabel text-xs text-qcyan tracking-widest uppercase mb-6 text-center">Media & Community Partners</p>
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-3">
+      <div class="glass-card rounded-xl h-16 flex items-center justify-center text-white/30 text-xs font-bold border-white/5">Partner</div>
+      <div class="glass-card rounded-xl h-16 flex items-center justify-center text-white/30 text-xs font-bold border-white/5">Partner</div>
+      <div class="glass-card rounded-xl h-16 flex items-center justify-center text-white/30 text-xs font-bold border-white/5">Partner</div>
+      <div class="glass-card rounded-xl h-16 flex items-center justify-center text-white/30 text-xs font-bold border-white/5">Partner</div>
+      <div class="glass-card rounded-xl h-16 flex items-center justify-center text-white/30 text-xs font-bold border-white/5">Partner</div>
+      <div class="glass-card rounded-xl h-16 flex items-center justify-center text-white/30 text-xs font-bold border-white/5">Partner</div>
+    </div>
+    
+    <p class="text-center text-[10px] font-monoLabel text-white/30 mt-10">* Placeholder — box logo akan diganti aset sponsor resmi saat finalisasi.</p>
+  </div>
+</section>
+<!-- ============ [5] EVENTS & SYSTEM ============ -->
+<section id="events" class="py-20 relative">
+  <div id="system-preview" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full bg-qmagenta/20 border border-qmagenta/40 text-qcyan font-monoLabel text-xs font-bold uppercase mb-3">03 — Competitions &amp; Audition System</span>
+        <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight">Competitions &amp; Digital Pass</h2>
+      </div>
+      <div class="inline-flex p-1.5 rounded-full bg-[#03228C] border border-white/15 self-start">
+        <button id="tab-events" onclick="switchSection3Tab('events')" class="px-5 py-2.5 rounded-full bg-qyellow text-qblue-deep font-extrabold text-xs sm:text-sm cursor-pointer">Cabang Lomba (4)</button>
+        <button id="tab-system" onclick="switchSection3Tab('system')" class="px-5 py-2.5 rounded-full text-white/80 hover:text-white font-bold text-xs sm:text-sm cursor-pointer">Q-Fest Wrapped &amp; XP</button>
+      </div>
+    </div>
+
+    <div id="panel-events">
+      <div class="flex flex-wrap gap-2 mb-8">
+        <button onclick="filterEvents('all')" data-filter="all" class="event-filter-btn px-4 py-2 rounded-full bg-qyellow text-qblue-deep font-bold text-xs sm:text-sm cursor-pointer">Semua Kategori</button>
+        <button onclick="filterEvents('digital')" data-filter="digital" class="event-filter-btn px-4 py-2 rounded-full bg-white/10 font-semibold text-xs sm:text-sm cursor-pointer">Digital &amp; Tech</button>
+        <button onclick="filterEvents('quranic')" data-filter="quranic" class="event-filter-btn px-4 py-2 rounded-full bg-white/10 font-semibold text-xs sm:text-sm cursor-pointer">Quranic Insight</button>
+        <button onclick="filterEvents('creative')" data-filter="creative" class="event-filter-btn px-4 py-2 rounded-full bg-white/10 font-semibold text-xs sm:text-sm cursor-pointer">Visual &amp; Media</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="event-card glass-card rounded-3xl p-6 flex flex-col justify-between" data-category="digital">
+          <div><span class="px-3 py-1 rounded-full bg-qcyan/20 text-qcyan text-xs font-bold">Digital &amp; Tech</span>
+            <h3 class="font-display font-bold text-xl mt-4 mb-2">UI/UX &amp; Web Design</h3>
+            <p class="text-sm text-white/80 mb-6">Merancang pengalaman web interaktif bertema literasi Al-Qur'an modern.</p></div>
+          <button onclick="openRegisterModal()" class="w-full py-2.5 rounded-xl bg-white/15 hover:bg-qcyan hover:text-qblue-deep font-bold text-xs cursor-pointer transition">Daftar Cabang Ini →</button>
+        </div>
+        <div class="event-card glass-card rounded-3xl p-6 flex flex-col justify-between" data-category="quranic">
+          <div><span class="px-3 py-1 rounded-full bg-qmint/20 text-qmint text-xs font-bold">Quranic Insight</span>
+            <h3 class="font-display font-bold text-xl mt-4 mb-2">Tafsir Sains Digital</h3>
+            <p class="text-sm text-white/80 mb-6">Karya tulis &amp; presentasi interaktif mengupas ayat kauniyah di era AI.</p></div>
+          <button onclick="openRegisterModal()" class="w-full py-2.5 rounded-xl bg-white/15 hover:bg-qmint hover:text-qblue-deep font-bold text-xs cursor-pointer transition">Daftar Cabang Ini →</button>
+        </div>
+        <div class="event-card glass-card rounded-3xl p-6 flex flex-col justify-between" data-category="creative">
+          <div><span class="px-3 py-1 rounded-full bg-qmagenta/25 text-pink-200 text-xs font-bold">Visual &amp; Media</span>
+            <h3 class="font-display font-bold text-xl mt-4 mb-2">3D &amp; Motion Graphics</h3>
+            <p class="text-sm text-white/80 mb-6">Visualisasi 3D hybrid yang menghidupkan kisah dan pesan inspiratif.</p></div>
+          <button onclick="openRegisterModal()" class="w-full py-2.5 rounded-xl bg-white/15 hover:bg-qmagenta font-bold text-xs cursor-pointer transition">Daftar Cabang Ini →</button>
+        </div>
+        <div class="event-card glass-card rounded-3xl p-6 flex flex-col justify-between" data-category="creative">
+          <div><span class="px-3 py-1 rounded-full bg-qyellow/20 text-qyellow text-xs font-bold">Visual &amp; Media</span>
+            <h3 class="font-display font-bold text-xl mt-4 mb-2">Creative Content</h3>
+            <p class="text-sm text-white/80 mb-6">Video pendek edukatif yang kreatif, berdampak, dan relevan bagi Gen-Z.</p></div>
+          <button onclick="openRegisterModal()" class="w-full py-2.5 rounded-xl bg-white/15 hover:bg-qyellow hover:text-qblue-deep font-bold text-xs cursor-pointer transition">Daftar Cabang Ini →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-system" class="hidden">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-qcyan/40">
+        <div class="flex items-center justify-between mb-4">
+          <span class="px-3 py-1 rounded-full bg-qcyan text-qblue-deep font-extrabold text-xs uppercase">Creator Personality Quiz</span>
+          <span id="sim-xp-badge" class="font-bold text-sm text-qyellow">150 XP</span>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="quiz-result" class="hidden">
+          <div class="rounded-2xl p-6 bg-gradient-to-br from-[#0B42E8] via-[#4C24B8] to-[#FF007A] border border-white/25">
+            <div class="flex items-center gap-4">
+              <div id="wrapped-avatar-slot" class="w-16 h-16 rounded-2xl bg-white/15 border-2 border-qcyan flex items-center justify-center text-3xl overflow-hidden">🚀</div>
+              <div>
+                <p class="text-[11px] font-monoLabel uppercase text-qcyan">CREATOR ARCHETYPE</p>
+                <h4 id="result-title" class="font-display font-black text-2xl">The Digital Visionary</h4>
+                <p id="result-desc" class="text-xs sm:text-sm text-white/90 mt-1"></p>
+              </div>
+            </div>
+            <div class="mt-4 flex justify-between items-center">
+              <span id="result-xp" class="text-xs font-monoLabel font-bold text-qyellow">150 XP</span>
+              <button onclick="resetQuiz()" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">↻ Ulangi Simulasi</button>
+            </div>
+          </div>
+          <div class="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
+            <a href="wrapped.html" class="inline-flex justify-center px-6 py-3 rounded-full bg-qyellow text-qblue-deep font-extrabold text-sm">Buka QFest Wrapped →</a>
+            <p id="xp-feedback" class="text-sm text-white/75" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<!-- ============ [A] ABOUT Q-FEST ============ -->
+<section id="about" class="py-20 relative">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-12 items-center">
+
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full bg-qcyan/20 border border-qcyan/40 text-qcyan font-monoLabel text-xs font-bold uppercase mb-4">01 — About Q-Fest</span>
+        <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight leading-[1.05] mb-6">
+          Bukan sekadar festival.<br />
+          <span class="text-qyellow">Sebuah ekosistem</span> belajar digital.
+        </h2>
+        <p class="text-white/85 leading-relaxed mb-4">
+          <strong class="text-white">Q-Fest (Qur'an Festival)</strong> adalah festival Al-Qur'an berskala nasional yang memadukan lomba, seminar, dan pengalaman digital dalam satu wadah.
+        </p>
+        <p class="text-white/85 leading-relaxed">
+          Di edisi ke-8, kami mengangkat tema <em class="text-qcyan not-italic font-bold">"Berakar pada Al-Qur'an, Tangguh di Era Digital"</em> — mengajak generasi muda menjadikan nilai Qur'ani sebagai fondasi, dan teknologi sebagai sayap.
+        </p>
+
+        <div class="grid grid-cols-3 gap-4 mt-10">
+          <div class="glass-card rounded-2xl p-4 text-center">
+            <div class="font-display font-black text-3xl text-qyellow" data-count="8">0</div>
+            <p class="text-[11px] font-monoLabel uppercase tracking-wider text-white/70 mt-1">Tahun Berjalan</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 text-center">
+            <div class="font-display font-black text-3xl text-qcyan" data-count="4">0</div>
+            <p class="text-[11px] font-monoLabel uppercase tracking-wider text-white/70 mt-1">Cabang Lomba</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 text-center">
+            <div class="font-display font-black text-3xl text-qmint" data-count="1200">0</div>
+            <p class="text-[11px] font-monoLabel uppercase tracking-wider text-white/70 mt-1">Peserta Target</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-[32px] p-8 sm:p-10 border-qcyan/30">
+        <h3 class="font-display font-extrabold text-2xl mb-6">Filosofi Identitas</h3>
+        <div class="space-y-5">
+          <div class="flex gap-4">
+            <span class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-qcyan to-qmagenta flex items-center justify-center font-black text-qblue-deep">∞</span>
+            <div>
+              <h4 class="font-bold">Infinity — Tanpa Batas</h4>
+              <p class="text-sm text-white/75">Proses belajar tidak berhenti di panggung lomba; ia berlanjut di Digital Playground.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <span class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-qyellow to-[#FFCA1A] flex items-center justify-center font-black text-qblue-deep">⌁</span>
+            <div>
+              <h4 class="font-bold">Sirkuit — Terhubung</h4>
+              <p class="text-sm text-white/75">Peserta, panitia, dan konten terhubung dalam satu sistem XP &amp; Wrapped.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <span class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-qmint to-[#14b87f] flex items-center justify-center font-black text-qblue-deep">ب</span>
+            <div>
+              <h4 class="font-bold">Berakar — Fondasi Qur'ani</h4>
+              <p class="text-sm text-white/75">Semua inovasi digital tumbuh dari nilai Al-Qur'an, bukan menggantikannya.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ [D] SANTUNAN DUHAFA ============ -->
+<section id="santunan" class="py-20 relative overflow-hidden">
+  <div class="absolute inset-0 pointer-events-none opacity-[0.07]" style="background-image: radial-gradient(circle at 2px 2px, #2CE69B 1.5px, transparent 0); background-size: 36px 36px;"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+    <span class="inline-block px-3 py-1 rounded-full bg-qmint/20 border border-qmint/40 text-qmint font-monoLabel text-xs font-bold uppercase mb-4">05 — Social Impact</span>
+
+    <div class="grid lg:grid-cols-5 gap-8 items-center">
+      <div class="lg:col-span-3">
+        <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight leading-[1.05] mb-5">
+          Setiap Karya,<br />Ada <span class="text-qmint">Yang Terbantu</span>.
+        </h2>
+        <p class="text-white/85 leading-relaxed mb-4">
+          Sebagian biaya pendaftaran tiap peserta disalurkan sebagai <strong class="text-white">Santunan Dhuafa &amp; Anak Yatim</strong>. Di Q-Fest 8, donasi juga terintegrasi dengan sistem XP: aktivitas di Digital Playground menaikkan konversi kontribusi kamu.
+        </p>
+        <ul class="text-sm text-white/75 space-y-2 mb-8">
+          <li>✅ Rp 10.000 dari tiap Digital Pass</li>
+          <li>✅ Bonus Rp 5.000 tiap quiz personality diselesaikan</li>
+          <li>✅ Donasi terbuka untuk non-peserta</li>
+        </ul>
+        <button onclick="openRegisterModal()" class="btn-3d-yellow px-7 py-3.5 rounded-full text-qblue-deep font-extrabold text-sm inline-flex items-center gap-2">Donasi Sekarang 🤲</button>
+      </div>
+
+      <div class="lg:col-span-2 clay-card rounded-[32px] bg-gradient-to-br from-[#6DF5B8] to-[#2CE69B] p-7 text-[#0B2239]">
+        <p class="font-monoLabel text-[11px] uppercase tracking-wider font-bold mb-1">Progress Donasi 2026</p>
+        <div class="flex items-end gap-2 mb-4">
+          <span class="font-display font-black text-4xl">Rp 32,4jt</span>
+          <span class="text-sm font-bold opacity-70 mb-1">/ Rp 50jt</span>
+        </div>
+        <div class="h-4 rounded-full bg-[#0B2239]/15 overflow-hidden mb-2">
+          <div id="donasi-bar" class="h-full rounded-full bg-[#0B2239] transition-all duration-1000" style="width:0%"></div>
+        </div>
+        <p class="text-xs font-bold mb-6">65% tercapai • 216 donatur</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white/40 rounded-2xl p-4 text-center">
+            <div class="font-display font-black text-2xl" data-count="120">0</div>
+            <p class="text-[10px] font-bold uppercase">Penerima Santunan</p>
+          </div>
+          <div class="bg-white/40 rounded-2xl p-4 text-center">
+            <div class="font-display font-black text-2xl" data-count="8">0</div>
+            <p class="text-[10px] font-bold uppercase">Panti &amp; Yayasan</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ [FOOTER FINAL] ============ -->
+<footer class="relative bg-[#010A2E] border-t border-white/10 pt-16 pb-8 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+      
+      <!-- Brand -->
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-9 rounded-xl bg-[#031B6E] border border-qcyan/40 flex items-center justify-center shadow-lg overflow-hidden">
+            <svg viewBox="0 0 120 72" class="w-10 h-6" fill="none">
+              <defs><linearGradient id="infGradFooter" x1="10" y1="15" x2="110" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00E5FF"/><stop offset="50%" stop-color="#9B4DFF"/><stop offset="100%" stop-color="#FF007A"/>
+              </linearGradient></defs>
+              <path d="M36 22C23 22 15 30 15 38C15 47 23 54 36 54C47 54 54 45 60 38C66 31 73 22 84 22C97 22 105 29 105 38C105 46 97 54 84 54C73 54 66 46 60 39" stroke="url(#infGradFooter)" stroke-width="9" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-black text-xl text-white">Q-FEST</span>
+              <span class="px-2 py-0.5 text-xs font-extrabold rounded-md bg-gradient-to-r from-qcyan to-qmagenta shadow">8</span>
+            </div>
+            <span class="text-[10px] font-medium tracking-wider uppercase text-qcyan/90">Quranic & Digital Festival</span>
+          </div>
+        </div>
+        <p class="text-sm text-white/60 max-w-md leading-relaxed">
+          Berakar pada Al-Qur'an, Tangguh di Era Digital. Sebuah ekosistem belajar digital untuk generasi kreator, pemikir, dan pembelajar.
+        </p>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h4 class="font-display font-bold text-white mb-4 text-sm uppercase tracking-wider">Navigasi</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#about" class="text-white/60 hover:text-qcyan transition">About Q-Fest</a></li>
+          <li><a href="#events" class="text-white/60 hover:text-qcyan transition">Official Events</a></li>
+          <li><a href="#playground" class="text-white/60 hover:text-qcyan transition">Digital Playground</a></li>
+          <li><a href="#gallery" class="text-white/60 hover:text-qcyan transition">Living Canvas</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <h4 class="font-display font-bold text-white mb-4 text-sm uppercase tracking-wider">Kontak</h4>
+        <ul class="space-y-2 text-sm text-white/60">
+          <li>📧 info@qfest8.id</li>
+          <li>📱 @qfest.official</li>
+          <li>📍 Jakarta, Indonesia</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <p class="text-xs text-white/40">© 2027 Q-Fest 8 — Qur'an Festival. All rights reserved.</p>
+      <div class="flex gap-3">
+        <a href="#" class="w-9 h-9 rounded-full bg-white/10 hover:bg-qcyan hover:text-qblue-deep flex items-center justify-center transition text-sm font-bold text-white/70 hover:text-qblue-deep">IG</a>
+        <a href="#" class="w-9 h-9 rounded-full bg-white/10 hover:bg-qcyan hover:text-qblue-deep flex items-center justify-center transition text-sm font-bold text-white/70 hover:text-qblue-deep">YT</a>
+        <a href="#" class="w-9 h-9 rounded-full bg-white/10 hover:bg-qcyan hover:text-qblue-deep flex items-center justify-center transition text-sm font-bold text-white/70 hover:text-qblue-deep">TT</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ [6] MODAL REGISTRASI ============ -->
+<div id="register-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#010E40]/85 backdrop-blur-md">
+  <div class="glass-card bg-[#0632B8] rounded-[28px] max-w-xl w-full p-6 sm:p-7 border border-white/25 shadow-2xl relative">
+    <button onclick="closeRegisterModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 font-bold cursor-pointer">✕</button>
+
+    <div id="register-form-view">
+      <h3 id="modal-heading-title" class="font-display font-black text-2xl mb-3">Akun Playground</h3>
+      <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="space-y-4">
+        <div class="bg-[#042388]/85 border border-white/15 rounded-2xl p-4">
+          <div class="flex items-center gap-4 pb-3 border-b border-white/10">
+            <div id="picker-live-preview" class="w-16 h-16 rounded-full border-4 border-qyellow bg-qblue-deep overflow-hidden flex items-center justify-center shrink-0 text-3xl">🚀</div>
+            <div>
+              <label for="custom-photo-input" class="px-3.5 py-1.5 rounded-full bg-qcyan text-qblue-deep font-extrabold text-xs cursor-pointer inline-block">📷 Upload Foto Sendiri</label>
+              <input id="custom-photo-input" type="file" accept="image/*" class="hidden" onchange="handleCustomPhotoUpload(event)" />
+              <button type="button" id="remove-photo-btn" onclick="clearCustomPhoto()" class="hidden ml-2 px-3 py-1.5 rounded-full bg-qmagenta text-xs font-bold cursor-pointer">✕ Hapus</button>
+              <p id="upload-feedback-msg" class="hidden text-[11px] text-qmint font-semibold mt-1"></p>
+            </div>
+          </div>
+          <div id="preset-avatar-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-3"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="reg-fullname" type="text" required placeholder="Nama Lengkap" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-sm placeholder-white/50" />
+          <input id="reg-institution" type="text" required placeholder="Instansi / Sekolah / Kampus" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-sm placeholder-white/50" />
+        </div>
+        <div class="grid grid-cols-1 gap-3">
+          <input id="reg-contact" type="email" autocomplete="email" required placeholder="Email untuk menerima kode login" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-sm placeholder-white/50" />
+        </div>
+        <p class="text-xs text-white/70">Kami kirim tautan login satu kali ke email. Akun baru mendapat 150 XP; profil akun lama bisa diedit setelah masuk.</p>
+        <p id="account-status" class="hidden text-sm" role="status" aria-live="polite"></p>
+        <button id="account-submit" type="submit" class="w-full btn-3d-yellow py-3.5 rounded-full text-qblue-deep font-extrabold text-sm cursor-pointer">Kirim tautan login →</button>
+      </form>
+    </div>
+
+    <div id="digital-pass-view" class="hidden">
+      <h3 class="font-display font-black text-2xl mb-3">Akun Playground</h3>
+      <div class="rounded-3xl p-5 bg-gradient-to-br from-[#0B45F0] via-[#3A1FB8] to-[#D9006C] border-2 border-white/30">
+        <div class="flex items-center gap-4">
+          <div id="pass-avatar-slot" class="w-20 h-20 rounded-full border-4 border-qyellow bg-qblue-deep overflow-hidden shrink-0 flex items-center justify-center text-4xl"></div>
+          <div>
+            <div id="pass-id-badge" class="text-xs font-monoLabel text-qcyan font-bold">ID: QF8-2026</div>
+            <h4 id="pass-user-name" class="font-display font-black text-2xl">Peserta</h4>
+            <p id="pass-user-inst" class="text-xs text-white/85">Instansi</p>
+            <div class="mt-2">
+              <span id="pass-user-xp" class="px-3 py-0.5 rounded-full bg-qyellow text-qblue-deep text-xs font-black">150 XP</span>
+            </div>
+          </div>
+        </div>
+        <p id="pass-avatar-label" class="mt-3 text-[10px] font-monoLabel text-qcyan">AVATAR: SI BIKA TOGA</p>
+      </div>
+      <div class="mt-4 flex justify-between gap-2">
+        <button onclick="switchToEditProfile()" class="px-4 py-2 rounded-full bg-qcyan text-qblue-deep font-extrabold text-xs cursor-pointer">✎ Edit Profil</button>
+        <div class="flex gap-2">
+          <a href="wrapped.html" class="px-4 py-2 rounded-full bg-qyellow text-qblue-deep font-extrabold text-xs">Wrapped</a>
+          <button onclick="logoutQFestAccount()" class="px-4 py-2 rounded-full bg-white/10 hover:bg-qmagenta text-xs font-bold cursor-pointer">Keluar</button>
+          <button onclick="closeRegisterModal()" class="px-5 py-2 rounded-full bg-white text-qblue-deep font-extrabold text-xs cursor-pointer">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../qfest/cloud-transition.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="qfest-backend.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

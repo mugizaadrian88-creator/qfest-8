@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>QFEST Online — Pameran Virtual Al-Qur'an &amp; Sains</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="qfest/cloud-transition.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="qfest/cloud-transition.js" defer></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          paper: '#faf6f0',
+          'paper-dark': '#ece4d7',
+          navy: '#0d1021',
+          'navy-soft': '#181e3b',
+          maroon: '#6e192e',
+          gold: '#c99846',
+          'gold-light': '#f3d393',
+          ink: '#1b1c2b'
+        },
+        fontFamily: {
+          serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+          sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+          arabic: ['"Amiri"', 'serif']
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #0d1021;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #scene-container {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    cursor: grab;
+  }
+  #scene-container:active {
+    cursor: grabbing;
+  }
+  /* Custom Scrollbar for Modals & Drawer */
+  .custom-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .custom-scroll::-webkit-scrollbar-track {
+    background: rgba(13, 16, 33, 0.06);
+    border-radius: 999px;
+  }
+  .custom-scroll::-webkit-scrollbar-thumb {
+    background: rgba(201, 152, 70, 0.6);
+    border-radius: 999px;
+  }
+  @keyframes pulseScroll {
+    0%, 100% { transform: translateY(0); opacity: 0.9; }
+    50% { transform: translateY(5px); opacity: 0.4; }
+  }
+  .animate-scroll-hint {
+    animation: pulseScroll 1.8s infinite ease-in-out;
+  }
+</style>
+</head>
+<body class="font-sans text-ink antialiased">
+<div id="cloud-transition" class="cloud-transition active" aria-hidden="false" data-cloud-enter>
+  <div class="cloud-scene" aria-hidden="true">
+    <span class="cloud-puff cloud-puff-left"></span>
+    <span class="cloud-puff cloud-puff-center"></span>
+    <span class="cloud-puff cloud-puff-right"></span>
+  </div>
+  <p class="cloud-caption">Memasuki Pameran Virtual...</p>
+</div>
+
+<!-- Canvas WebGL 3D Fullscreen -->
+<div id="scene-container"></div>
+
+<!-- Layer Label Melayang (NPC & Penanda Zona) -->
+<div id="floating-labels" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+<button
+  id="planetarium-hotspot"
+  type="button"
+  onclick="openPlanetarium()"
+  aria-label="Buka Planetarium"
+  class="hidden absolute z-20 -translate-x-1/2 -translate-y-1/2 pointer-events-auto flex items-center gap-2 rounded-full border border-gold/70 bg-navy/90 px-4 py-2 text-sm font-bold text-gold-light shadow-xl backdrop-blur-md hover:bg-maroon"
+>
+  <span aria-hidden="true">🪐</span>
+  <span>Planetarium</span>
+</button>
+<button
+  id="photo-booth-hotspot"
+  type="button"
+  onclick="openPhotoBooth()"
+  aria-label="Buka Photo Booth"
+  class="hidden absolute z-20 -translate-x-1/2 -translate-y-1/2 pointer-events-auto flex items-center gap-2 rounded-full border border-gold/70 bg-navy/90 px-4 py-2 text-sm font-bold text-gold-light shadow-xl backdrop-blur-md hover:bg-maroon"
+>
+  <span aria-hidden="true">📸</span>
+  <span>Photo Booth</span>
+</button>
+<button
+  id="tafsir-hotspot"
+  type="button"
+  onclick="openTafsir()"
+  aria-label="Buka Tafsir Sains"
+  class="hidden absolute z-20 -translate-x-1/2 -translate-y-1/2 pointer-events-auto flex items-center gap-2 rounded-full border border-gold/70 bg-navy/90 px-4 py-2 text-sm font-bold text-gold-light shadow-xl backdrop-blur-md hover:bg-maroon"
+>
+  <span aria-hidden="true">📖</span>
+  <span>Tafsir Sains</span>
+</button>
+
+<!-- Header HUD Minimalis -->
+<header class="fixed top-0 left-0 right-0 z-20 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 pointer-events-none">
+  <div class="pointer-events-auto flex items-center gap-3 bg-navy/85 backdrop-blur-md border border-gold/40 px-4 py-2 rounded-2xl shadow-lg">
+    <div class="w-8 h-8 rounded-xl bg-maroon border border-gold flex items-center justify-center text-gold-light font-serif font-bold text-lg shadow-inner">
+      Q
+    </div>
+    <div>
+      <h1 class="font-serif text-lg sm:text-xl font-bold text-gold-light leading-none tracking-wide">
+        QFEST Online
+      </h1>
+      <p class="text-[11px] text-slate-300 mt-0.5 hidden sm:block">
+        Pameran Virtual Al-Qur'an &amp; Sains
+      </p>
+    </div>
+  </div>
+
+  <div class="pointer-events-auto flex items-center gap-2">
+    <button type="button" onclick="toggleLabels()" id="btnToggleLabels"
+      class="bg-navy/85 hover:bg-navy backdrop-blur-md text-paper border border-gold/40 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer shadow-lg hidden sm:inline-flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-emerald-400" id="dotLabelStatus"></span>
+      Label Pemandu
+    </button>
+    <button type="button" onclick="toggleDrawer(true)"
+      class="bg-maroon hover:bg-[#851e37] text-gold-light border border-gold/60 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer shadow-lg flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+      </svg>
+      <span>Daftar Wahana</span>
+    </button>
+    <a href="project_pertama/index.html#playground"
+      class="bg-navy/85 hover:bg-navy backdrop-blur-md text-paper border border-gold/40 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer shadow-lg">
+      Pilih Pulau
+    </a>
+  </div>
+</header>
+
+<!-- Kartu Info Zona (Glassmorphism HUD) -->
+<section id="zoneCard"
+  class="fixed bottom-24 sm:bottom-24 left-4 right-4 sm:left-6 sm:right-auto sm:w-[400px] z-20 bg-paper/92 backdrop-blur-md border-2 border-gold/70 rounded-2xl p-4 sm:p-5 shadow-2xl transition-all duration-300">
+  <div class="flex items-center justify-between gap-2 mb-1.5">
+    <span id="cardBadge" class="bg-maroon text-gold-light text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full">
+      Titik Awal Tur
+    </span>
+    <span id="cardStep" class="text-xs font-mono font-bold text-maroon">
+      1 / 7
+    </span>
+  </div>
+
+  <h2 id="cardTitle" class="font-serif text-2xl sm:text-[26px] font-bold text-navy leading-tight">
+    Gerbang Utama QFEST
+  </h2>
+
+  <p id="cardDesc" class="text-xs sm:text-[13.5px] text-slate-700 leading-relaxed mt-1.5">
+    Selamat datang di pameran virtual Al-Qur'an &amp; Sains. Cukup gulir (scroll) ke bawah atau usap layar ke atas untuk menyusuri seluruh zona pameran.
+  </p>
+
+  <div id="zoneActionRow" class="mt-3.5 flex flex-wrap items-center gap-2.5">
+    <button type="button" id="btnOpenModal" onclick="openCurrentZoneModal()"
+      class="flex-1 bg-navy hover:bg-navy-soft text-gold-light border border-gold/50 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer shadow flex items-center justify-center gap-2">
+      <span id="btnOpenModalText">Mulai Tur Pameran</span>
+      <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+      </svg>
+    </button>
+    <button type="button" id="btnOpenTafsir" onclick="openTafsir()"
+      class="hidden flex-1 bg-maroon hover:bg-[#851e37] text-gold-light border border-gold/50 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer shadow">
+      Buka Tafsir Sains
+    </button>
+  </div>
+</section>
+
+<!-- Navigasi Bawah: Tombol Sebelumnya / Lanjut & Progress Bar Tur -->
+<footer class="fixed bottom-0 left-0 right-0 z-20 bg-navy/92 backdrop-blur-md border-t border-gold/40 px-4 sm:px-6 py-2.5">
+  <div class="max-w-4xl mx-auto flex flex-col gap-2">
+    <!-- Progress Track dengan Titik Stop -->
+    <div class="relative w-full h-2 bg-white/10 rounded-full overflow-hidden cursor-pointer" id="progressTrack" onclick="handleTrackClick(event)">
+      <div id="progressFill" class="h-full bg-gradient-to-r from-maroon via-gold to-gold-light rounded-full transition-all duration-150" style="width: 0%;"></div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2">
+      <button type="button" onclick="stepTour(-1)" id="btnPrev"
+        class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-35 text-paper text-xs font-semibold transition cursor-pointer flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <span>Sebelumnya</span>
+      </button>
+
+      <div class="flex items-center gap-2 text-[11px] sm:text-xs text-gold-light font-medium text-center">
+        <span class="animate-scroll-hint inline-block">↕</span>
+        <span>Scroll / Usap layar untuk jalan · Geser pelan untuk menengok</span>
+      </div>
+
+      <button type="button" onclick="stepTour(1)" id="btnNext"
+        class="px-3.5 py-1.5 rounded-xl bg-gold hover:bg-gold-light text-navy text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow">
+        <span>Lanjut</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</footer>
+
+<!-- Drawer Daftar Wahana -->
+<div id="drawerOverlay" onclick="toggleDrawer(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden transition-opacity"></div>
+<aside id="zoneDrawer"
+  class="fixed top-0 right-0 bottom-0 w-full max-w-sm bg-paper border-l-2 border-gold z-40 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+  <div class="bg-navy text-paper px-5 py-4 border-b border-gold/40 flex items-center justify-between">
+    <div>
+      <span class="text-[10px] font-bold uppercase tracking-widest text-gold">Peta Navigasi Cepat</span>
+      <h2 class="font-serif text-2xl font-bold text-gold-light">Daftar Zona QFEST</h2>
+    </div>
+    <button type="button" onclick="toggleDrawer(false)"
+      class="w-9 h-9 rounded-xl bg-white/10 hover:bg-maroon text-paper flex items-center justify-center cursor-pointer transition">
+      ✕
+    </button>
+  </div>
+  <div id="drawerList" class="p-4 flex-1 overflow-y-auto custom-scroll flex flex-col gap-2.5">
+    <!-- Diisi oleh JS -->
+  </div>
+</aside>
+
+<!-- Planetarium layar penuh di dalam pameran -->
+<div id="planetariumOverlay" class="fixed inset-0 z-[60] hidden bg-navy" role="dialog" aria-modal="true" aria-label="Planetarium">
+  <iframe
+    id="planetariumFrame"
+    class="absolute inset-0 h-full w-full border-0"
+    title="Planetarium QFEST"
+    allow="fullscreen"
+    loading="lazy"
+  ></iframe>
+  <button type="button" onclick="closePlanetarium()"
+    class="fixed right-4 top-4 z-[70] rounded-xl border border-gold/60 bg-navy/90 px-4 py-2 text-sm font-bold text-gold-light shadow-lg hover:bg-maroon">
+    ← Kembali ke Pameran
+  </button>
+</div>
+
+<!-- Photo Booth layar penuh di dalam pameran -->
+<div id="photoBoothOverlay" class="fixed inset-0 z-[60] hidden bg-navy" role="dialog" aria-modal="true" aria-label="Photo Booth">
+  <iframe
+    id="photoBoothFrame"
+    class="absolute inset-0 h-full w-full border-0"
+    title="Photo Booth QFEST"
+    allow="camera; fullscreen"
+    loading="lazy"
+  ></iframe>
+  <button type="button" onclick="closePhotoBooth()"
+    class="fixed right-4 top-4 z-[70] rounded-xl border border-gold/60 bg-navy/90 px-4 py-2 text-sm font-bold text-gold-light shadow-lg hover:bg-maroon">
+    ← Kembali ke Pameran
+  </button>
+</div>
+
+<!-- Tafsir Sains layar penuh di dalam pameran -->
+<div id="tafsirOverlay" class="fixed inset-0 z-[60] hidden bg-navy" role="dialog" aria-modal="true" aria-label="Tafsir Sains">
+  <iframe
+    id="tafsirFrame"
+    class="absolute inset-0 h-full w-full border-0"
+    title="Buku Interaktif Tafsir Sains"
+    allow="fullscreen"
+    loading="lazy"
+  ></iframe>
+  <button type="button" onclick="closeTafsir()"
+    class="fixed right-4 top-4 z-[70] rounded-xl border border-gold/60 bg-navy/90 px-4 py-2 text-sm font-bold text-gold-light shadow-lg hover:bg-maroon">
+    ← Kembali ke Pameran
+  </button>
+</div>
+
+<!-- Modal Interaktif Wahana -->
+<div id="modalOverlay" class="fixed inset-0 bg-navy/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <div class="bg-paper border-2 border-gold rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+    <!-- Modal Header -->
+    <div class="bg-navy text-paper px-5 sm:px-6 py-4 border-b border-gold/50 flex items-center justify-between gap-3">
+      <div>
+        <span id="modalBadge" class="text-[11px] font-bold uppercase tracking-widest text-gold">Wahana Interaktif</span>
+        <h3 id="modalTitle" class="font-serif text-2xl sm:text-3xl font-bold text-gold-light leading-tight">Judul Wahana</h3>
+      </div>
+      <button type="button" onclick="closeModal()"
+        class="w-10 h-10 rounded-xl bg-white/10 hover:bg-maroon text-paper text-lg font-bold flex items-center justify-center cursor-pointer transition shrink-0">
+        ✕
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div id="modalBody" class="p-5 sm:p-6 overflow-y-auto custom-scroll text-ink space-y-4">
+      <!-- Konten Dinamis Tiap Wahana -->
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. DATA WAYPOINTS TUR & KONTEN INTERAKTIF WAHANA
+// ============================================================================
+const TOUR_STOPS = [
+  {
+    id: 'entrance',
+    progress: 0.0,
+    badge: 'Titik Masuk · Selatan',
+    title: 'Gerbang Utama QFEST',
+    shortName: '0. Gerbang Utama',
+    desc: 'Selamat datang di Pameran Virtual Al-Qur\'an & Sains. Cukup gulir (scroll) roda mouse atau usap layar ke atas untuk menyusuri karpet merah menuju setiap zona.',
+    actionText: 'Mulai Tur Menuju Atrium',
+    camPos: [0, 2.2, 13.5],
+    lookAt: [0, 2.0, 0],
+    modalType: 'welcome'
+  },
+  {
+    id: 'atrium',
+    progress: 0.17,
+    badge: 'Hub Sentral · Orientasi',
+    title: 'Atrium Utama & Globe Falak',
+    shortName: '1. Atrium Falak',
+    desc: 'Pusat pertemuan seluruh jalur pameran. Di tengah berdiri instalasi Globe Falak & cincin orbit benda langit yang melambangkan keteraturan alam semesta.',
+    actionText: 'Buka Info Falak & Jadwal',
+    camPos: [0, 2.3, 4.8],
+    lookAt: [0, 2.1, -0.5],
+    modalType: 'atrium'
+  },
+  {
+    id: 'botani',
+    progress: 0.34,
+    badge: 'Corner 1 · Kiri Atas',
+    title: 'Pojok Botani & Sains Alam',
+    shortName: '2. Pojok Botani',
+    desc: 'Sudut tanaman dan panel informasi tentang keanekaragaman hayati serta sains alam.',
+    actionText: 'Jelajahi Pojok Botani',
+    camPos: [-5.5, 2.2, -5.0],
+    lookAt: [-11.5, 2.1, -5.5],
+    modalType: 'showcase'
+  },
+  {
+    id: 'mushaf',
+    progress: 0.51,
+    badge: 'Corner 2 · Kanan Atas',
+    title: 'Galeri Mushaf & Manuskrip',
+    shortName: '3. Galeri Mushaf',
+    desc: 'Etalase sejarah penulisan wahyu dari masa sahabat hingga manuskrip mushaf kuno Nusantara.',
+    actionText: 'Jelajahi koleksi mushaf',
+    camPos: [5.5, 2.2, -5.0],
+    lookAt: [11.5, 2.1, -5.5],
+    modalType: 'showcase'
+  },
+  {
+    id: 'booth',
+    progress: 0.68,
+    badge: 'Corner 3 · Kiri Bawah',
+    title: 'Photo Booth 3D & Memory Lane',
+    shortName: '4. Photo Booth 3D',
+    desc: 'Dekati bilik foto di area ini, lalu pilih ikon kamera untuk membuka Photo Booth QFEST.',
+    actionText: 'Gunakan ikon kamera untuk membuka Photo Booth',
+    camPos: [-5.5, 2.2, 5.2],
+    lookAt: [-11.5, 2.0, 5.5],
+    modalType: 'booth'
+  },
+  {
+    id: 'literasi',
+    progress: 0.84,
+    badge: 'Corner 4 · Kanan Bawah',
+    title: 'Pojok Literasi & Kuis Interaktif',
+    shortName: '5. Pojok Literasi & Kuis',
+    desc: 'Sudut baca dan kuis sambung ayat. Gunakan ikon buku di rak atau tombol Tafsir Sains untuk membuka kitab interaktif.',
+    actionText: 'Mulai Kuis Sambung Ayat',
+    camPos: [5.5, 2.2, 5.2],
+    lookAt: [11.5, 2.0, 5.5],
+    modalType: 'literasi'
+  },
+  {
+    id: 'bioskop',
+    progress: 1.0,
+    badge: 'Zona 5 · Aula Utama Utara',
+    title: 'Bioskop Cerita Nabi & Hikmah',
+    shortName: '6. Bioskop Cerita Nabi',
+    desc: 'Aula utama di ujung utara festival dengan layar lebar berbingkai emas dan tirai beludru marun untuk menyimak kisah hikmah para nabi.',
+    actionText: 'Putar Kisah Hikmah Nabi',
+    camPos: [0, 2.5, -10.8],
+    lookAt: [0, 2.5, -16.5],
+    modalType: 'bioskop'
+  }
+];
+
+const QUIZ_QUESTIONS = [
+  {
+    q: 'Lanjutan ayat: "وَكُلٌّ فِي فَلَكٍ ..." (QS. Yasin: 40) yang bermakna "dan masing-masing beredar pada garis edarnya" adalah...',
+    options: ['يَسْبَحُونَ (Yasbahun)', 'يَعْلَمُونَ (Ya\'lamun)', 'يُبْصِرُونَ (Yubshirun)'],
+    answer: 0,
+    note: 'Kata "Yasbahun" secara harfiah menggambarkan gerakan meluncur/berenang mulus di ruang angkasa sesuai garis edarnya.'
+  },
+  {
+    q: 'Surah apakah yang mengisyaratkan adanya batas (barzakh) antara dua lautan yang bertemu sehingga tidak saling melampaui?',
+    options: ['QS. Al-Mulk', 'QS. Ar-Rahman', 'QS. Al-Waqi\'ah'],
+    answer: 1,
+    note: 'Terdapat pada QS. Ar-Rahman ayat 19–20: "Marajal-bahraini yaltaqiyan, bainahuma barzakhul la yabghiyan."'
+  },
+  {
+    q: 'Dalam QS. An-Naba’ ayat 7, gunung-gunung diibaratkan sebagai...',
+    options: ['Tirai langit', 'Pasak bumi (Awtada)', 'Pelita malam'],
+    answer: 1,
+    note: 'Gunung memiliki akar kerak bumi yang menancap dalam untuk menstabilkan lempeng litosfer.'
+  }
+];
+
+// ============================================================================
+// 2. INISIALISASI SCENE THREE.JS (GAYA FLAT / CLEAN ARCHITECTURAL)
+// ============================================================================
+const container = document.getElementById('scene-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d1021);
+scene.fog = new THREE.Fog(0x0d1021, 22, 46);
+
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 80);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+// Pencahayaan Bersih & Hangat
+const hemiLight = new THREE.HemisphereLight(0xfaf6f0, 0x1e2442, 0.85);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight(0xfff3db, 0.75);
+dirLight.position.set(8, 16, 10);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 1024;
+dirLight.shadow.mapSize.height = 1024;
+dirLight.shadow.camera.near = 1;
+dirLight.shadow.camera.far = 45;
+const d = 18;
+dirLight.shadow.camera.left = -d;
+dirLight.shadow.camera.right = d;
+dirLight.shadow.camera.top = d;
+dirLight.shadow.camera.bottom = -d;
+scene.add(dirLight);
+
+// Point lights aksen tiap zona
+const addAccentLight = (color, intensity, dist, x, y, z) => {
+  const pl = new THREE.PointLight(color, intensity, dist);
+  pl.position.set(x, y, z);
+  scene.add(pl);
+  return pl;
+};
+addAccentLight(0xf3d393, 0.9, 14, 0, 4.5, 0);     // Atrium
+addAccentLight(0x63b3ed, 0.9, 12, -10.5, 3.8, -5.5); // Pojok Botani & Sains Alam
+addAccentLight(0xf6ad55, 0.8, 12, 10.5, 3.8, -5.5);  // Galeri Mushaf
+addAccentLight(0x90cdf4, 0.8, 12, -10.5, 3.8, 5.5);  // Photo Booth
+addAccentLight(0xfbd38d, 0.7, 12, 10.5, 3.8, 5.5);   // Pojok Literasi & Tafsir Sains
+addAccentLight(0xf3d393, 1.0, 15, 0, 4.5, -14.5);    // Bioskop
+
+// Palet Material Flat / Clean
+const MAT = {
+  floorMain: new THREE.MeshStandardMaterial({ color: 0x181d36, roughness: 0.75, metalness: 0.1 }),
+  carpetRed: new THREE.MeshStandardMaterial({ color: 0x6e192e, roughness: 0.9 }),
+  carpetTrim: new THREE.MeshStandardMaterial({ color: 0xc99846, roughness: 0.5, metalness: 0.3 }),
+  wallCream: new THREE.MeshStandardMaterial({ color: 0xfaf6f0, roughness: 0.85 }),
+  wallNavy: new THREE.MeshStandardMaterial({ color: 0x141b38, roughness: 0.8 }),
+  wallWarm: new THREE.MeshStandardMaterial({ color: 0xefe5d6, roughness: 0.85 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0x7c4d2b, roughness: 0.75 }),
+  woodDark: new THREE.MeshStandardMaterial({ color: 0x4a2c16, roughness: 0.8 }),
+  gold: new THREE.MeshStandardMaterial({ color: 0xc99846, roughness: 0.35, metalness: 0.55 }),
+  goldGlow: new THREE.MeshStandardMaterial({ color: 0xf3d393, emissive: 0xc99846, emissiveIntensity: 0.45, roughness: 0.3 }),
+  maroon: new THREE.MeshStandardMaterial({ color: 0x6e192e, roughness: 0.7 }),
+  blueBooth: new THREE.MeshStandardMaterial({ color: 0x24589c, roughness: 0.6 }),
+  cyanGlow: new THREE.MeshStandardMaterial({ color: 0x79c4e8, emissive: 0x2b6cb0, emissiveIntensity: 0.65, roughness: 0.3 }),
+  screenGlow: new THREE.MeshStandardMaterial({ color: 0xfaf6f0, emissive: 0xf3d393, emissiveIntensity: 0.4, roughness: 0.2 }),
+  leaf: new THREE.MeshStandardMaterial({ color: 0x2d7a5e, roughness: 0.75 }),
+  glass: new THREE.MeshStandardMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.32, roughness: 0.15 })
+};
+
+function addBox(w, h, d, mat, x, y, z, rx = 0, ry = 0, rz = 0, shadow = true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, y, z);
+  mesh.rotation.set(rx, ry, rz);
+  if (shadow) {
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+  }
+  scene.add(mesh);
+  return mesh;
+}
+
+// ============================================================================
+// 3. MEMBANGUN ARSITEKTUR DENAH 3D QFEST
+// ============================================================================
+// Lantai Utama & Karpet Sirkulasi
+addBox(32, 0.2, 34, MAT.floorMain, 0, -0.1, -1, 0, 0, 0, false);
+// Karpet Merah Utama (Utara - Selatan)
+addBox(2.4, 0.03, 29, MAT.carpetRed, 0, 0.015, -1.5, 0, 0, 0, false);
+addBox(0.14, 0.035, 29, MAT.carpetTrim, -1.25, 0.018, -1.5, 0, 0, 0, false);
+addBox(0.14, 0.035, 29, MAT.carpetTrim, 1.25, 0.018, -1.5, 0, 0, 0, false);
+
+// Karpet Cabang Corner Atas (Z = -5.5) & Bawah (Z = +5.5)
+[-5.5, 5.5].forEach(zPos => {
+  addBox(17, 0.03, 1.8, MAT.carpetRed, 0, 0.015, zPos, 0, 0, 0, false);
+  addBox(17, 0.035, 0.12, MAT.carpetTrim, 0, 0.018, zPos - 0.94, 0, 0, 0, false);
+  addBox(17, 0.035, 0.12, MAT.carpetTrim, 0, 0.018, zPos + 0.94, 0, 0, 0, false);
+});
+
+// Dinding Keliling Luar (Tinggi 5.2m)
+addBox(32, 5.2, 0.4, MAT.wallCream, 0, 2.6, -18); // Utara
+addBox(32, 5.2, 0.4, MAT.wallCream, 0, 2.6, 16);  // Selatan
+addBox(0.4, 5.2, 34, MAT.wallCream, -16, 2.6, -1); // Barat
+addBox(0.4, 5.2, 34, MAT.wallCream, 16, 2.6, -1);  // Timur
+
+// Lis Kayu & Emas di Sekeliling Dinding (Wainscoting Flat)
+addBox(31.5, 1.1, 0.46, MAT.wood, 0, 0.55, -17.98);
+addBox(31.5, 0.12, 0.48, MAT.gold, 0, 1.14, -17.98);
+addBox(0.46, 1.1, 33.5, MAT.wood, -15.98, 0.55, -1);
+addBox(0.46, 1.1, 33.5, MAT.wood, 15.98, 0.55, -1);
+
+// Dinding Penyekat Antar Corner (Membagi Kiri Atas/Bawah & Kanan Atas/Bawah)
+addBox(8.5, 4.2, 0.35, MAT.maroon, -11.5, 2.1, 0);
+addBox(8.5, 0.18, 0.42, MAT.gold, -11.5, 4.25, 0);
+addBox(8.5, 4.2, 0.35, MAT.maroon, 11.5, 2.1, 0);
+addBox(8.5, 0.18, 0.42, MAT.gold, 11.5, 4.25, 0);
+
+// Sekat Depan Sudut Atas & Bawah
+addBox(7.0, 4.2, 0.35, MAT.wallWarm, -12.2, 2.1, -11.2);
+addBox(7.0, 4.2, 0.35, MAT.wallWarm, 12.2, 2.1, -11.2);
+addBox(7.0, 4.2, 0.35, MAT.wallWarm, -12.2, 2.1, 11.2);
+addBox(7.0, 4.2, 0.35, MAT.wallWarm, 12.2, 2.1, 11.2);
+
+// --- GERBANG MASUK UTAMA (Z = +15.2) ---
+addBox(0.6, 4.4, 0.6, MAT.gold, -2.2, 2.2, 15.2);
+addBox(0.6, 4.4, 0.6, MAT.gold, 2.2, 2.2, 15.2);
+addBox(5.2, 0.65, 0.7, MAT.maroon, 0, 4.4, 15.2);
+addBox(5.4, 0.16, 0.76, MAT.goldGlow, 0, 4.78, 15.2);
+
+// --- ATRIUM UTAMA: GLOBE FALAK & CINCIN ORBIT (X = 0, Z = 0) ---
+const atriumGroup = new THREE.Group();
+atriumGroup.position.set(0, 0, 0);
+scene.add(atriumGroup);
+
+// Podium Melingkar
+const podiumBase = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.5, 0.35, 32), MAT.maroon);
+podiumBase.position.y = 0.175;
+podiumBase.receiveShadow = true;
+atriumGroup.add(podiumBase);
+
+const podiumRing = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.35, 0.08, 32), MAT.gold);
+podiumRing.position.y = 0.36;
+atriumGroup.add(podiumRing);
+
+// Globe Falak & Orbit
+const falakCore = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(0.85, 2),
+  new THREE.MeshStandardMaterial({ color: 0x1e4e8c, emissive: 0x153563, emissiveIntensity: 0.4, roughness: 0.3 })
+);
+falakCore.position.y = 2.15;
+falakCore.castShadow = true;
+atriumGroup.add(falakCore);
+
+const orbitRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.045, 12, 48), MAT.goldGlow);
+orbitRing1.position.y = 2.15;
+orbitRing1.rotation.set(0.45, 0.2, 0.3);
+atriumGroup.add(orbitRing1);
+
+const orbitRing2 = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.035, 12, 48), MAT.cyanGlow);
+orbitRing2.position.y = 2.15;
+orbitRing2.rotation.set(-0.55, 0.4, -0.2);
+atriumGroup.add(orbitRing2);
+
+// Bangku Kayu Pengunjung di Atrium
+addBox(2.2, 0.45, 0.65, MAT.wood, 0, 0.225, 3.1);
+addBox(2.2, 0.45, 0.65, MAT.wood, 0, 0.225, -3.1);
+
+// --- CORNER 1: TAFSIR SAINS & AYAT KAUNIYAH (KIRI ATAS: X = -11.5, Z = -5.5) ---
+addBox(0.25, 3.8, 10.6, MAT.wallNavy, -15.7, 2.1, -5.5);
+// Panel informasi Pojok Botani & Sains Alam
+[-8.5, -5.5, -2.5].forEach((zPanel, idx) => {
+  addBox(0.18, 2.1, 2.1, MAT.gold, -15.48, 2.25, zPanel);
+  addBox(0.22, 1.85, 1.85, idx % 2 === 0 ? MAT.cyanGlow : MAT.goldGlow, -15.44, 2.25, zPanel, 0, 0, 0, false);
+});
+// Sudut Botani Stylized (Pot & Dedaunan)
+const potMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.4, 0.7, 16), MAT.maroon);
+potMesh.position.set(-14.2, 0.35, -9.8);
+scene.add(potMesh);
+const foliage1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), MAT.leaf);
+foliage1.position.set(-14.2, 1.25, -9.8);
+scene.add(foliage1);
+const foliage2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.6, 1), MAT.leaf);
+foliage2.position.set(-13.6, 1.0, -9.3);
+scene.add(foliage2);
+
+// --- CORNER 2: GALERI MUSHAF & MANUSKRIP (KANAN ATAS: X = +11.5, Z = -5.5) ---
+// Kisi Geometris Mashrabiya (Partisi Vertikal)
+for (let i = 0; i < 6; i++) {
+  addBox(0.12, 3.6, 0.12, MAT.gold, 8.2, 1.9, -9.5 + i * 0.45);
+}
+// 2 Etalase / Vitrin Manuskrip
+[-7.2, -3.8].forEach(zVit => {
+  addBox(1.4, 1.05, 1.8, MAT.woodDark, 13.8, 0.525, zVit);
+  addBox(1.2, 0.08, 1.5, MAT.wallWarm, 13.8, 1.1, zVit, 0, 0, 0.12); // Kertas Perkamen
+  addBox(1.42, 0.9, 1.82, MAT.glass, 13.8, 1.5, zVit, 0, 0, 0, false); // Kaca Vitrin
+});
+
+// --- CORNER 3: PHOTO BOOTH 3D & MEMORY LANE (KIRI BAWAH: X = -11.5, Z = +5.5) ---
+// Bilik Photo Booth 3D
+addBox(2.4, 3.1, 2.6, MAT.blueBooth, -13.8, 1.55, 5.5);
+addBox(2.55, 0.35, 2.75, MAT.goldGlow, -13.8, 3.25, 5.5);
+// Tirai Merah Marun di Pintu Booth
+addBox(0.15, 2.5, 0.55, MAT.maroon, -12.55, 1.35, 4.55);
+addBox(0.15, 2.5, 0.55, MAT.maroon, -12.55, 1.35, 6.45);
+// Ring Light Booth
+const ringLight = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 12, 32), MAT.goldGlow);
+ringLight.position.set(-12.5, 2.15, 5.5);
+ringLight.rotation.y = Math.PI / 2;
+scene.add(ringLight);
+// Dinding Memory Lane (Kolase Bingkai Foto)
+[-14.2, -12.2, -10.2].forEach((xFrame, i) => {
+  addBox(1.3, 1.5, 0.14, MAT.gold, xFrame, 2.2, 10.95);
+  addBox(1.1, 1.3, 0.16, i === 1 ? MAT.cyanGlow : MAT.wallCream, xFrame, 2.2, 10.94, 0, 0, 0, false);
+});
+
+// --- CORNER 4: POJOK LITERASI & KUIS (KANAN BAWAH: X = +11.5, Z = +5.5) ---
+// Karpet Anyaman Hangat
+addBox(6.8, 0.03, 7.6, MAT.wallWarm, 11.8, 0.015, 5.5, 0, 0, 0, false);
+// Rak Kitab Bertingkat di Dinding Timur
+addBox(0.65, 3.2, 5.6, MAT.woodDark, 15.3, 1.6, 5.5);
+[0.8, 1.5, 2.2, 2.8].forEach((yShelf, sIdx) => {
+  addBox(0.72, 0.08, 5.6, MAT.gold, 15.28, yShelf, 5.5);
+  // Blok Kitab Berwarna Rapi
+  for (let b = 0; b < 7; b++) {
+    const bookMat = b % 3 === 0 ? MAT.maroon : (b % 3 === 1 ? MAT.wallNavy : MAT.wood);
+    addBox(0.45, 0.45, 0.55, bookMat, 15.22, yShelf + 0.26, 3.4 + b * 0.7 + (sIdx % 2) * 0.1);
+  }
+});
+// Meja Kuis Bundar
+const quizTable = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.78, 24), MAT.wood);
+quizTable.position.set(12.2, 0.39, 5.8);
+quizTable.castShadow = true;
+scene.add(quizTable);
+const quizTop = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.06, 24), MAT.gold);
+quizTop.position.set(12.2, 0.8, 5.8);
+scene.add(quizTop);
+
+// --- ZONA 5: BIOSKOP CERITA NABI (UTARA: X = 0, Z = -16.8) ---
+// Layar Lebar & Bingkai Emas
+addBox(8.6, 3.8, 0.25, MAT.gold, 0, 2.65, -17.65);
+addBox(8.0, 3.3, 0.3, MAT.screenGlow, 0, 2.65, -17.6, 0, 0, 0, false);
+// Tirai Beludru Merah Marun Kiri & Kanan
+addBox(1.1, 4.1, 0.45, MAT.maroon, -4.4, 2.65, -17.45);
+addBox(1.1, 4.1, 0.45, MAT.maroon, 4.4, 2.65, -17.45);
+// 2 Baris Bangku Penonton
+addBox(6.4, 0.48, 0.75, MAT.wood, 0, 0.24, -14.2);
+addBox(6.4, 0.48, 0.75, MAT.wood, 0, 0.24, -12.6);
+
+// ============================================================================
+// 4. AVATAR / NPC PEMANDU STYLIZED (6 KARAKTER CLEAN/FLAT)
+// ============================================================================
+const npcs = [];
+const labelsContainer = document.getElementById('floating-labels');
+
+function createStylizedNPC({ name, role, x, z, rotY, robeColor, headWear, phase }) {
+  const group = new THREE.Group();
+  group.position.set(x, 0, z);
+  group.rotation.y = rotY;
+
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c7a5, roughness: 0.7 });
+  const robeMat = new THREE.MeshStandardMaterial({ color: robeColor, roughness: 0.8 });
+  const sashMat = new THREE.MeshStandardMaterial({ color: 0xc99846, roughness: 0.4, metalness: 0.3 });
+
+  // Badan / Jubah
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 1.18, 16), robeMat);
+  body.position.y = 0.59;
+  body.castShadow = true;
+  group.add(body);
+
+  // Selempang Panitia QFEST
+  const sash = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.85, 0.06), sashMat);
+  sash.position.set(0, 0.78, 0.23);
+  sash.rotation.z = 0.45;
+  group.add(sash);
+
+  // Lengan Kiri & Kanan
+  [-0.31, 0.31].forEach(armX => {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.75, 10), robeMat);
+    arm.position.set(armX, 0.78, 0.05);
+    arm.rotation.x = -0.25;
+    group.add(arm);
+  });
+
+  // Grup Kepala (untuk animasi mengangguk)
+  const headGroup = new THREE.Group();
+  headGroup.position.y = 1.38;
+  group.add(headGroup);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 18), skinMat);
+  head.castShadow = true;
+  headGroup.add(head);
+
+  if (headWear === 'peci') {
+    const peci = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.19, 0.2, 0.16, 18),
+      new THREE.MeshStandardMaterial({ color: 0x0d1021, roughness: 0.85 })
+    );
+    peci.position.y = 0.14;
+    headGroup.add(peci);
+  } else {
+    const hijab = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 18, 18),
+      new THREE.MeshStandardMaterial({ color: 0xfaf6f0, roughness: 0.8 })
+    );
+    hijab.position.set(0, 0.02, -0.03);
+    headGroup.add(hijab);
+  }
+
+  scene.add(group);
+
+  // Label HTML Melayang
+  const labelEl = document.createElement('div');
+  labelEl.className = 'absolute -translate-x-1/2 -translate-y-full bg-navy/85 backdrop-blur-xs border border-gold/60 px-2.5 py-1 rounded-xl text-center shadow-lg transition-opacity duration-200';
+  labelEl.innerHTML = `
+    <div class="text-[10px] font-bold text-gold-light leading-tight">${name}</div>
+    <div class="text-[9px] text-slate-300 leading-tight">${role}</div>
+  `;
+  labelsContainer.appendChild(labelEl);
+
+  npcs.push({ group, headGroup, labelEl, phase, worldAnchor: new THREE.Vector3(x, 1.85, z) });
+}
+
+// Pasang 6 NPC di Titik Strategis Tanpa Menghalangi Jalur
+[
+  { name: 'Ust. Salman', role: 'Pemandu Atrium Falak', x: -2.2, z: 2.3, rotY: 0.6, robeColor: 0xfaf6f0, headWear: 'peci', phase: 0.0 },
+  { name: 'Kak Nadia', role: 'Kurator Botani & Sains Alam', x: -12.6, z: -2.6, rotY: 1.3, robeColor: 0x1e3a5f, headWear: 'hijab', phase: 1.1 },
+  { name: 'Ust. Farhan', role: 'Kurator Galeri Mushaf', x: 11.8, z: -2.8, rotY: -1.2, robeColor: 0x6e192e, headWear: 'peci', phase: 2.2 },
+  { name: 'Kak Zahra', role: 'Host Photo Booth', x: -11.2, z: 3.3, rotY: 0.9, robeColor: 0x24589c, headWear: 'hijab', phase: 3.3 },
+  { name: 'Kak Aisyah', role: 'Pemandu Literasi & Tafsir Sains', x: 10.6, z: 3.4, rotY: -0.9, robeColor: 0x4a2c16, headWear: 'hijab', phase: 4.4 },
+  { name: 'Ust. Tariq', role: 'Narator Cerita Nabi', x: -3.2, z: -15.6, rotY: 0.4, robeColor: 0x181d36, headWear: 'peci', phase: 5.5 }
+].forEach(createStylizedNPC);
+
+// ============================================================================
+// 5. SISTEM KONTROL SCROLL-DRIVEN GUIDED 3D TOUR & LOOK-AROUND
+// ============================================================================
+let targetProgress = 0.0;
+let currentProgress = 0.0;
+let activeStopIndex = 0;
+let yawOffset = 0.0;
+let pitchOffset = 0.0;
+let labelsVisible = true;
+
+// Render Daftar Wahana di Drawer
+const drawerList = document.getElementById('drawerList');
+TOUR_STOPS.forEach((stop, idx) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'drawer-item-' + idx;
+  btn.onclick = () => {
+    jumpToStop(idx);
+    toggleDrawer(false);
+  };
+  btn.className = 'text-left p-3.5 rounded-2xl border border-gold/40 bg-paper-dark/60 hover:bg-maroon hover:text-paper transition-all cursor-pointer group';
+  btn.innerHTML = `
+    <div class="flex items-center justify-between">
+      <span class="text-[10px] font-bold uppercase tracking-wider text-maroon group-hover:text-gold-light">${stop.badge}</span>
+      <span class="text-xs font-mono opacity-70">#${idx + 1}</span>
+    </div>
+    <div class="font-serif text-xl font-bold text-navy group-hover:text-white mt-0.5">${stop.title}</div>
+  `;
+  drawerList.appendChild(btn);
+});
+
+function jumpToStop(idx) {
+  const clamped = Math.max(0, Math.min(TOUR_STOPS.length - 1, idx));
+  targetProgress = TOUR_STOPS[clamped].progress;
+  yawOffset = 0;
+  pitchOffset = 0;
+}
+
+function stepTour(dir) {
+  jumpToStop(activeStopIndex + dir);
+}
+
+function handleTrackClick(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  targetProgress = ratio;
+  yawOffset = 0;
+  pitchOffset = 0;
+}
+
+// Mouse Wheel -> Jalan Maju/Mundur di Jalur Tur
+window.addEventListener('wheel', e => {
+  if (!document.getElementById('modalOverlay').classList.contains('hidden')) return;
+  if (!document.getElementById('zoneDrawer').classList.contains('translate-x-full')) return;
+
+  e.preventDefault();
+  targetProgress = Math.max(0, Math.min(1, targetProgress + e.deltaY * 0.00038));
+  // Kembalikan pandangan secara halus ke depan saat mulai jalan
+  yawOffset *= 0.85;
+  pitchOffset *= 0.85;
+}, { passive: false });
+
+// Touch & Mouse Drag:
+// - Drag Horizontal = Menengok Kanan/Kiri (Free Look)
+// - Swipe Vertikal di layar sentuh = Jalan Maju/Mundur (Scroll Touch)
+let isDragging = false;
+let prevX = 0, prevY = 0;
+let isTouchInput = false;
+
+container.addEventListener('pointerdown', e => {
+  isDragging = true;
+  isTouchInput = (e.pointerType === 'touch');
+  prevX = e.clientX;
+  prevY = e.clientY;
+  container.setPointerCapture(e.pointerId);
+});
+
+container.addEventListener('pointermove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - prevX;
+  const dy = e.clientY - prevY;
+  prevX = e.clientX;
+  prevY = e.clientY;
+
+  // Menengok kiri-kanan
+  yawOffset = Math.max(-0.95, Math.min(0.95, yawOffset - dx * 0.0032));
+
+  if (isTouchInput) {
+    // Di HP: usap atas-bawah menggerakkan tur (seperti scroll)
+    targetProgress = Math.max(0, Math.min(1, targetProgress - dy * 0.0011));
+    yawOffset *= 0.96;
+  } else {
+    // Di Desktop: drag vertikal mengangguk atas-bawah ringan
+    pitchOffset = Math.max(-0.35, Math.min(0.45, pitchOffset - dy * 0.0022));
+  }
+});
+
+['pointerup', 'pointercancel'].forEach(ev => {
+  container.addEventListener(ev, () => { isDragging = false; });
+});
+
+// Interpolasi Posisi Kamera & Arah Pandang di Antara Waypoints
+function evaluateCameraPose(t) {
+  if (t <= 0) return { pos: new THREE.Vector3(...TOUR_STOPS[0].camPos), look: new THREE.Vector3(...TOUR_STOPS[0].lookAt), nearestIdx: 0 };
+  if (t >= 1) {
+    const last = TOUR_STOPS.length - 1;
+    return { pos: new THREE.Vector3(...TOUR_STOPS[last].camPos), look: new THREE.Vector3(...TOUR_STOPS[last].lookAt), nearestIdx: last };
+  }
+
+  let i = 0;
+  while (i < TOUR_STOPS.length - 2 && t > TOUR_STOPS[i + 1].progress) {
+    i++;
+  }
+  const sA = TOUR_STOPS[i];
+  const sB = TOUR_STOPS[i + 1];
+  const span = Math.max(0.0001, sB.progress - sA.progress);
+  const rawAlpha = Math.max(0, Math.min(1, (t - sA.progress) / span));
+  // Smoothstep easing agar belokan terasa sinematik & lembut
+  const alpha = rawAlpha * rawAlpha * (3 - 2 * rawAlpha);
+
+  const pos = new THREE.Vector3(...sA.camPos).lerp(new THREE.Vector3(...sB.camPos), alpha);
+  const look = new THREE.Vector3(...sA.lookAt).lerp(new THREE.Vector3(...sB.lookAt), alpha);
+
+  // Cari titik pemberhentian terdekat untuk update HUD
+  let nearestIdx = 0;
+  let minDist = 999;
+  TOUR_STOPS.forEach((st, idx) => {
+    const d = Math.abs(t - st.progress);
+    if (d < minDist) {
+      minDist = d;
+      nearestIdx = idx;
+    }
+  });
+
+  return { pos, look, nearestIdx };
+}
+
+function updateHUD(idx) {
+  if (idx === activeStopIndex && document.getElementById('cardTitle').dataset.initialized) return;
+  activeStopIndex = idx;
+  const stop = TOUR_STOPS[idx];
+
+  const titleEl = document.getElementById('cardTitle');
+  titleEl.dataset.initialized = '1';
+  titleEl.textContent = stop.title;
+  document.getElementById('cardBadge').textContent = stop.badge;
+  document.getElementById('cardStep').textContent = `${idx + 1} / ${TOUR_STOPS.length}`;
+  document.getElementById('cardDesc').textContent = stop.desc;
+  document.getElementById('btnOpenModalText').textContent = stop.actionText;
+  document.getElementById('zoneActionRow').classList.toggle('hidden', ['booth', 'showcase'].includes(stop.modalType));
+  document.getElementById('btnOpenTafsir').classList.toggle('hidden', stop.id !== 'literasi');
+
+  document.getElementById('btnPrev').disabled = (idx === 0);
+  document.getElementById('btnNext').disabled = (idx === TOUR_STOPS.length - 1);
+
+  TOUR_STOPS.forEach((_, i) => {
+    const item = document.getElementById('drawer-item-' + i);
+    if (item) {
+      item.classList.toggle('ring-2', i === idx);
+      item.classList.toggle('ring-maroon', i === idx);
+    }
+  });
+}
+
+function toggleDrawer(open) {
+  const drawer = document.getElementById('zoneDrawer');
+  const overlay = document.getElementById('drawerOverlay');
+  if (open) {
+    overlay.classList.remove('hidden');
+    drawer.classList.remove('translate-x-full');
+  } else {
+    overlay.classList.add('hidden');
+    drawer.classList.add('translate-x-full');
+  }
+}
+
+function toggleLabels() {
+  labelsVisible = !labelsVisible;
+  labelsContainer.style.display = labelsVisible ? 'block' : 'none';
+  document.getElementById('dotLabelStatus').className = `w-2 h-2 rounded-full ${labelsVisible ? 'bg-emerald-400' : 'bg-slate-500'}`;
+}
+
+function openPlanetarium() {
+  const overlay = document.getElementById('planetariumOverlay');
+  overlay.classList.remove('hidden');
+  document.getElementById('planetariumFrame').src = 'qfest/planetarium.html';
+}
+
+function closePlanetarium() {
+  document.getElementById('planetariumOverlay').classList.add('hidden');
+  document.getElementById('planetariumFrame').src = 'about:blank';
+}
+
+function openPhotoBooth() {
+  const overlay = document.getElementById('photoBoothOverlay');
+  overlay.classList.remove('hidden');
+  document.getElementById('photoBoothFrame').src = 'qfest/photo-booth.html';
+}
+
+function closePhotoBooth() {
+  document.getElementById('photoBoothOverlay').classList.add('hidden');
+  document.getElementById('photoBoothFrame').src = 'about:blank';
+}
+
+function openTafsir() {
+  const overlay = document.getElementById('tafsirOverlay');
+  overlay.classList.remove('hidden');
+  document.getElementById('tafsirFrame').src = 'qfest/tafsir-sains.html';
+}
+
+function closeTafsir() {
+  document.getElementById('tafsirOverlay').classList.add('hidden');
+  document.getElementById('tafsirFrame').src = 'about:blank';
+}
+
+window.addEventListener('message', event => {
+  const planetariumFrame = document.getElementById('planetariumFrame');
+  const photoBoothFrame = document.getElementById('photoBoothFrame');
+  const tafsirFrame = document.getElementById('tafsirFrame');
+  if (event.origin !== window.location.origin) return;
+  if (event.source === planetariumFrame.contentWindow && event.data && event.data.type === 'qfest:close-planetarium') {
+    closePlanetarium();
+  }
+  if (event.source === photoBoothFrame.contentWindow && event.data && event.data.type === 'qfest:close-photo-booth') {
+    closePhotoBooth();
+  }
+  if (event.source === tafsirFrame.contentWindow && event.data && event.data.type === 'qfest:close-tafsir') {
+    closeTafsir();
+  }
+});
+
+// ============================================================================
+// 6. MODAL INTERAKTIF TIAP WAHANA (ATRIUM, KUIS, BIOSKOP)
+// ============================================================================
+let quizScore = 0;
+let quizIndex = 0;
+
+function openCurrentZoneModal() {
+  const stop = TOUR_STOPS[activeStopIndex];
+  if (stop.modalType === 'tafsir') {
+    openTafsir();
+    return;
+  }
+  if (['booth', 'showcase'].includes(stop.modalType)) return;
+  if (stop.modalType === 'welcome') {
+    stepTour(1);
+    return;
+  }
+  openZoneModal(stop);
+}
+
+function openZoneModal(stop) {
+  const overlay = document.getElementById('modalOverlay');
+  const badge = document.getElementById('modalBadge');
+  const title = document.getElementById('modalTitle');
+  const body = document.getElementById('modalBody');
+
+  badge.textContent = stop.badge;
+  title.textContent = stop.title;
+  overlay.classList.remove('hidden');
+  overlay.classList.add('flex');
+
+  if (stop.modalType === 'atrium') {
+    body.innerHTML = `
+      <div class="bg-navy text-paper rounded-2xl p-4 border border-gold/50">
+        <h4 class="font-serif text-xl font-bold text-gold-light">Tentang Instalasi Falak &amp; Orbit</h4>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+          Ilmu falak merupakan salah satu cabang sains paling awal yang berkembang pesat dalam peradaban Islam untuk menentukan arah kiblat, waktu shalat, dan kalender kamariah.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-paper-dark p-3.5 rounded-xl border-l-4 border-maroon">
+          <div class="text-xs font-bold text-maroon uppercase">Kiri Atas · Corner 1</div>
+          <div class="font-serif text-lg font-bold text-navy">Pojok Botani &amp; Sains Alam</div>
+          <p class="text-xs text-slate-600 mt-1">Tanaman dan panel informasi sains alam di sisi kiri pameran.</p>
+        </div>
+        <div class="bg-paper-dark p-3.5 rounded-xl border-l-4 border-gold">
+          <div class="text-xs font-bold text-maroon uppercase">Kanan Atas · Corner 2</div>
+          <div class="font-serif text-lg font-bold text-navy">Galeri Mushaf &amp; Manuskrip</div>
+          <p class="text-xs text-slate-600 mt-1">Etalase manuskrip dan warisan penulisan mushaf di sisi kanan atas.</p>
+        </div>
+        <div class="bg-paper-dark p-3.5 rounded-xl border-l-4 border-gold">
+          <div class="text-xs font-bold text-maroon uppercase">Kiri Bawah · Corner 3</div>
+          <div class="font-serif text-lg font-bold text-navy">Photo Booth 3D</div>
+          <p class="text-xs text-slate-600 mt-1">Buka Photo Booth melalui ikon kamera di area bilik foto.</p>
+        </div>
+        <div class="bg-paper-dark p-3.5 rounded-xl border-l-4 border-maroon">
+          <div class="text-xs font-bold text-maroon uppercase">Kanan Bawah · Corner 4</div>
+          <div class="font-serif text-lg font-bold text-navy">Pojok Literasi &amp; Bioskop</div>
+          <p class="text-xs text-slate-600 mt-1">Kuis interaktif dan kitab Tafsir Sains melalui ikon buku pada rak.</p>
+        </div>
+      </div>
+    `;
+  } else if (stop.modalType === 'literasi') {
+    quizScore = 0;
+    quizIndex = 0;
+    renderQuizModal();
+  } else if (stop.modalType === 'bioskop') {
+    body.innerHTML = `
+      <div class="bg-navy rounded-2xl p-5 border-2 border-gold text-paper space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="bg-maroon text-gold-light text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full">
+            Tayangan Pilihan · Hikmah Sains &amp; Nabi
+          </span>
+          <span class="text-xs text-gold-light">QS. Al-Anbiya: 80</span>
+        </div>
+        <h4 class="font-serif text-2xl font-bold text-gold-light">
+          Nabi Daud AS &amp; Teknologi Pengolahan Besi
+        </h4>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Allah SWT menganugerahkan kepada Nabi Daud AS mukjizat melunakkan besi serta mengajarkan cara membuat baju zirah (baju besi) yang lentur namun kokoh untuk perlindungan manusia. Kisah ini menjadi tonggak inspirasi metalurgi dan rekayasa material dalam peradaban Islam.
+        </p>
+        <div class="bg-white/10 rounded-xl p-3.5 text-center border border-gold/30">
+          <p class="font-arabic text-xl sm:text-2xl text-gold-light leading-loose" dir="rtl">
+            وَعَلَّمْنَاهُ صَنْعَةَ لَبُوسٍ لَّكُمْ لِتُحْصِنَكُم مِّن بَأْسِكُمْ
+          </p>
+          <p class="text-xs text-slate-300 italic mt-1">
+            “Dan telah Kami ajarkan kepada Daud membuat baju besi untuk kamu, guna memelihara kamu dalam peperanganmu...” (QS. Al-Anbiya: 80)
+          </p>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function renderQuizModal(answeredIdx = null) {
+  const body = document.getElementById('modalBody');
+  if (quizIndex >= QUIZ_QUESTIONS.length) {
+    body.innerHTML = `
+      <div class="bg-navy text-paper rounded-2xl p-6 border-2 border-gold text-center space-y-3">
+        <span class="text-xs font-bold uppercase tracking-widest text-gold">Hasil Tantangan Literasi</span>
+        <h4 class="font-serif text-3xl font-bold text-gold-light">Skor Anda: ${quizScore} / ${QUIZ_QUESTIONS.length}</h4>
+        <p class="text-sm text-slate-300">
+          Terima kasih telah berpartisipasi dalam kuis interaktif Pojok Literasi QFEST Online.
+        </p>
+        <button type="button" onclick="quizScore=0; quizIndex=0; renderQuizModal();"
+          class="px-5 py-2.5 rounded-xl bg-gold text-navy text-xs font-bold cursor-pointer">
+          Ulangi Kuis
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const qObj = QUIZ_QUESTIONS[quizIndex];
+  body.innerHTML = `
+    <div class="flex justify-between items-center text-xs font-bold text-maroon">
+      <span>Pertanyaan ${quizIndex + 1} dari ${QUIZ_QUESTIONS.length}</span>
+      <span>Skor Sementara: ${quizScore}</span>
+    </div>
+    <div class="bg-paper-dark p-4 rounded-2xl border border-gold/50 font-medium text-sm sm:text-base text-navy leading-relaxed">
+      ${qObj.q}
+    </div>
+    <div class="space-y-2">
+      ${qObj.options.map((opt, i) => {
+        let cls = 'bg-white border-gold/40 hover:border-maroon text-ink';
+        if (answeredIdx !== null) {
+          if (i === qObj.answer) cls = 'bg-emerald-700 text-white border-emerald-700 font-bold';
+          else if (i === answeredIdx) cls = 'bg-maroon text-white border-maroon';
+          else cls = 'bg-white/60 text-slate-400 border-slate-200';
+        }
+        return `
+          <button type="button" ${answeredIdx !== null ? 'disabled' : ''} onclick="answerQuiz(${i})"
+            class="w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition cursor-pointer ${cls}">
+            ${opt}
+          </button>
+        `;
+      }).join('')}
+    </div>
+    ${answeredIdx !== null ? `
+      <div class="bg-navy text-paper p-3.5 rounded-xl text-xs leading-relaxed border border-gold/40">
+        <strong class="text-gold-light block mb-0.5">Hikmah &amp; Penjelasan:</strong>
+        ${qObj.note}
+      </div>
+      <button type="button" onclick="quizIndex++; renderQuizModal();"
+        class="w-full py-2.5 rounded-xl bg-gold text-navy text-xs font-bold cursor-pointer">
+        Pertanyaan Berikutnya →
+      </button>
+    ` : ''}
+  `;
+}
+
+function answerQuiz(idx) {
+  if (idx === QUIZ_QUESTIONS[quizIndex].answer) quizScore++;
+  renderQuizModal(idx);
+}
+
+function closeModal() {
+  const overlay = document.getElementById('modalOverlay');
+  overlay.classList.add('hidden');
+  overlay.classList.remove('flex');
+}
+
+// ============================================================================
+// 7. ANIMATION LOOP & RESIZE
+// ============================================================================
+const tempVec = new THREE.Vector3();
+const planetariumWorldPosition = new THREE.Vector3();
+const planetariumHotspot = document.getElementById('planetarium-hotspot');
+const photoBoothWorldPosition = new THREE.Vector3();
+const photoBoothHotspot = document.getElementById('photo-booth-hotspot');
+const tafsirHotspotWorldPosition = new THREE.Vector3(15, 2.2, 5.5);
+const tafsirHotspot = document.getElementById('tafsir-hotspot');
+const currentLookAt = new THREE.Vector3(...TOUR_STOPS[0].lookAt);
+
+function animate(time) {
+  const tSec = time * 0.001;
+
+  // Animasi Globe Falak & Orbit di Atrium
+  falakCore.rotation.y = tSec * 0.45;
+  orbitRing1.rotation.z = tSec * 0.6;
+  orbitRing2.rotation.x = -0.55 + Math.sin(tSec * 0.8) * 0.15;
+  orbitRing2.rotation.y = tSec * 0.5;
+
+  // Animasi Idle NPC & Proyeksi Label Melayang 2D
+  npcs.forEach(npc => {
+    npc.headGroup.rotation.x = Math.sin(tSec * 1.8 + npc.phase) * 0.08;
+    npc.headGroup.rotation.y = Math.cos(tSec * 1.1 + npc.phase) * 0.12;
+    npc.group.position.y = Math.sin(tSec * 2.2 + npc.phase) * 0.015;
+
+    if (labelsVisible) {
+      tempVec.copy(npc.worldAnchor);
+      tempVec.project(camera);
+      const isBehind = tempVec.z > 1.0;
+      const dist = camera.position.distanceTo(npc.worldAnchor);
+      if (isBehind || dist > 15.5) {
+        npc.labelEl.style.opacity = '0';
+      } else {
+        const sx = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
+        npc.labelEl.style.transform = `translate(-50%, -100%) translate(${sx}px, ${sy}px)`;
+        npc.labelEl.style.opacity = dist > 12 ? String(Math.max(0, (15.5 - dist) / 3.5)) : '1';
+      }
+    }
+  });
+
+  // Gerak Kamera Mulus Mengikuti Progress Scroll
+  currentProgress += (targetProgress - currentProgress) * 0.08;
+  document.getElementById('progressFill').style.width = (currentProgress * 100).toFixed(2) + '%';
+
+  const { pos, look, nearestIdx } = evaluateCameraPose(currentProgress);
+  camera.position.lerp(pos, 0.14);
+
+  // Hitung Arah Pandang + Offset Menengok Kanan/Kiri
+  const dir = look.clone().sub(camera.position);
+  const baseYaw = Math.atan2(dir.x, dir.z);
+  const horizLen = Math.hypot(dir.x, dir.z);
+  const basePitch = Math.atan2(dir.y, horizLen);
+
+  const finalYaw = baseYaw + yawOffset;
+  const finalPitch = Math.max(-0.5, Math.min(0.6, basePitch + pitchOffset));
+
+  const targetLook = new THREE.Vector3(
+    camera.position.x + Math.sin(finalYaw) * Math.cos(finalPitch) * 6,
+    camera.position.y + Math.sin(finalPitch) * 6,
+    camera.position.z + Math.cos(finalYaw) * Math.cos(finalPitch) * 6
+  );
+  currentLookAt.lerp(targetLook, 0.16);
+  camera.lookAt(currentLookAt);
+
+  updateHUD(nearestIdx);
+
+  falakCore.getWorldPosition(planetariumWorldPosition);
+  planetariumWorldPosition.project(camera);
+  const planetariumVisible = activeStopIndex === 1
+    && planetariumWorldPosition.z >= -1
+    && planetariumWorldPosition.z <= 1
+    && Math.abs(planetariumWorldPosition.x) < 0.9
+    && Math.abs(planetariumWorldPosition.y) < 0.9;
+  planetariumHotspot.classList.toggle('hidden', !planetariumVisible);
+  if (planetariumVisible) {
+    planetariumHotspot.style.left = `${(planetariumWorldPosition.x * 0.5 + 0.5) * window.innerWidth}px`;
+    planetariumHotspot.style.top = `${(-planetariumWorldPosition.y * 0.5 + 0.5) * window.innerHeight}px`;
+  }
+
+  ringLight.getWorldPosition(photoBoothWorldPosition);
+  photoBoothWorldPosition.project(camera);
+  const photoBoothVisible = activeStopIndex === 4
+    && photoBoothWorldPosition.z >= -1
+    && photoBoothWorldPosition.z <= 1
+    && Math.abs(photoBoothWorldPosition.x) < 0.9
+    && Math.abs(photoBoothWorldPosition.y) < 0.9;
+  photoBoothHotspot.classList.toggle('hidden', !photoBoothVisible);
+  if (photoBoothVisible) {
+    photoBoothHotspot.style.left = `${(photoBoothWorldPosition.x * 0.5 + 0.5) * window.innerWidth}px`;
+    photoBoothHotspot.style.top = `${(-photoBoothWorldPosition.y * 0.5 + 0.5) * window.innerHeight}px`;
+  }
+
+  tafsirHotspotWorldPosition.project(camera);
+  const tafsirVisible = activeStopIndex === 5
+    && tafsirHotspotWorldPosition.z >= -1
+    && tafsirHotspotWorldPosition.z <= 1
+    && Math.abs(tafsirHotspotWorldPosition.x) < 0.9
+    && Math.abs(tafsirHotspotWorldPosition.y) < 0.9;
+  tafsirHotspot.classList.toggle('hidden', !tafsirVisible);
+  if (tafsirVisible) {
+    tafsirHotspot.style.left = `${(tafsirHotspotWorldPosition.x * 0.5 + 0.5) * window.innerWidth}px`;
+    tafsirHotspot.style.top = `${(-tafsirHotspotWorldPosition.y * 0.5 + 0.5) * window.innerHeight}px`;
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+window.onload = function() {
+  updateHUD(0);
+  requestAnimationFrame(animate);
+};
+</script>
+</body>
+</html>

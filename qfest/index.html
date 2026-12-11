@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q-FEST — Beyond The Ordinary | STIQ Al-Multazam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #F5EFE6;
+      --cream-card: #EDE4D7;
+      --maroon: #6E192E;
+      --maroon-dark: #4F1020;
+      --navy: #15182B;
+      --navy-soft: #1B1F37;
+      --gold: #C99846;
+      --gold-soft: rgba(201, 152, 70, 0.28);
+      --text-dark: #16192C;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--navy);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ================= KEYFRAMES ANIMASI ================= */
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+      50% { transform: scale(1.22) rotate(18deg); opacity: 1; }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      30% { opacity: 0.85; }
+      70% { opacity: 0.85; }
+      100% { transform: translateY(-140px) translateX(25px); opacity: 0; }
+    }
+
+    /* Gerakan Mengambang Halus & Berwibawa pada Card */
+    @keyframes sereneFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    /* Gelembung Liquid Halus */
+    @keyframes liquidBubble {
+      0% {
+        transform: translateY(24px) scale(0.97);
+        border-radius: 48% 52% 58% 42% / 46% 54% 46% 54%;
+      }
+      50% {
+        transform: translateY(-24px) scale(1.04);
+        border-radius: 56% 44% 46% 54% / 54% 46% 54% 46%;
+      }
+      100% {
+        transform: translateY(24px) scale(0.97);
+        border-radius: 48% 52% 58% 42% / 46% 54% 46% 54%;
+      }
+    }
+
+    /* ================= VIDEO BACKGROUND ================= */
+    .bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ================= LAYER 1: HERO SECTION ================= */
+    .hero {
+      position: relative;
+      min-height: 760px;
+      background-color: var(--cream);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-bottom: 100px;
+      overflow: hidden;
+    }
+
+    .particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: radial-gradient(circle, #FFE5A3 0%, #C99846 70%, transparent 100%);
+      border-radius: 50%;
+      animation: floatParticle 9s infinite ease-in-out;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      position: relative;
+      z-index: 20;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeSlideUp 0.8s ease-out both;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 900;
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-logo {
+      width: 128px;
+      height: 48px;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.3s ease;
+    }
+    .brand:hover .brand-logo { transform: scale(1.04); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-dark);
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding-bottom: 6px;
+      transition: 0.2s;
+    }
+
+    .nav-links a.active,
+    .nav-links a:hover {
+      font-weight: 700;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .btn-register {
+      background: var(--maroon);
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(110, 25, 46, 0.25);
+      transition: transform 0.25s, background 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-register:hover {
+      background: var(--maroon-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 25px rgba(110, 25, 46, 0.35);
+    }
+
+    /* HERO CONTENT */
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      max-width: 1320px;
+      width: 100%;
+      margin: auto;
+      padding: 30px 64px 70px;
+    }
+
+    .eyebrow {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #363A4D;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      animation: fadeSlideUp 0.8s ease-out 0.1s both;
+    }
+
+    .hero-title {
+      font-size: clamp(4.2rem, 7.5vw, 6.4rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      animation: fadeSlideUp 0.8s ease-out 0.2s both;
+    }
+
+    .star-twinkle { animation: starPulse 3.5s ease-in-out infinite; }
+
+    .hero-subtitle {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(2.1rem, 3.8vw, 3.2rem);
+      margin-top: 8px;
+      color: var(--text-dark);
+      animation: fadeSlideUp 0.8s ease-out 0.3s both;
+    }
+
+    .hero-subtitle span { color: var(--maroon); }
+
+    .hero-desc {
+      margin-top: 16px;
+      font-size: 1.08rem;
+      color: #3A3E52;
+      max-width: 480px;
+      line-height: 1.6;
+      animation: fadeSlideUp 0.8s ease-out 0.4s both;
+    }
+
+    .hero-actions {
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeSlideUp 0.8s ease-out 0.5s both;
+    }
+
+    .btn-primary {
+      background: var(--maroon);
+      color: #fff;
+      padding: 15px 30px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.25s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--maroon-dark); transform: translateY(-2px); }
+
+    .btn-outline {
+      background: rgba(245, 239, 230, 0.85);
+      border: 1.5px solid rgba(110, 25, 46, 0.35);
+      color: var(--text-dark);
+      padding: 13px 26px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.25s;
+      cursor: pointer;
+    }
+    .btn-outline:hover { border-color: var(--maroon); background: #fff; transform: translateY(-2px); }
+
+    /* ================= LAYER 2: FLOATING BAR ================= */
+    .divider-wrapper {
+      position: relative;
+      z-index: 25;
+      margin-top: -62px;
+      animation: fadeSlideUp 0.9s ease-out 0.55s both;
+    }
+
+    .floating-bar {
+      max-width: 1060px;
+      margin: 0 auto;
+      background: rgba(237, 228, 215, 0.96);
+      backdrop-filter: blur(10px);
+      border-radius: 26px;
+      padding: 26px 20px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      box-shadow: 0 20px 45px rgba(10, 12, 24, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .cat-item {
+      text-align: center;
+      padding: 8px 16px;
+      border-right: 1px solid rgba(22, 25, 44, 0.12);
+      text-decoration: none;
+      color: var(--text-dark);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cat-item:last-child { border-right: none; }
+    .cat-item:hover { transform: translateY(-5px); }
+
+    .cat-icon { font-size: 1.5rem; margin-bottom: 8px; display: inline-block; transition: transform 0.25s; }
+    .cat-item:hover .cat-icon { transform: scale(1.18); }
+    .cat-item h3 { font-size: 1.02rem; font-weight: 700; margin-bottom: 4px; }
+    .cat-item p { font-size: 0.78rem; color: #55596E; }
+
+    
+    /* ================= SECTION LANJUTAN (CREAM & NAVY) ================= */
+    .section-cream {
+      background: var(--cream);
+      color: var(--text-dark);
+      padding: 90px 64px;
+    }
+
+    .section-navy {
+      position: relative;
+      background: #121526;
+      color: #fff;
+      padding: 108px 64px;
+      border-top: 1px solid rgba(201, 152, 70, 0.22);
+      overflow: hidden;
+    }
+
+    .container {
+      position: relative;
+      max-width: 1320px;
+      margin: 0 auto;
+      z-index: 5;
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+
+    .sec-eyebrow {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--maroon);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .section-navy .sec-eyebrow { color: var(--gold); }
+
+    .sec-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3.6vw, 2.8rem);
+      line-height: 1.15;
+    }
+    .sec-title span { font-style: italic; color: var(--maroon); }
+    .section-navy .sec-title span { color: var(--gold); }
+
+    .filter-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(22, 25, 44, 0.18);
+      background: transparent;
+      color: var(--text-dark);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--maroon);
+      border-color: var(--maroon);
+      color: #fff;
+    }
+
+     .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 22px;
+    }
+
+    .comp-card {
+      background: #FAF6F0;
+      border: 1px solid rgba(22, 25, 44, 0.1);
+      border-radius: 22px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .comp-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 36px rgba(21, 24, 43, 0.1);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--maroon);
+      background: rgba(110, 25, 46, 0.1);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .comp-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; }
+    .comp-card p { font-size: 0.88rem; line-height: 1.6; color: #4A4E63; margin-bottom: 22px; }
+
+    .card-link {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--maroon);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    .card-link:hover { text-decoration: underline; }
+
+    /* ================= EDITORIAL FLOATING CARDS + LIQUID BUBBLES ================= */
+    .liquid-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.34;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .liquid-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .bubble-orb {
+      position: absolute;
+      background: radial-gradient(
+        circle at 28% 28%,
+        rgba(245, 239, 230, 0.14) 0%,
+        rgba(201, 152, 70, 0.08) 45%,
+        rgba(110, 25, 46, 0.08) 80%,
+        transparent 100%
+      );
+      border: 1px solid rgba(201, 152, 70, 0.16);
+      backdrop-filter: blur(2px);
+      animation: liquidBubble 13s ease-in-out infinite;
+    }
+
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .event-box {
+      position: relative;
+      background: rgba(24, 29, 52, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-top: 2px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 28px 24px 26px;
+      box-shadow: 0 18px 36px rgba(6, 8, 18, 0.38);
+      animation: sereneFloat 7.5s ease-in-out infinite;
+      transition: border-color 0.35s ease, transform 0.35s ease, background 0.35s ease;
+    }
+
+    .event-box:nth-child(1) { animation-delay: 0s; animation-duration: 7.4s; }
+    .event-box:nth-child(2) { animation-delay: 1.8s; animation-duration: 8.2s; }
+    .event-box:nth-child(3) { animation-delay: 3.6s; animation-duration: 7.8s; }
+    .event-box:nth-child(4) { animation-delay: 5.2s; animation-duration: 8.6s; }
+
+    .event-box:hover {
+      border-color: rgba(201, 152, 70, 0.45);
+      border-top-color: var(--gold);
+      background: rgba(29, 35, 62, 0.88);
+    }
+
+    .event-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .event-date {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .event-roman {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: rgba(245, 239, 230, 0.55);
+    }
+
+    .event-box h3 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 600;
+      font-size: 1.24rem;
+      line-height: 1.3;
+      color: #F7F4EE;
+      margin-bottom: 10px;
+    }
+
+    .event-box p {
+      font-size: 0.84rem;
+      color: #B8BFD9;
+      line-height: 1.65;
+      font-weight: 400;
+    }
+
+    /* ABOUT & FOOTER */
+    .about-split {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .stat-card {
+      background: #FAF6F0;
+      border: 1px solid rgba(22, 25, 44, 0.1);
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--maroon);
+    }
+    .stat-label { font-size: 0.82rem; color: #4A4E63; margin-top: 4px; }
+
+    footer {
+      background: #0D101E;
+      color: #C5CADF;
+      padding: 48px 64px;
+      border-top: 2px solid rgba(201, 152, 70, 0.35);
+    }
+
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand { font-weight: 900; color: #fff; font-size: 1.15rem; letter-spacing: 0.04em; }
+    .footer-sub { font-size: 0.82rem; color: #8F95B0; margin-top: 4px; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 24, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--cream);
+      color: var(--text-dark);
+      max-width: 480px;
+      width: 100%;
+      border-radius: 24px;
+      padding: 32px;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    }
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--text-dark);
+    }
+    .modal-box h3 { font-family: 'Playfair Display', serif; font-size: 1.7rem; margin-bottom: 10px; }
+    .modal-box p { font-size: 0.88rem; color: #4A4E63; margin-bottom: 18px; line-height: 1.55; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(22, 25, 44, 0.2);
+      background: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.88rem;
+    }
+
+    #playground-portal {
+      position: relative;
+      overflow: hidden;
+      padding: 96px 24px;
+      text-align: center;
+      background: linear-gradient(180deg, #0538D6, #020E3D);
+    }
+    #playground-portal .portal-stars {
+      position: absolute;
+      inset: 0;
+      opacity: 0.3;
+      background-image: radial-gradient(white 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+    #playground-portal .portal-content {
+      position: relative;
+      z-index: 10;
+      max-width: 896px;
+      margin: 0 auto;
+    }
+    #playground-portal .portal-eyebrow {
+      display: inline-block;
+      margin-bottom: 24px;
+      padding: 6px 16px;
+      border: 1px solid rgba(201, 152, 70, 0.4);
+      border-radius: 999px;
+      background: rgba(201, 152, 70, 0.2);
+      color: #F2C66D;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    #playground-portal h2 {
+      margin-bottom: 24px;
+      color: #fff;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 6vw, 60px);
+      line-height: 1.1;
+    }
+    #playground-portal h2 span {
+      color: #78E7F4;
+    }
+    #playground-portal .portal-desc {
+      max-width: 672px;
+      margin: 0 auto 40px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 18px;
+      line-height: 1.6;
+    }
+    #playground-portal .portal-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 32px;
+      border-radius: 999px;
+      background: #fff;
+      color: #0538D6;
+      font-size: 18px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.5);
+      transition: transform 0.2s;
+    }
+    #playground-portal .portal-button:hover { transform: scale(1.05); }
+    #playground-portal .portal-note {
+      margin-top: 32px;
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 960px) {
+      .navbar, .hero-content, .section-cream, .section-navy, footer {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+      .nav-links { display: none; }
+      .floating-bar { grid-template-columns: repeat(2, 1fr); margin: 0 20px; gap: 16px; }
+      .cat-item { border-right: none; }
+      .about-split { flex-direction: column; grid-template-columns: 1fr; align-items: flex-start; }
+      .cards-grid, .timeline-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAYER 1: HERO -->
+  <section class="hero" id="hero-section">
+    <video class="bg-video" autoplay loop muted playsinline poster="hero-bg.png">
+      <source src="hero-bg.mp4" type="video/mp4">
+    </video>
+
+    <div class="particles">
+      <div class="particle" style="left: 55%; top: 75%; animation-delay: 0s;"></div>
+      <div class="particle" style="left: 68%; top: 82%; animation-delay: 2.2s; width: 4px; height: 4px;"></div>
+      <div class="particle" style="left: 78%; top: 70%; animation-delay: 4.5s;"></div>
+      <div class="particle" style="left: 86%; top: 78%; animation-delay: 1.5s; width: 6px; height: 6px;"></div>
+      <div class="particle" style="left: 62%; top: 65%; animation-delay: 6s;"></div>
+    </div>
+
+    <nav class="navbar">
+      <a href="#" class="brand">
+        <img src="assets/qfest-logo.png" alt="Logo Q-FEST" class="brand-logo"/>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="../project_pertama/index.html">Playground ✦</a></li>
+        <li><a href="#competitions">Gallery</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <button class="btn-register" onclick="openModal('register')">Register Now →</button>
+    </nav>
+
+    <div class="hero-content">
+      <div class="eyebrow">STIQ AL-MULTAZAM PROUDLY PRESENTS</div>
+      <h1 class="hero-title">
+        Q-FEST
+        <svg class="star-twinkle" width="26" height="26" viewBox="0 0 24 24" fill="#C99846">
+          <path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2L12 0Z"/>
+        </svg>
+      </h1>
+      <div class="hero-subtitle">Beyond <span>The Ordinary.</span></div>
+      <p class="hero-desc">Where Faith, Knowledge &amp; Creativity Converge.</p>
+
+      <div class="hero-actions">
+        <a href="#competitions" class="btn-primary">Explore Q-Fest →</a>
+        <button class="btn-outline" onclick="openModal('trailer')">▶ Watch Trailer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYER 2: FLOATING BAR -->
+  <div class="divider-wrapper">
+    <div class="floating-bar">
+      <a href="#competitions" class="cat-item">
+        <span class="cat-icon">🏆</span>
+        <h3>Competitions</h3>
+        <p>Show Your Best Self</p>
+      </a>
+      <a href="#events" class="cat-item">
+        <span class="cat-icon">📅</span>
+        <h3>Events</h3>
+        <p>Be Part of the Journey</p>
+      </a>
+          <a href="../project_pertama/index.html" class="cat-item">
+        <span class="cat-icon">🏝️</span>
+        <h3>Playground</h3>
+        <p>Enter Digital World</p>
+      </a>
+      <a href="#competitions" class="cat-item">
+        <span class="cat-icon">🧭</span>
+        <h3>Explore</h3>
+        <p>Discover More</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- SECTION 4: COMPETITIONS -->
+  <section class="section-cream" id="competitions">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <div class="sec-eyebrow">SHOW YOUR BEST SELF</div>
+          <h2 class="sec-title">Q-FEST <span>Competitions</span></h2>
+        </div>
+        <div class="filter-tabs">
+          <button class="tab-btn active" onclick="filterComp('all', this)">Semua</button>
+          <button class="tab-btn" onclick="filterComp('quran', this)">Al-Qur'an &amp; Dakwah</button>
+          <button class="tab-btn" onclick="filterComp('creative', this)">Karya &amp; Kreativitas</button>
+        </div>
+      </div>
+
+            <div class="cards-grid" id="comp-grid">
+        <div class="comp-card" data-cat="quran">
+          <div>
+            <span class="badge">Al-Qur'an &amp; Dakwah</span>
+            <h3>Tahfidz &amp; Tilawah</h3>
+            <p>Kompetisi hafalan dan seni baca Al-Qur'an dengan standar tajwid profesional di panggung utama.</p>
+          </div>
+          <button class="card-link" onclick="openModal('register', 'Tahfidz & Tilawah')">Daftar Cabang Ini →</button>
+        </div>
+
+        <div class="comp-card" data-cat="quran">
+          <div>
+            <span class="badge">Al-Qur'an &amp; Dakwah</span>
+            <h3>Tafsir &amp; Sains</h3>
+            <p>Karya tulis dan presentasi interaktif mengupas ayat kauniyah di era digital dan AI.</p>
+          </div>
+          <button class="card-link" onclick="openModal('register', 'Tafsir & Sains')">Daftar Cabang Ini →</button>
+        </div>
+
+        <div class="comp-card" data-cat="creative">
+          <div>
+            <span class="badge">Karya &amp; Kreativitas</span>
+            <h3>UI/UX &amp; Web Design</h3>
+            <p>Merancang pengalaman web interaktif bertema literasi Al-Qur'an modern dan futuristik.</p>
+          </div>
+          <button class="card-link" onclick="openModal('register', 'UI/UX & Web Design')">Daftar Cabang Ini →</button>
+        </div>
+
+        <div class="comp-card" data-cat="creative">
+          <div>
+            <span class="badge">Karya &amp; Kreativitas</span>
+            <h3>3D &amp; Motion Graphics</h3>
+            <p>Visualisasi 3D hybrid yang menghidupkan kisah dan pesan inspiratif secara sinematik.</p>
+          </div>
+          <button class="card-link" onclick="openModal('register', '3D & Motion Graphics')">Daftar Cabang Ini →</button>
+        </div>
+      </div>
+  </section>
+
+  <!-- SECTION 5: EVENTS TIMELINE (EDITORIAL FLOATING + LIQUID BUBBLES) -->
+  <section class="section-navy" id="events">
+    <!-- Video Gelembung Liquid (Opsional jika ada file liquid-bg.mp4) -->
+    <video class="liquid-video" autoplay loop muted playsinline>
+      <source src="liquid-bg.mp4" type="video/mp4">
+    </video>
+
+    <!-- Gelembung Liquid Halus -->
+    <div class="liquid-layer">
+      <div class="bubble-orb" style="width: 180px; height: 180px; left: 5%; top: 16%; animation-delay: 0s; animation-duration: 14s;"></div>
+      <div class="bubble-orb" style="width: 115px; height: 115px; left: 31%; bottom: 8%; animation-delay: 3s; animation-duration: 11.5s;"></div>
+      <div class="bubble-orb" style="width: 220px; height: 220px; right: 22%; top: 10%; animation-delay: 5s; animation-duration: 16s;"></div>
+      <div class="bubble-orb" style="width: 95px; height: 95px; right: 6%; bottom: 14%; animation-delay: 2s; animation-duration: 12.5s;"></div>
+    </div>
+
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <div class="sec-eyebrow">BE PART OF THE JOURNEY</div>
+          <h2 class="sec-title">Agenda &amp; <span>Rangkaian Acara</span></h2>
+        </div>
+      </div>
+
+      <div class="timeline-grid">
+        <div class="event-box">
+          <div class="event-meta">
+            <span class="event-date">Tahap 01</span>
+            <span class="event-roman">I</span>
+          </div>
+          <h3>Pembukaan &amp; Registrasi</h3>
+          <p>Pendaftaran peserta lomba serta pembukaan resmi rangkaian Q-FEST STIQ Al-Multazam.</p>
+        </div>
+        <div class="event-box">
+          <div class="event-meta">
+            <span class="event-date">Tahap 02</span>
+            <span class="event-roman">II</span>
+          </div>
+          <h3>Babak Penyisihan</h3>
+          <p>Seleksi karya dan penampilan peserta di setiap kategori perlombaan.</p>
+        </div>
+        <div class="event-box">
+          <div class="event-meta">
+            <span class="event-date">Tahap 03</span>
+            <span class="event-roman">III</span>
+          </div>
+                  <h3>Webinar &amp; Digital Playground</h3>
+          <p>Sesi talkshow inspiratif bersama pembicara global, dipadu eksplorasi 4 Pulau Digital Playground.</p>
+        </div>
+        <div class="event-box">
+          <div class="event-meta">
+            <span class="event-date">Tahap 04</span>
+            <span class="event-roman">IV</span>
+          </div>
+          <h3>Grand Finale &amp; Awarding</h3>
+          <p>Penampilan finalis terbaik, pengumuman pemenang, dan penutupan festival.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: ABOUT -->
+  <section class="section-cream" id="about">
+    <div class="container about-split">
+      <div>
+        <div class="sec-eyebrow">ABOUT Q-FEST</div>
+        <h2 class="sec-title">Ruang Bertemu Iman, <span>Ilmu &amp; Karya</span></h2>
+        <p style="margin-top: 16px; line-height: 1.7; color: #3A3E52; font-size: 0.95rem;">
+          Diselenggarakan oleh STIQ Al-Multazam, Q-FEST hadir sebagai wadah ekspresi, kompetisi, dan eksplorasi gagasan bagi generasi muda yang ingin melampaui batas kebiasaan.
+        </p>
+      </div>
+      <div class="about-stats">
+                <div class="stat-card">
+          <div class="stat-num">04</div>
+          <div class="stat-label">Digital Islands Playground</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Semangat Kolaborasi &amp; Kreasi</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ============ PORTAL KE PLAYGROUND ============ -->
+<section id="playground-portal">
+  <div class="portal-stars"></div>
+
+  <div class="portal-content">
+    <span class="portal-eyebrow">Digital Experience</span>
+    <h2>
+      Bukan Sekadar Website,<br><span>Tapi Sebuah Dunia.</span>
+    </h2>
+    <p class="portal-desc">
+      Jelajahi 4 Pulau Digital, kumpulkan XP, dan mainkan mini-games interaktif yang tidak akan kamu temukan di website festival biasa.
+    </p>
+    
+     <a href="../project_pertama/index.html" class="portal-button">
+  <span>Masuk ke Playground</span>
+  <span>🚀</span>
+</a>
+    
+    <p class="portal-note">* Best experienced on Desktop • Requires modern browser</p>
+  </div>
+</section>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">Q-FEST — STIQ AL-MULTAZAM</div>
+        <div class="footer-sub">Beyond The Ordinary · Where Faith, Knowledge &amp; Creativity Converge.</div>
+      </div>
+          <div class="footer-sub">© 2027 Q-FEST STIQ Al-Multazam. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- MODAL POPUP -->
+  <div class="modal-backdrop" id="modal" onclick="closeModalBackdrop(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    // Filter Kompetisi
+    function filterComp(cat, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.comp-card').forEach(card => {
+        card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
+      });
+    }
+
+    // Modal Interaktif
+    function openModal(type, prefill = '') {
+      const box = document.getElementById('modal-content');
+      if (type === 'register') {
+        box.innerHTML = `
+          <h3>Registrasi Q-FEST</h3>
+          <p>Isi data awal untuk mengikuti rangkaian lomba dan kegiatan Q-FEST.</p>
+          <form onsubmit="submitReg(event)">
+            <div class="form-group">
+              <label>Nama Lengkap</label>
+              <input type="text" required placeholder="Masukkan nama kamu">
+            </div>
+            <div class="form-group">
+              <label>Cabang / Kategori</label>
+                           <select id="reg-cat">
+                <option ${prefill === "Tahfidz & Tilawah" ? "selected" : ""}>Tahfidz &amp; Tilawah</option>
+                <option ${prefill === "Tafsir & Sains" ? "selected" : ""}>Tafsir &amp; Sains</option>
+                <option ${prefill === "UI/UX & Web Design" ? "selected" : ""}>UI/UX &amp; Web Design</option>
+                <option ${prefill === "3D & Motion Graphics" ? "selected" : ""}>3D &amp; Motion Graphics</option>
+                <option>Pengunjung / Peserta Umum</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Kirim Pendaftaran →</button>
+          </form>
+        `;
+      } else if (type === 'trailer') {
+        box.innerHTML = `
+          <h3>Q-FEST Teaser Preview</h3>
+          <p>Cuplikan suasana gerbang ilmu dan eksplorasi ide di Q-FEST STIQ Al-Multazam.</p>
+          <video src="hero-bg.mp4" controls autoplay muted style="width:100%; border-radius:14px; margin-bottom:14px;"></video>
+        `;
+      } else if (type === 'lab') {
+        box.innerHTML = `
+          <h3>Q-FEST Interactive Lab</h3>
+          <p>Masuk ke ruang pameran ide digital: telusuri koleksi literatur, sains, dan wawasan keislaman secara interaktif.</p>
+          <button class="btn-primary" onclick="closeModal()">Mulai Eksplorasi →</button>
+        `;
+      }
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function submitReg(e) {
+      e.preventDefault();
+      document.getElementById('modal-content').innerHTML = `
+        <h3>Pendaftaran Tercatat</h3>
+        <p>Terima kasih! Data registrasimu sudah tercatat di pratinjau halaman ini.</p>
+        <button class="btn-primary" onclick="closeModal()">Tutup</button>
+      `;
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function closeModalBackdrop(e) {
+      if (e.target.id === 'modal') closeModal();
+    }
+  </script>
+</body>
+</html>

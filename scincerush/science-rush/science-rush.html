@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Science Rush - Brain Island (QFest)</title>
+  <style>
+    /* =========================================================
+       SCIENCE RUSH - BRAIN ISLAND (QFEST)
+       Tema: Futuristic Science Arcade (Biru, Ungu, Aksen Kuning)
+       ========================================================= */
+    :root {
+      --sr-bg-dark: #070b1e;
+      --sr-bg-panel: #11183d;
+      --sr-bg-card: #182254;
+      --sr-blue: #2563eb;
+      --sr-cyan: #38bdf8;
+      --sr-purple: #8b5cf6;
+      --sr-purple-dark: #4c1d95;
+      --sr-yellow: #facc15;
+      --sr-yellow-hover: #fde047;
+      --sr-green: #10b981;
+      --sr-red: #ef4444;
+      --sr-text: #f8fafc;
+      --sr-text-muted: #94a3b8;
+      --sr-border: rgba(139, 92, 246, 0.4);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #1d2763 0%, #050816 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--sr-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Demo Launcher */
+    .brain-island-demo-launcher {
+      text-align: center;
+      padding: 32px;
+      background: rgba(17, 24, 61, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      max-width: 420px;
+      margin: 16px;
+    }
+
+    .brain-island-demo-launcher h2 {
+      margin: 0 0 8px;
+      color: var(--sr-cyan);
+      font-size: 1.4rem;
+    }
+
+    .brain-island-demo-launcher p {
+      margin: 0 0 20px;
+      color: var(--sr-text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Modal Overlay */
+    .sr-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(4, 6, 18, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--sr-text);
+      box-sizing: border-box;
+    }
+
+    .sr-modal-overlay.sr-open {
+      display: flex;
+      animation: srFadeIn 0.25s ease-out;
+    }
+
+    .sr-modal-overlay *,
+    .sr-modal-overlay *::before,
+    .sr-modal-overlay *::after {
+      box-sizing: border-box;
+    }
+
+    /* Container Utama */
+    .sr-modal-container {
+      position: relative;
+      width: 100%;
+      max-width: 700px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(155deg, var(--sr-bg-dark) 0%, #140f36 55%, #0d1b42 100%);
+      border: 2px solid var(--sr-purple);
+      border-radius: 22px;
+      box-shadow:
+        0 0 40px rgba(139, 92, 246, 0.35),
+        0 0 18px rgba(56, 189, 248, 0.2),
+        inset 0 0 24px rgba(37, 99, 235, 0.18);
+      padding: 20px 24px 28px;
+    }
+
+    /* Dekorasi Latar Laboratorium Sains + Foto Opsional */
+    .sr-lab-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 20px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sr-lab-photo-bg {
+      position: absolute;
+      inset: 0;
+      background-position: center;
+      background-size: cover;
+      opacity: 0.14;
+      mix-blend-mode: screen;
+    }
+
+    .sr-grid-pattern {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .sr-scanline {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(56, 189, 248, 0.04) 50%,
+        transparent 100%
+      );
+      background-size: 100% 8px;
+      opacity: 0.55;
+    }
+
+    .sr-glow {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.42;
+    }
+
+    .sr-glow-blue {
+      top: -70px;
+      left: -70px;
+      background: var(--sr-blue);
+    }
+
+    .sr-glow-purple {
+      bottom: -70px;
+      right: -70px;
+      background: var(--sr-purple);
+    }
+
+    /* Header */
+    .sr-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.2);
+    }
+
+    .sr-badge-island {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--sr-yellow);
+      background: rgba(139, 92, 246, 0.2);
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+
+    .sr-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--sr-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--sr-cyan);
+      animation: srPulse 1.5s infinite;
+    }
+
+    .sr-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sr-icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--sr-text);
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sr-icon-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--sr-yellow);
+    }
+
+    .sr-close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--sr-text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sr-close-btn:hover {
+      background: var(--sr-red);
+      border-color: var(--sr-red);
+      transform: scale(1.05);
+    }
+
+    /* Screens */
+    .sr-screen {
+      position: relative;
+      z-index: 2;
+      display: none;
+    }
+
+    .sr-screen.sr-active {
+      display: block;
+      animation: srSlideUp 0.3s ease-out;
+    }
+
+    /* Intro Screen */
+    #sr-screen-intro {
+      text-align: center;
+    }
+
+    .sr-hero-icon {
+      font-size: 3.5rem;
+      margin-bottom: 6px;
+      display: inline-block;
+      filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.55));
+      animation: srFloat 3s ease-in-out infinite;
+    }
+
+    .sr-main-title {
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin: 0 0 8px;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 3px 0 var(--sr-purple-dark), 0 0 22px rgba(37, 99, 235, 0.6);
+    }
+
+    .sr-main-title span {
+      color: var(--sr-yellow);
+    }
+
+    .sr-subtitle {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      max-width: 500px;
+      margin: 0 auto 18px;
+      line-height: 1.55;
+    }
+
+    .sr-categories-preview {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .sr-cat-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(139, 92, 246, 0.28));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #f8fafc;
+    }
+
+    .sr-instructions-box {
+      background: rgba(17, 24, 61, 0.9);
+      border: 1px solid var(--sr-border);
+      border-radius: 15px;
+      padding: 16px 20px;
+      text-align: left;
+      margin-bottom: 22px;
+    }
+
+    .sr-instructions-box h3 {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+      color: var(--sr-yellow);
+    }
+
+    .sr-instructions-box ul {
+      margin: 0;
+      padding-left: 20px;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    /* Tombol Utama & Sekunder */
+    .sr-btn-primary {
+      background: var(--sr-yellow);
+      color: #090d24;
+      border: none;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.8px;
+      padding: 14px 36px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #ca8a04, 0 0 22px rgba(250, 204, 21, 0.4);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .sr-btn-primary:hover {
+      background: var(--sr-yellow-hover);
+      transform: translateY(-2px);
+    }
+
+    .sr-btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #ca8a04;
+    }
+
+    .sr-btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--sr-text);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 13px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sr-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* HUD Permainan */
+    .sr-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--sr-bg-panel);
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .sr-hud-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sr-hud-score {
+      text-align: right;
+    }
+
+    .sr-hud-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--sr-text-muted);
+    }
+
+    .sr-hud-value {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: var(--sr-yellow);
+    }
+
+    .sr-progress-bar-wrap {
+      flex: 1;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sr-progress-bar-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--sr-cyan), var(--sr-purple), var(--sr-yellow));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Kartu Pertanyaan */
+    .sr-question-card {
+      background: var(--sr-bg-card);
+      border: 1.5px solid rgba(139, 92, 246, 0.45);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .sr-question-card.sr-shake {
+      animation: srShake 0.32s ease;
+    }
+
+    .sr-q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .sr-q-category {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 11px;
+      border-radius: 7px;
+      background: rgba(37, 99, 235, 0.4);
+      color: var(--sr-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .sr-streak-badge {
+      display: none;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #090d24;
+      background: var(--sr-yellow);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .sr-streak-badge.sr-visible {
+      display: inline-block;
+      animation: srPop 0.3s ease;
+    }
+
+    .sr-q-image-wrap {
+      display: none;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(9, 13, 36, 0.7);
+      text-align: center;
+    }
+
+    .sr-q-image-wrap.sr-visible {
+      display: block;
+    }
+
+    .sr-q-image {
+      display: block;
+      max-width: 100%;
+      max-height: 190px;
+      width: auto;
+      margin: 0 auto;
+      object-fit: cover;
+    }
+
+    .sr-q-text {
+      font-size: 1.16rem;
+      line-height: 1.48;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    /* Opsi Jawaban */
+    .sr-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sr-option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: rgba(11, 17, 41, 0.72);
+      border: 1.5px solid rgba(139, 92, 246, 0.38);
+      color: var(--sr-text);
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sr-option-btn:hover:not(:disabled) {
+      border-color: var(--sr-yellow);
+      background: rgba(139, 92, 246, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .sr-option-btn:disabled {
+      cursor: default;
+    }
+
+    .sr-option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(250, 204, 21, 0.15);
+      color: var(--sr-yellow);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .sr-option-btn.sr-correct {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--sr-green);
+      color: #ecfdf5;
+    }
+
+    .sr-option-btn.sr-correct .sr-option-letter {
+      background: var(--sr-green);
+      border-color: var(--sr-green);
+      color: #064e3b;
+    }
+
+    .sr-option-btn.sr-wrong {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: var(--sr-red);
+      color: #fef2f2;
+    }
+
+    .sr-option-btn.sr-wrong .sr-option-letter {
+      background: var(--sr-red);
+      border-color: var(--sr-red);
+      color: #ffffff;
+    }
+
+    .sr-option-btn.sr-dimmed {
+      opacity: 0.48;
+    }
+
+    /* Panel Feedback Edukatif */
+    .sr-feedback-panel {
+      display: none;
+      margin-top: 16px;
+      background: rgba(11, 17, 41, 0.94);
+      border-left: 4px solid var(--sr-yellow);
+      border-radius: 12px;
+      padding: 15px 18px;
+    }
+
+    .sr-feedback-panel.sr-visible {
+      display: block;
+      animation: srSlideUp 0.25s ease-out;
+    }
+
+    .sr-feedback-panel.sr-fb-correct {
+      border-left-color: var(--sr-green);
+    }
+
+    .sr-feedback-panel.sr-fb-wrong {
+      border-left-color: var(--sr-red);
+    }
+
+    .sr-feedback-header {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .sr-feedback-explanation {
+      margin: 0 0 14px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .sr-btn-next {
+      background: linear-gradient(90deg, var(--sr-blue), var(--sr-purple));
+      color: #ffffff;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .sr-btn-next:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    /* Result Screen */
+    #sr-screen-result {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .sr-result-trophy-wrap {
+      margin-bottom: 8px;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sr-result-trophy-img {
+      display: none;
+      max-height: 76px;
+      width: auto;
+      filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.5));
+      animation: srPop 0.4s ease;
+    }
+
+    .sr-result-trophy-img.sr-visible {
+      display: block;
+    }
+
+    .sr-result-trophy {
+      font-size: 3.8rem;
+      line-height: 1;
+      animation: srPop 0.4s ease;
+    }
+
+    .sr-result-trophy.sr-hidden {
+      display: none;
+    }
+
+    .sr-result-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      margin: 0 0 8px;
+      color: var(--sr-yellow);
+    }
+
+    .sr-result-desc {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      margin: 0 auto 22px;
+    }
+
+    .sr-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .sr-stat-card {
+      background: var(--sr-bg-panel);
+      border: 1px solid var(--sr-border);
+      border-radius: 14px;
+      padding: 16px 10px;
+    }
+
+    .sr-stat-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--sr-text-muted);
+      margin-bottom: 6px;
+    }
+
+    .sr-stat-number {
+      font-size: 1.55rem;
+      font-weight: 900;
+    }
+
+    .sr-text-yellow { color: var(--sr-yellow); }
+    .sr-text-cyan { color: var(--sr-cyan); }
+    .sr-text-purple { color: #c084fc; }
+
+    .sr-result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Animasi */
+    @keyframes srFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes srSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes srPop {
+      0% { transform: scale(0.82); }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes srFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes srPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    @keyframes srShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Responsif Mobile */
+    @media (max-width: 600px) {
+      .sr-modal-container {
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      .sr-main-title {
+        font-size: 1.75rem;
+      }
+
+      .sr-options-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sr-stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sr-result-actions .sr-btn-primary,
+      .sr-result-actions .sr-btn-secondary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tombol Simulasi Pemanggil Wahana di Brain Island -->
+  <div class="brain-island-demo-launcher">
+    <h2>🏝️ Brain Island — QFest</h2>
+    <p>Klik tombol di bawah untuk membuka wahana mini-game <strong>Science Rush</strong>.</p>
+    <button type="button" class="sr-btn-primary" onclick="window.ScienceRush.open()">
+      ⚛️ Buka Science Rush
+    </button>
+  </div>
+
+  <!-- Modal Wahana Science Rush - Brain Island QFest -->
+  <div id="science-rush-modal" class="sr-modal-overlay sr-open" aria-hidden="false" role="dialog" aria-labelledby="sr-title">
+    <div class="sr-modal-container">
+      <!-- Dekorasi Latar Laboratorium Sains -->
+      <div class="sr-lab-bg">
+        <div class="sr-lab-photo-bg" id="sr-lab-photo-bg"></div>
+        <div class="sr-glow sr-glow-blue"></div>
+        <div class="sr-glow sr-glow-purple"></div>
+        <div class="sr-grid-pattern"></div>
+        <div class="sr-scanline"></div>
+      </div>
+
+      <!-- Header Modal -->
+      <header class="sr-header">
+        <div class="sr-badge-island">
+          <span class="sr-dot"></span> BRAIN ISLAND // ARCADE LAB
+        </div>
+        <div class="sr-header-actions">
+          <button type="button" class="sr-icon-btn" id="sr-btn-sound" title="Toggle Suara" aria-pressed="false">
+            🔊 Audio
+          </button>
+          <button type="button" class="sr-close-btn" id="sr-btn-close" title="Tutup Permainan" aria-label="Tutup">
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <!-- SCREEN 1: HALAMAN PEMBUKA -->
+      <section id="sr-screen-intro" class="sr-screen sr-active">
+        <div class="sr-hero-icon" aria-hidden="true">⚛️</div>
+        <h1 id="sr-title" class="sr-main-title">SCIENCE <span>RUSH</span></h1>
+        <p class="sr-subtitle">
+          Uji kecepatan berpikir dan wawasan sainsmu di laboratorium masa depan Brain Island!
+        </p>
+
+        <div class="sr-categories-preview">
+          <span class="sr-cat-pill">🪐 Astronomi</span>
+          <span class="sr-cat-pill">🧬 Biologi</span>
+          <span class="sr-cat-pill">⚡ Fisika</span>
+          <span class="sr-cat-pill">🤖 Teknologi</span>
+          <span class="sr-cat-pill">🌱 Lingkungan</span>
+        </div>
+
+        <div class="sr-instructions-box">
+          <h3>📋 Petunjuk Bermain:</h3>
+          <ul>
+            <li>Jawab <strong>10 pertanyaan acak</strong> seputar sains umum.</li>
+            <li>Pilih 1 dari 4 opsi jawaban yang tersedia.</li>
+            <li>Setiap jawaban benar bernilai <strong>+100 poin</strong> (plus bonus beruntun!).</li>
+            <li>Pelajari fakta singkat di balik setiap jawaban.</li>
+          </ul>
+        </div>
+
+        <button type="button" id="sr-btn-play" class="sr-btn-primary">
+          ▶ PLAY NOW
+        </button>
+      </section>
+
+      <!-- SCREEN 2: AREA PERMAINAN -->
+      <section id="sr-screen-game" class="sr-screen">
+        <!-- HUD: Progres & Skor -->
+        <div class="sr-hud">
+          <div class="sr-hud-item">
+            <span class="sr-hud-label">PERTANYAAN</span>
+            <span class="sr-hud-value" id="sr-progress-text">1 / 10</span>
+          </div>
+          <div class="sr-progress-bar-wrap">
+            <div class="sr-progress-bar-fill" id="sr-progress-bar"></div>
+          </div>
+          <div class="sr-hud-item sr-hud-score">
+            <span class="sr-hud-label">SKOR</span>
+            <span class="sr-hud-value" id="sr-score-text">0</span>
+          </div>
+        </div>
+
+        <!-- Kartu Pertanyaan -->
+        <div class="sr-question-card" id="sr-question-card">
+          <div class="sr-q-meta">
+            <span class="sr-q-category" id="sr-q-category">ASTRONOMI</span>
+            <span class="sr-streak-badge" id="sr-streak-badge">🔥 Streak x2</span>
+          </div>
+
+          <!-- Gambar Opsional per Soal (dari ./assets/images/...) -->
+          <div class="sr-q-image-wrap" id="sr-q-image-wrap">
+            <img id="sr-q-image" class="sr-q-image" alt="Ilustrasi sains" />
+          </div>
+
+          <h2 class="sr-q-text" id="sr-q-text">Memuat pertanyaan...</h2>
+
+          <!-- 4 Pilihan Jawaban -->
+          <div class="sr-options-grid" id="sr-options-grid"></div>
+        </div>
+
+        <!-- Panel Feedback & Penjelasan Edukatif -->
+        <div class="sr-feedback-panel" id="sr-feedback-panel">
+          <div class="sr-feedback-header" id="sr-feedback-status"></div>
+          <p class="sr-feedback-explanation" id="sr-feedback-explanation"></p>
+          <button type="button" id="sr-btn-next" class="sr-btn-next">
+            Lanjut ➔
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: HALAMAN HASIL AKHIR -->
+      <section id="sr-screen-result" class="sr-screen">
+        <div class="sr-result-trophy-wrap">
+          <img id="sr-result-trophy-img" class="sr-result-trophy-img" alt="Trofi Hasil" />
+          <div class="sr-result-trophy" id="sr-result-icon">🏆</div>
+        </div>
+        <h2 class="sr-result-title" id="sr-result-rank">ILMUWAN JENIUS!</h2>
+        <p class="sr-result-desc" id="sr-result-message">
+          Eksperimen selesai! Berikut hasil analisis performamu di Brain Island:
+        </p>
+
+        <div class="sr-stats-grid">
+          <div class="sr-stat-card">
+            <span class="sr-stat-label">TOTAL SKOR</span>
+            <span class="sr-stat-number sr-text-yellow" id="sr-final-score">0</span>
+          </div>
+          <div class="sr-stat-card">
+            <span class="sr-stat-label">JAWABAN BENAR</span>
+            <span class="sr-stat-number sr-text-cyan" id="sr-final-correct">0 / 10</span>
+          </div>
+          <div class="sr-stat-card">
+            <span class="sr-stat-label">AKURASI</span>
+            <span class="sr-stat-number sr-text-purple" id="sr-final-accuracy">0%</span>
+          </div>
+        </div>
+
+        <div class="sr-result-actions">
+          <button type="button" id="sr-btn-replay" class="sr-btn-primary">
+            ↻ MAIN LAGI
+          </button>
+          <button type="button" id="sr-btn-exit" class="sr-btn-secondary">
+            Kembali ke Brain Island
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Science Rush - Mini-Game Edukasi Brain Island (QFest)
+     * Vanilla JS | Terisolasi, Modular & Terhubung ke ./assets/
+     */
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. KONFIGURASI ASET SESUAI STRUKTUR FOLDER
+         ========================================================= */
+      const SR_ASSETS = {
+        labBackgroundImage: './assets/images/lab-bg.jpg',
+        trophyImage: './assets/images/trophy.png',
+        audio: {
+          click: './assets/audio/click.mp3',
+          correct: './assets/audio/correct.mp3',
+          wrong: './assets/audio/wrong.mp3',
+          finish: './assets/audio/finish.mp3'
+        }
+      };
+
+      /* =========================================================
+         2. BANK PERTANYAAN (MUDAH DITAMBAH & DIEDIT)
+         ========================================================= */
+      const SCIENCE_RUSH_QUESTIONS = [
+        // --- ASTRONOMI ---
+        {
+          category: 'Astronomi',
+          question: 'Planet manakah di Tata Surya yang memiliki rotasi paling lambat sehingga satu harinya lebih lama daripada satu tahunnya?',
+          options: ['Merkurius', 'Venus', 'Mars', 'Neptunus'],
+          answerIndex: 1,
+          explanation: 'Venus berotasi pada porosnya sangat lambat (243 hari Bumi), lebih lama dibandingkan waktu revolusinya mengelilingi Matahari (225 hari Bumi).'
+        },
+        {
+          category: 'Astronomi',
+          question: 'Apa nama titik di sekitar lubang hitam (black hole) di mana cahaya sekalipun tidak lagi dapat meloloskan diri?',
+          options: ['Singularitas', 'Event Horizon', 'Nebula', 'Supernova'],
+          answerIndex: 1,
+          explanation: 'Event Horizon (Cakrawala Peristiwa) adalah batas gravitasi lubang hitam yang kecepatan lepasnya melebihi kecepatan cahaya.'
+        },
+        {
+          category: 'Astronomi',
+          question: 'Sebagian besar energi Matahari dihasilkan melalui reaksi fusi nuklir yang mengubah...',
+          options: ['Helium menjadi Karbon', 'Hidrogen menjadi Helium', 'Oksigen menjadi Nitrogen', 'Uranium menjadi Timbal'],
+          answerIndex: 1,
+          explanation: 'Di inti Matahari, tekanan dan suhu ekstrem menggabungkan inti atom Hidrogen menjadi Helium sambil melepaskan energi cahaya dan panas.'
+        },
+
+        // --- BIOLOGI ---
+        {
+          category: 'Biologi',
+          question: 'Organel sel manakah yang dijuluki sebagai "powerhouse of the cell" karena menghasilkan sebagian besar energi ATP?',
+          options: ['Ribosom', 'Mitokondria', 'Badan Golgi', 'Lisosom'],
+          answerIndex: 1,
+          explanation: 'Mitokondria melakukan respirasi seluler untuk mengubah nutrisi menjadi Adenosina Trifosfat (ATP), sumber energi utama sel.'
+        },
+        {
+          category: 'Biologi',
+          question: 'Molekul DNA memiliki struktur heliks ganda yang dihubungkan oleh pasangan basa nitrogen. Pasangan yang benar adalah...',
+          options: ['Adenin dengan Guanin', 'Adenin dengan Timin', 'Sitosin dengan Timin', 'Guanin dengan Urasil'],
+          answerIndex: 1,
+          explanation: 'Dalam DNA, Adenin (A) selalu berpasangan dengan Timin (T), sedangkan Sitosin (C) berpasangan dengan Guanin (G).'
+        },
+        {
+          category: 'Biologi',
+          question: 'Proses tumbuhan hijau mengubah energi cahaya matahari menjadi energi kimia berupa glukosa disebut...',
+          options: ['Respirasi', 'Transpirasi', 'Fotosintesis', 'Fermentasi'],
+          answerIndex: 2,
+          explanation: 'Fotosintesis memanfaatkan klorofil untuk mengubah karbon dioksida dan air menjadi glukosa serta oksigen dengan bantuan cahaya.'
+        },
+
+        // --- FISIKA ---
+        {
+          category: 'Fisika',
+          question: 'Mengapa penumpang terdorong ke depan saat mobil yang melaju kencang direm mendadak?',
+          options: ['Hukum I Newton (Inersia)', 'Hukum Gravitasi Universal', 'Efek Doppler', 'Hukum Kekekalan Energi'],
+          answerIndex: 0,
+          explanation: 'Hukum I Newton menyatakan benda yang bergerak cenderung mempertahankan keadaannya untuk terus bergerak kecuali ada gaya luar yang menghentikannya.'
+        },
+        {
+          category: 'Fisika',
+          question: 'Gelombang manakah yang TIDAK memerlukan medium perantara sehingga dapat merambat di ruang hampa?',
+          options: ['Gelombang Bunyi', 'Gelombang Elektromagnetik', 'Gelombang Seismik', 'Gelombang Permukaan Air'],
+          answerIndex: 1,
+          explanation: 'Gelombang elektromagnetik (seperti cahaya, sinar-X, dan gelombang radio) dapat merambat tanpa medium materi.'
+        },
+        {
+          category: 'Fisika',
+          question: 'Satuan standar internasional (SI) untuk mengukur hambatan listrik adalah...',
+          options: ['Ampere', 'Volt', 'Ohm', 'Watt'],
+          answerIndex: 2,
+          explanation: 'Ohm (Ω) adalah satuan SI untuk hambatan listrik, dinamai dari fisikawan Jerman Georg Simon Ohm.'
+        },
+
+        // --- TEKNOLOGI ---
+        {
+          category: 'Teknologi',
+          question: 'Dalam komputasi kuantum, unit dasar informasi yang dapat berada dalam keadaan 0 dan 1 secara bersamaan disebut...',
+          options: ['Byte', 'Qubit', 'Pixel', 'Transistor'],
+          answerIndex: 1,
+          explanation: 'Qubit (Quantum Bit) memanfaatkan prinsip superposisi kuantum untuk memproses kombinasi informasi jauh lebih paralel dibanding bit klasik.'
+        },
+        {
+          category: 'Teknologi',
+          question: 'Teknologi panel surya mengubah energi cahaya matahari langsung menjadi energi listrik memanfaatkan fenomena...',
+          options: ['Efek Fotolistrik / Fotovoltaik', 'Induksi Elektromagnetik', 'Termoelektrik', 'Piezoelektrik'],
+          answerIndex: 0,
+          explanation: 'Efek fotovoltaik terjadi ketika foton cahaya menumbuk material semikonduktor (seperti silikon) dan melepaskan elektron sehingga menghasilkan arus listrik.'
+        },
+        {
+          category: 'Teknologi',
+          question: 'Komponen utama pada prosesor komputer modern yang berfungsi sebagai sakelar elektronik mikroskopis adalah...',
+          options: ['Kapasitor', 'Transistor', 'Induktor', 'Resistor'],
+          answerIndex: 1,
+          explanation: 'Miliaran transistor mikroskopis di dalam chip prosesor mengatur aliran sinyal listrik untuk menjalankan logika biner.'
+        },
+
+        // --- LINGKUNGAN ---
+        {
+          category: 'Lingkungan',
+          question: 'Lapisan ozon di stratosfer Bumi berperan sangat penting bagi kehidupan karena berfungsi untuk...',
+          options: ['Menghasilkan oksigen pernapasan', 'Menyerap sebagian besar radiasi ultraviolet (UV)', 'Mencegah hujan asam', 'Menjaga medan magnet Bumi'],
+          answerIndex: 1,
+          explanation: 'Lapisan ozon (O₃) menyaring radiasi UV-B dan UV-C berbahaya dari Matahari agar tidak merusak DNA makhluk hidup di permukaan Bumi.'
+        },
+        {
+          category: 'Lingkungan',
+          question: 'Gas rumah kaca manakah yang memiliki potensi memerangkap panas jauh lebih kuat per molekul dibanding CO₂ dan sering dihasilkan dari peternakan serta limbah organik?',
+          options: ['Metana (CH₄)', 'Nitrogen (N₂)', 'Argon (Ar)', 'Helium (He)'],
+          answerIndex: 0,
+          explanation: 'Metana (CH₄) memiliki daya tangkap panas sekitar 28 kali lebih kuat daripada karbon dioksida dalam rentang waktu 100 tahun.'
+        },
+        {
+          category: 'Lingkungan',
+          question: 'Fenomena pemutihan terumbu karang (coral bleaching) umumnya dipicu oleh...',
+          options: ['Penurunan kadar garam laut', 'Kenaikan suhu air laut yang ekstrem', 'Berkurangnya cahaya matahari', 'Gelombang pasang surut'],
+          answerIndex: 1,
+          explanation: 'Suhu air laut yang terlalu hangat membuat karang stres dan mengeluarkan alga simbiotik (zooxanthellae) yang memberinya warna dan nutrisi.'
+        }
+      ];
+
+      /* =========================================================
+         3. KONFIGURASI & STATE PERMAINAN
+         ========================================================= */
+      const TOTAL_QUESTIONS = 10;
+      const BASE_POINTS = 100;
+      const STREAK_BONUS = 20;
+
+      const state = {
+        questionPool: [...SCIENCE_RUSH_QUESTIONS],
+        currentQuestions: [],
+        currentIndex: 0,
+        score: 0,
+        correctCount: 0,
+        streak: 0,
+        isAnswered: false,
+        soundEnabled: true
+      };
+
+      /* =========================================================
+         4. REFERENSI ELEMEN DOM & AUDIO
+         ========================================================= */
+      const dom = {};
+      const audioPlayers = {};
+
+      function cacheDOM() {
+        dom.modal = document.getElementById('science-rush-modal');
+        dom.labPhotoBg = document.getElementById('sr-lab-photo-bg');
+        dom.btnSound = document.getElementById('sr-btn-sound');
+        dom.btnClose = document.getElementById('sr-btn-close');
+        dom.btnPlay = document.getElementById('sr-btn-play');
+        dom.btnNext = document.getElementById('sr-btn-next');
+        dom.btnReplay = document.getElementById('sr-btn-replay');
+        dom.btnExit = document.getElementById('sr-btn-exit');
+
+        dom.screenIntro = document.getElementById('sr-screen-intro');
+        dom.screenGame = document.getElementById('sr-screen-game');
+        dom.screenResult = document.getElementById('sr-screen-result');
+
+        dom.progressText = document.getElementById('sr-progress-text');
+        dom.progressBar = document.getElementById('sr-progress-bar');
+        dom.scoreText = document.getElementById('sr-score-text');
+
+        dom.questionCard = document.getElementById('sr-question-card');
+        dom.qCategory = document.getElementById('sr-q-category');
+        dom.streakBadge = document.getElementById('sr-streak-badge');
+        dom.qImageWrap = document.getElementById('sr-q-image-wrap');
+        dom.qImage = document.getElementById('sr-q-image');
+        dom.qText = document.getElementById('sr-q-text');
+        dom.optionsGrid = document.getElementById('sr-options-grid');
+
+        dom.feedbackPanel = document.getElementById('sr-feedback-panel');
+        dom.feedbackStatus = document.getElementById('sr-feedback-status');
+        dom.feedbackExplanation = document.getElementById('sr-feedback-explanation');
+
+        dom.resultTrophyImg = document.getElementById('sr-result-trophy-img');
+        dom.resultIcon = document.getElementById('sr-result-icon');
+        dom.resultRank = document.getElementById('sr-result-rank');
+        dom.resultMessage = document.getElementById('sr-result-message');
+        dom.finalScore = document.getElementById('sr-final-score');
+        dom.finalCorrect = document.getElementById('sr-final-correct');
+        dom.finalAccuracy = document.getElementById('sr-final-accuracy');
+      }
+
+      function setupAssets() {
+        // Background foto lab jika tersedia di ./assets/images/lab-bg.jpg
+        if (dom.labPhotoBg && SR_ASSETS.labBackgroundImage) {
+          const probe = new Image();
+          probe.onload = () => {
+            dom.labPhotoBg.style.backgroundImage = `url("${SR_ASSETS.labBackgroundImage}")`;
+          };
+          probe.src = SR_ASSETS.labBackgroundImage;
+        }
+
+        // Gambar trofi hasil jika tersedia di ./assets/images/trophy.png
+        if (dom.resultTrophyImg && SR_ASSETS.trophyImage) {
+          dom.resultTrophyImg.onload = () => {
+            dom.resultTrophyImg.classList.add('sr-visible');
+            if (dom.resultIcon) dom.resultIcon.classList.add('sr-hidden');
+          };
+          dom.resultTrophyImg.onerror = () => {
+            dom.resultTrophyImg.classList.remove('sr-visible');
+            if (dom.resultIcon) dom.resultIcon.classList.remove('sr-hidden');
+          };
+          dom.resultTrophyImg.src = SR_ASSETS.trophyImage;
+        }
+
+        // Player audio di ./assets/audio/
+        Object.entries(SR_ASSETS.audio).forEach(([key, src]) => {
+          if (!src) return;
+          const el = new Audio(src);
+          el.preload = 'auto';
+          audioPlayers[key] = el;
+        });
+      }
+
+      function playSfx(name) {
+        if (!state.soundEnabled) return;
+        const player = audioPlayers[name];
+        if (!player) return;
+        try {
+          player.currentTime = 0;
+          player.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      function toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        if (dom.btnSound) {
+          dom.btnSound.textContent = state.soundEnabled ? '🔊 Audio' : '🔇 Mute';
+          dom.btnSound.setAttribute('aria-pressed', String(!state.soundEnabled));
+        }
+      }
+
+      /* =========================================================
+         5. UTILITAS & NAVIGASI LAYAR
+         ========================================================= */
+      function shuffleArray(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function showScreen(screenEl) {
+        [dom.screenIntro, dom.screenGame, dom.screenResult].forEach((s) => {
+          if (s) s.classList.remove('sr-active');
+        });
+        if (screenEl) screenEl.classList.add('sr-active');
+      }
+
+      /* =========================================================
+         6. LOGIKA INTI PERMAINAN
+         ========================================================= */
+      function openGameModal() {
+        if (!dom.modal) return;
+        playSfx('click');
+        dom.modal.classList.add('sr-open');
+        dom.modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        showScreen(dom.screenIntro);
+      }
+
+      function closeGameModal() {
+        if (!dom.modal) return;
+        dom.modal.classList.remove('sr-open');
+        dom.modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (window.parent !== window) {
+          const targetOrigin = window.location.origin === 'null' ? '*' : window.location.origin;
+          window.parent.postMessage({ type: 'qfest:close-brain-game' }, targetOrigin);
+        }
+      }
+
+      function startGame() {
+        playSfx('click');
+        const count = Math.min(TOTAL_QUESTIONS, state.questionPool.length);
+        state.currentQuestions = shuffleArray(state.questionPool).slice(0, count);
+        state.currentIndex = 0;
+        state.score = 0;
+        state.correctCount = 0;
+        state.streak = 0;
+        state.isAnswered = false;
+
+        updateHUD();
+        showScreen(dom.screenGame);
+        renderQuestion();
+      }
+
+      function updateHUD() {
+        const total = state.currentQuestions.length;
+        const currentNum = state.currentIndex + 1;
+        dom.progressText.textContent = `${currentNum} / ${total}`;
+        dom.progressBar.style.width = `${(currentNum / total) * 100}%`;
+        dom.scoreText.textContent = state.score;
+      }
+
+      function renderQuestion() {
+        state.isAnswered = false;
+        const qData = state.currentQuestions[state.currentIndex];
+
+        dom.questionCard.classList.remove('sr-shake');
+        dom.feedbackPanel.className = 'sr-feedback-panel';
+        dom.qCategory.textContent = qData.category;
+        dom.qText.textContent = qData.question;
+
+        if (qData.image) {
+          dom.qImage.src = qData.image;
+          dom.qImage.alt = `Ilustrasi ${qData.category}`;
+          dom.qImageWrap.classList.add('sr-visible');
+          dom.qImage.onerror = () => dom.qImageWrap.classList.remove('sr-visible');
+        } else {
+          dom.qImage.removeAttribute('src');
+          dom.qImageWrap.classList.remove('sr-visible');
+        }
+
+        if (state.streak >= 2) {
+          dom.streakBadge.textContent = `🔥 Streak x${state.streak}`;
+          dom.streakBadge.classList.add('sr-visible');
+        } else {
+          dom.streakBadge.classList.remove('sr-visible');
+        }
+
+        const letters = ['A', 'B', 'C', 'D'];
+        dom.optionsGrid.innerHTML = '';
+
+        qData.options.forEach((optionText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sr-option-btn';
+          btn.innerHTML = `
+            <span class="sr-option-letter">${letters[idx]}</span>
+            <span class="sr-option-text">${optionText}</span>
+          `;
+          btn.addEventListener('click', () => handleAnswerSelect(idx));
+          dom.optionsGrid.appendChild(btn);
+        });
+
+        const isLast = state.currentIndex === state.currentQuestions.length - 1;
+        dom.btnNext.textContent = isLast ? 'Lihat Hasil Akhir 🏁' : 'Pertanyaan Berikutnya ➔';
+      }
+
+      function handleAnswerSelect(selectedIndex) {
+        if (state.isAnswered) return;
+        state.isAnswered = true;
+
+        const qData = state.currentQuestions[state.currentIndex];
+        const isCorrect = selectedIndex === qData.answerIndex;
+        const optionButtons = dom.optionsGrid.querySelectorAll('.sr-option-btn');
+
+        optionButtons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === qData.answerIndex) {
+            btn.classList.add('sr-correct');
+          } else if (idx === selectedIndex && !isCorrect) {
+            btn.classList.add('sr-wrong');
+          } else {
+            btn.classList.add('sr-dimmed');
+          }
+        });
+
+        if (isCorrect) {
+          playSfx('correct');
+          state.correctCount += 1;
+          state.streak += 1;
+          const bonus = state.streak > 1 ? (state.streak - 1) * STREAK_BONUS : 0;
+          const earned = BASE_POINTS + bonus;
+          state.score += earned;
+          dom.scoreText.textContent = state.score;
+
+          dom.feedbackPanel.classList.add('sr-visible', 'sr-fb-correct');
+          dom.feedbackStatus.innerHTML = `✅ <strong>Tepat Sekali!</strong> (+${earned} poin)`;
+        } else {
+          playSfx('wrong');
+          state.streak = 0;
+          dom.streakBadge.classList.remove('sr-visible');
+          dom.questionCard.classList.add('sr-shake');
+
+          dom.feedbackPanel.classList.add('sr-visible', 'sr-fb-wrong');
+          dom.feedbackStatus.innerHTML = `❌ <strong>Kurang Tepat!</strong> Jawaban benar: <u>${qData.options[qData.answerIndex]}</u>`;
+        }
+
+        dom.feedbackExplanation.textContent = qData.explanation;
+      }
+
+      function nextQuestion() {
+        playSfx('click');
+        if (state.currentIndex < state.currentQuestions.length - 1) {
+          state.currentIndex += 1;
+          updateHUD();
+          renderQuestion();
+        } else {
+          showResultScreen();
+        }
+      }
+
+      function showResultScreen() {
+        playSfx('finish');
+        const total = state.currentQuestions.length;
+        const accuracy = Math.round((state.correctCount / total) * 100);
+
+        dom.finalScore.textContent = state.score;
+        dom.finalCorrect.textContent = `${state.correctCount} / ${total}`;
+        dom.finalAccuracy.textContent = `${accuracy}%`;
+
+        if (accuracy >= 80) {
+          dom.resultIcon.textContent = '🏆';
+          dom.resultRank.textContent = 'PROFESOR BRAIN ISLAND!';
+          dom.resultMessage.textContent = 'Luar biasa! Pengetahuan sainsmu tajam dan siap menaklukkan QFest!';
+        } else if (accuracy >= 50) {
+          dom.resultIcon.textContent = '🔬';
+          dom.resultRank.textContent = 'PENELITI HANDAL!';
+          dom.resultMessage.textContent = 'Hasil yang solid! Sedikit eksperimen lagi untuk mencapai skor sempurna.';
+        } else {
+          dom.resultIcon.textContent = '🧪';
+          dom.resultRank.textContent = 'ASISTEN LABORATORIUM!';
+          dom.resultMessage.textContent = 'Jangan menyerah! Terus eksplorasi fakta sains dan coba tantangan lagi.';
+        }
+
+        showScreen(dom.screenResult);
+      }
+
+      /* =========================================================
+         7. INISIALISASI & INTEGRASI PUBLIK
+         ========================================================= */
+      function init() {
+        cacheDOM();
+        if (!dom.modal) return;
+        setupAssets();
+
+        dom.btnSound.addEventListener('click', toggleSound);
+        dom.btnClose.addEventListener('click', closeGameModal);
+        dom.btnExit.addEventListener('click', closeGameModal);
+        dom.btnPlay.addEventListener('click', startGame);
+        dom.btnReplay.addEventListener('click', startGame);
+        dom.btnNext.addEventListener('click', nextQuestion);
+
+        dom.modal.addEventListener('click', (e) => {
+          if (e.target === dom.modal) closeGameModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && dom.modal.classList.contains('sr-open')) {
+            closeGameModal();
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+      window.ScienceRush = {
+        open: openGameModal,
+        start: function () {
+          openGameModal();
+          startGame();
+        },
+        close: closeGameModal,
+        addQuestions: function (newQuestionsArray) {
+          if (Array.isArray(newQuestionsArray)) {
+            state.questionPool.push(...newQuestionsArray);
+          }
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

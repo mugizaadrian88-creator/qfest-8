@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QFEST Planetarium — Ilmu Falak &amp; Kosmos</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cloud-transition.css">
+<script src="cloud-transition.js" defer></script>
+<style>
+:root{--gold:#e8c274;--line:rgba(232,194,116,.35);--glass:rgba(10,17,36,.82)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#050a18;color:#f2ead9;font-family:'DM Sans',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button,a,input{font:inherit;color:inherit}
+button,a{cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels span{position:absolute;left:0;top:0;font-size:12px;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 8px #000}
+.pill{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:13.5px;white-space:nowrap}
+.pill:hover{border-color:var(--gold)}
+.pill[aria-pressed=true]{background:var(--gold);color:#1b1405;border-color:var(--gold)}
+header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;pointer-events:none;z-index:3}
+header>*{pointer-events:auto}
+h1{font:700 clamp(18px,2.6vw,26px) 'Cormorant Garamond',serif;color:var(--gold)}
+.group{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#dock{position:fixed;left:0;right:0;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 10px;z-index:3;pointer-events:none}
+#dock>*{pointer-events:auto}
+.bar{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:13px;max-width:100%}
+input[type=range]{accent-color:var(--gold);width:min(190px,36vw)}
+#info{position:fixed;right:14px;top:74px;width:min(310px,calc(100vw - 28px));max-height:calc(100vh - 220px);overflow:auto;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:18px;z-index:4;font-size:14px;line-height:1.6}
+#info h2{font:700 27px 'Cormorant Garamond',serif;color:var(--gold);margin-bottom:6px;padding-right:30px}
+#info dl{margin:10px 0}
+#info dt{font-size:12px;opacity:.65}
+#info dd{margin-bottom:7px;font-weight:600}
+#info .close{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;background:none;border:1px solid var(--line)}
+#hint{font-size:12.5px;text-shadow:0 1px 4px #000;text-align:center}
+#noGL{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}
+@media (max-width:700px){#info{top:auto;bottom:170px;max-height:38vh}.pill{padding:7px 11px;font-size:12.5px}header{justify-content:center}}
+</style>
+</head>
+<body>
+<div id="cloud-transition" class="cloud-transition active" aria-hidden="false" data-cloud-enter>
+  <div class="cloud-scene" aria-hidden="true">
+    <span class="cloud-puff cloud-puff-left"></span>
+    <span class="cloud-puff cloud-puff-center"></span>
+    <span class="cloud-puff cloud-puff-right"></span>
+  </div>
+  <p class="cloud-caption">Memasuki Planetarium...</p>
+</div>
+
+<canvas id="gl" aria-label="Pemandangan planetarium. Seret atau gunakan tombol panah untuk melihat sekeliling."></canvas>
+<div id="labels"></div>
+
+<header>
+  <h1>QFEST Planetarium</h1>
+  <div class="group">
+    <button class="pill" id="mode" aria-pressed="false">Kelilingi tata surya</button>
+    <button class="pill" id="gyro" aria-pressed="false" hidden>Gerakkan HP</button>
+    <button class="pill" id="full">Layar penuh</button>
+    <a class="pill" id="back-to-islands" href="../project_pertama/index.html#playground">Kembali ke pilih pulau</a>
+  </div>
+</header>
+
+<aside id="info" hidden></aside>
+
+<div id="dock">
+  <div id="hint">Seret untuk melihat 360°. Gulir atau cubit untuk memperbesar. Ketuk benda langit.</div>
+  <div class="bar" id="moonBar" hidden>
+    <span id="moonText">Hari ke-15</span>
+    <input type="range" id="moonDay" min="1" max="29" value="15" aria-label="Umur bulan">
+  </div>
+  <div class="bar">
+    <button class="pill" id="play">Jeda</button>
+    <label for="speed">Kecepatan</label>
+    <input type="range" id="speed" min="0" max="40" value="8">
+  </div>
+  <div class="group" id="views"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $('gl');
+const gl = canvas.getContext('webgl', {antialias:true});
+if(!gl){ document.body.innerHTML = '<div id="noGL"><p>Perangkat ini belum mendukung tampilan 3D (WebGL). Coba Chrome versi terbaru.<br><a class="pill" href="../project_pertama/index.html#playground">Kembali ke pilih pulau</a></p></div>'; throw new Error('no webgl'); }
+
+/* ================= DATA — boleh diubah ================= */
+const PLANET = [
+ /* nama, jarak orbit di layar, ukuran, periode (tahun), warna tekstur, fakta */
+ {id:'merkurius',nama:'Merkurius',R:4.4,r:.34,T:.24,jarak:'57,9 juta km',rev:'88 hari',rot:'59 hari',teks:'Planet terkecil dan terdekat dengan Matahari.'},
+ {id:'venus',nama:'Venus',R:6,r:.62,T:.62,jarak:'108 juta km',rev:'225 hari',rot:'243 hari, arahnya terbalik',teks:'Planet terpanas karena atmosfernya yang tebal menahan panas.'},
+ {id:'bumi',nama:'Bumi',R:8,r:.7,T:1,jarak:'150 juta km',rev:'365¼ hari',rot:'24 jam',teks:'Tempat tinggal kita. Perputarannya menghadirkan siang dan malam.'},
+ {id:'mars',nama:'Mars',R:10,r:.5,T:1.88,jarak:'228 juta km',rev:'687 hari',rot:'24,6 jam',teks:'Tampak kemerahan karena tanahnya mengandung oksida besi.'},
+ {id:'jupiter',nama:'Jupiter',R:13.6,r:1.75,T:11.9,jarak:'778 juta km',rev:'11,9 tahun',rot:'hampir 10 jam',teks:'Planet terbesar. Bintik Merah Besarnya adalah badai raksasa.'},
+ {id:'saturnus',nama:'Saturnus',R:17.6,r:1.45,T:29.5,jarak:'1,43 miliar km',rev:'29,5 tahun',rot:'10,7 jam',teks:'Cincinnya tersusun dari bongkahan es dan batuan.'},
+ {id:'uranus',nama:'Uranus',R:21,r:1,T:84,jarak:'2,87 miliar km',rev:'84 tahun',rot:'17 jam',teks:'Sumbunya sangat miring sehingga seakan berguling di orbitnya.'},
+ {id:'neptunus',nama:'Neptunus',R:24,r:.98,T:165,jarak:'4,5 miliar km',rev:'165 tahun',rot:'16 jam',teks:'Planet terjauh, dengan angin yang sangat kencang.'}
+];
+const VIEWS = [
+ {nama:'Tata surya',yaw:0,pitch:-.3,judul:'Tata surya',isi:'<p>Planet beredar mengelilingi Matahari pada orbitnya masing-masing. Ketuk sebuah planet untuk mengenalnya.</p><p style="margin-top:8px">Ukuran dan jarak di sini tidak sesuai skala.</p>'},
+ {nama:'Fase bulan',yaw:Math.PI/2,pitch:.02,judul:'Manazil bulan',isi:'<p style="font:22px/2 Amiri,serif;direction:rtl">وَالْقَمَرَ قَدَّرْنَاهُ مَنَازِلَ</p><p>“Dan telah Kami tetapkan bagi bulan manzilah-manzilah” (QS. Yasin: 39).</p><p style="margin-top:8px">Geser umur bulan di bawah. Satu putaran fase lamanya sekitar 29,5 hari.</p>'},
+ {nama:'Rasi bintang',yaw:Math.PI,pitch:.22,judul:'Rasi bintang',isi:'<p style="font:22px/2 Amiri,serif;direction:rtl">وَبِالنَّجْمِ هُمْ يَهْتَدُونَ</p><p>“Dan dengan bintang-bintang mereka mendapat petunjuk” (QS. An-Nahl: 16).</p><p style="margin-top:8px">Salib Selatan membantu mencari arah selatan. Bentuk rasi disederhanakan dan letaknya tidak sesuai langit asli.</p>'},
+ {nama:'Ilmu falak',yaw:-Math.PI/2,pitch:.12,judul:'Ilmu falak',isi:'<p>Ilmu falak mempelajari peredaran benda langit. Dalam tradisi Islam, ilmu ini dipakai untuk:</p><dl><dt>Waktu salat</dt><dd>mengikuti posisi Matahari</dd><dt>Arah kiblat</dt><dd>menghitung arah menuju Ka\'bah</dd><dt>Awal bulan Hijriah</dt><dd>hisab dan rukyat hilal</dd><dt>Gerhana</dt><dd>memperkirakan waktunya</dd></dl><p>Astrolabe dan rubu\' mujayyab termasuk alat yang dipakai para ahli falak.</p>'}
+];
+
+/* ================= WebGL ================= */
+function program(vs, fs){
+  const p = gl.createProgram();
+  [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,'precision mediump float;'+fs]].forEach(([t,src]) => {
+    const s = gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    gl.attachShader(p,s);
+  });
+  gl.linkProgram(p);
+  const loc = {};
+  return {p, u:n => n in loc ? loc[n] : (loc[n] = gl.getUniformLocation(p,n)), a:n => gl.getAttribLocation(p,n)};
+}
+const SOLID = program(
+ `attribute vec3 pos;attribute vec2 uv;uniform mat4 vp;uniform mat4 m;varying vec2 t;varying vec3 n;varying vec3 w;
+  void main(){vec4 q=m*vec4(pos,1.);w=q.xyz;n=mat3(m)*pos;t=uv;gl_Position=vp*q;}`,
+ `uniform sampler2D tex;uniform vec3 light;uniform float lit;uniform float night;uniform float dirOnly;varying vec2 t;varying vec3 n;varying vec3 w;
+  void main(){vec4 c=texture2D(tex,t);if(c.a<.02)discard;
+  if(lit>.5){vec3 l=dirOnly>.5?normalize(light):normalize(light-w);float d=dot(normalize(n),l);c.rgb*=night+(1.-night)*smoothstep(-.08,.55,d);}
+  gl_FragColor=c;}`);
+const FLAT = program(
+ `attribute vec3 pos;attribute float size;uniform mat4 vp;void main(){gl_Position=vp*vec4(pos,1.);gl_PointSize=size;}`,
+ `uniform vec4 color;uniform float point;void main(){float a=1.;if(point>.5){float d=length(gl_PointCoord-.5);a=smoothstep(.5,.15,d);}gl_FragColor=vec4(color.rgb,color.a*a);}`);
+
+const buf = (data, target = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(target,b); gl.bufferData(target,data,gl.STATIC_DRAW); return b; };
+function mesh(pos, uv, idx){ return {pos:buf(new Float32Array(pos)), uv:buf(new Float32Array(uv)), idx:buf(new Uint16Array(idx), gl.ELEMENT_ARRAY_BUFFER), n:idx.length}; }
+const SPHERE = (() => {
+  const p=[],t=[],i=[],X=48,Y=32;
+  for(let y=0;y<=Y;y++) for(let x=0;x<=X;x++){
+    const a=x/X*Math.PI*2, b=y/Y*Math.PI;
+    p.push(Math.sin(b)*Math.sin(a), Math.cos(b), Math.sin(b)*Math.cos(a)); t.push(x/X, y/Y);
+  }
+  for(let y=0;y<Y;y++) for(let x=0;x<X;x++){ const a=y*(X+1)+x, b=a+X+1; i.push(a,b,a+1,b,b+1,a+1); }
+  return mesh(p,t,i);
+})();
+const QUAD = mesh([-1,-1,0, 1,-1,0, 1,1,0, -1,1,0], [0,1, 1,1, 1,0, 0,0], [0,1,2,0,2,3]);
+const RING = (() => {
+  const p=[],t=[],i=[],N=96;
+  for(let k=0;k<=N;k++){ const a=k/N*Math.PI*2; [1.35,2.3].forEach((r,j) => { p.push(Math.cos(a)*r,0,Math.sin(a)*r); t.push(j,.5); }); }
+  for(let k=0;k<N;k++){ const a=k*2; i.push(a,a+1,a+2,a+1,a+3,a+2); }
+  return mesh(p,t,i);
+})();
+
+/* ================= tekstur (digambar sendiri) ================= */
+function paint(w,h,fn,repeat){
+  const c = document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d'),w,h);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  return t;
+}
+let seed = 7; const rand = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+function blobs(c,w,h,colors,n,min,max,alpha){
+  for(let i=0;i<n;i++){
+    const x=rand()*w, y=rand()*h, r=min+rand()*(max-min);
+    c.globalAlpha=alpha; c.fillStyle=colors[Math.floor(rand()*colors.length)];
+    for(const dx of [-w,0,w]){ c.beginPath(); c.arc(x+dx,y,r,0,7); c.fill(); }
+  }
+  c.globalAlpha=1;
+}
+function bands(c,w,h,colors){
+  let y=0, i=0;
+  while(y<h){ const s=6+rand()*20; c.fillStyle=colors[i++%colors.length]; c.beginPath(); c.moveTo(0,y);
+    for(let x=0;x<=w;x+=16) c.lineTo(x, y+Math.sin(x/w*Math.PI*2*5+i)*3);
+    c.lineTo(w,h); c.lineTo(0,h); c.fill(); y+=s; }
+}
+/* daratan Bumi, disederhanakan: [bujur, lintang] */
+const LAND = [
+ [[-168,66],[-130,71],[-80,73],[-55,52],[-75,36],[-81,25],[-97,26],[-87,14],[-79,8],[-105,20],[-125,40],[-135,57]],
+ [[-80,9],[-50,0],[-35,-7],[-40,-22],[-65,-55],[-74,-45],[-71,-18],[-81,-5]],
+ [[-17,15],[-6,35],[32,31],[43,12],[51,12],[40,-15],[28,-34],[17,-34],[9,4],[-8,5]],
+ [[-10,36],[-9,44],[-5,49],[10,55],[5,60],[25,71],[100,77],[180,68],[162,58],[140,54],[122,39],[122,25],[108,12],[103,1],[98,10],[90,22],[80,8],[72,20],[57,25],[48,30],[56,18],[43,13],[35,30],[27,37],[15,40],[3,43]],
+ [[95,5],[106,-6],[103,-5]],[[105,-6],[115,-8],[106,-8]],[[109,1],[118,6],[117,-4],[110,-3]],[[119,1],[125,1],[121,-5]],[[131,-1],[150,-6],[141,-9]],
+ [[114,-22],[130,-12],[142,-11],[153,-28],[146,-39],[131,-32],[115,-34]],
+ [[-45,60],[-22,70],[-20,82],[-60,81],[-52,67]]
+];
+const TEX = {
+  matahari:(c,w,h)=>{c.fillStyle='#f58a14';c.fillRect(0,0,w,h);blobs(c,w,h,['#ffb52e','#ffd35c','#e0620a','#ffe58a'],1800,2,11,.35);},
+  merkurius:(c,w,h)=>{c.fillStyle='#9c938a';c.fillRect(0,0,w,h);blobs(c,w,h,['#706a64','#b8afa4','#827a72'],500,2,13,.55);},
+  venus:(c,w,h)=>{bands(c,w,h,['#e3bd77','#d8ab62','#ecd093']);blobs(c,w,h,['#f3dca6','#c99a55'],260,6,28,.18);},
+  bumi:(c,w,h)=>{c.fillStyle='#1b5594';c.fillRect(0,0,w,h);
+    LAND.forEach(pts=>{c.beginPath();pts.forEach(([lon,lat],i)=>c[i?'lineTo':'moveTo']((lon+180)/360*w,(90-lat)/180*h));c.closePath();c.fillStyle='#4f8a46';c.fill();c.lineWidth=3;c.strokeStyle='#8aa458';c.stroke();});
+    c.fillStyle='#eef4f8';c.fillRect(0,0,w,14);c.fillRect(0,h-26,w,26);blobs(c,w,h,['#fff'],240,3,12,.2);},
+  mars:(c,w,h)=>{c.fillStyle='#bd5c32';c.fillRect(0,0,w,h);blobs(c,w,h,['#8e3d20','#d67a45','#a34c2a'],420,3,22,.4);c.fillStyle='#f3e6da';c.fillRect(0,0,w,9);},
+  jupiter:(c,w,h)=>{bands(c,w,h,['#d9bd96','#b4865c','#eadbc0','#c79e74','#f2e8d4','#a9744d']);c.fillStyle='#b5502f';c.beginPath();c.ellipse(w*.62,h*.64,34,17,0,0,7);c.fill();},
+  saturnus:(c,w,h)=>bands(c,w,h,['#e2c68f','#cfae74','#ecd8a8','#bf9f6c']),
+  uranus:(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#b9e6e6');g.addColorStop(.5,'#7fcbd2');g.addColorStop(1,'#a9dde0');c.fillStyle=g;c.fillRect(0,0,w,h);},
+  neptunus:(c,w,h)=>{bands(c,w,h,['#3f66c9','#3558b6','#4e77d6']);blobs(c,w,h,['#cfe0ff'],25,3,9,.3);},
+  bulan:(c,w,h)=>{c.fillStyle='#d9d5c9';c.fillRect(0,0,w,h);blobs(c,w,h,['#9d998f'],40,14,46,.45);blobs(c,w,h,['#a8a398','#f2efe6'],520,2,9,.6);}
+};
+const tex = {}; for(const k in TEX) tex[k] = paint(512,256,TEX[k],true);
+
+tex.ring = paint(256,4,(c,w,h)=>{ for(let x=0;x<w;x+=2){ c.fillStyle=`rgba(${205+rand()*40},${180+rand()*35},${135+rand()*30},${x>150&&x<166?.08:.35+rand()*.55})`; c.fillRect(x,0,2,h);} });
+tex.glow = paint(256,256,(c)=>{const g=c.createRadialGradient(128,128,10,128,128,128);g.addColorStop(0,'rgba(255,190,90,1)');g.addColorStop(.3,'rgba(255,140,30,.55)');g.addColorStop(1,'rgba(255,110,0,0)');c.fillStyle=g;c.fillRect(0,0,256,256);});
+function astrolabe(c){
+  c.translate(512,512); c.strokeStyle='#e8c274'; c.fillStyle='#e8c274';
+  const ring=(r,w,x=0,y=0)=>{c.lineWidth=w;c.beginPath();c.arc(x,y,r,0,7);c.stroke();};
+  ring(490,6); ring(455,2); ring(420,4); ring(240,2); ring(330,3,0,-90); ring(60,3);
+  for(let i=0;i<360;i+=3){c.save();c.rotate(i*Math.PI/180);c.lineWidth=i%15?1.5:4;c.beginPath();c.moveTo(0,-455);c.lineTo(0,i%15?-474:-490);c.stroke();c.restore();}
+  c.font='26px sans-serif';c.textAlign='center';
+  for(let i=0;i<360;i+=30){c.save();c.rotate(i*Math.PI/180);c.fillText(String(i),0,-427);c.restore();}
+  for(let i=0;i<12;i++){c.save();c.rotate(i*Math.PI/6);c.lineWidth=1.5;c.beginPath();c.moveTo(0,0);c.lineTo(0,-420);c.stroke();ring(150,1,0,-150);c.restore();}
+  for(let i=0;i<60;i++){c.beginPath();c.arc((rand()-.5)*600,(rand()-.5)*600,3+rand()*4,0,7);c.fill();}
+}
+tex.astro = paint(1024,1024,astrolabe);
+const ayatCanvas = c => { c.font='92px Amiri, serif'; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle'; c.shadowColor='#d99a30'; c.shadowBlur=22; c.fillStyle='#ffe4a8';
+  c.fillText('وَكُلٌّ فِي فَلَكٍ يَسْبَحُونَ',512,105); c.shadowBlur=0; c.font='32px "DM Sans", sans-serif'; c.direction='ltr'; c.fillText('“Masing-masing beredar pada garis edarnya.” (QS. Yasin: 40)',512,212); };
+tex.ayat = paint(1024,256,ayatCanvas);
+if(document.fonts) document.fonts.load('92px Amiri','وَكُلٌّ').then(() => tex.ayat = paint(1024,256,ayatCanvas)).catch(()=>{});
+
+/* ================= matematika ================= */
+const mul = (a,b) => { const r=new Float32Array(16); for(let c=0;c<4;c++) for(let l=0;l<4;l++) r[c*4+l]=a[l]*b[c*4]+a[4+l]*b[c*4+1]+a[8+l]*b[c*4+2]+a[12+l]*b[c*4+3]; return r; };
+const model = (p, s, ry=0, rz=0) => {  // geser * miring * putar * skala
+  const T=[1,0,0,0, 0,1,0,0, 0,0,1,0, p[0],p[1],p[2],1];
+  const Z=[Math.cos(rz),Math.sin(rz),0,0, -Math.sin(rz),Math.cos(rz),0,0, 0,0,1,0, 0,0,0,1];
+  const Y=[Math.cos(ry),0,-Math.sin(ry),0, 0,1,0,0, Math.sin(ry),0,Math.cos(ry),0, 0,0,0,1];
+  const S=[s,0,0,0, 0,s,0,0, 0,0,s,0, 0,0,0,1];
+  return mul(mul(mul(T,Z),Y),S);
+};
+const dirOf = (yaw,pitch) => [Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw)*Math.cos(pitch)];
+const scaleV = (v,k) => v.map(x=>x*k);
+function facing(p, w, h){  // bidang datar yang menghadap ke tengah kubah
+  const l=Math.hypot(...p), z=scaleV(p,-1/l);
+  let x=[z[2],0,-z[0]]; const lx=Math.hypot(...x); x=scaleV(x,1/lx);
+  const y=[z[1]*x[2]-z[2]*x[1], z[2]*x[0]-z[0]*x[2], z[0]*x[1]-z[1]*x[0]];
+  return new Float32Array([...scaleV(x,w/2),0, ...scaleV(y,h/2),0, ...z,0, ...p,1]);
+}
+
+/* ================= langit: bintang, kisi kubah, rasi ================= */
+const stars = (() => { const p=[]; for(let i=0;i<2600;i++){ const y=rand()*2-1, a=rand()*Math.PI*2, r=Math.sqrt(1-y*y);
+  p.push(Math.cos(a)*r*140, y*140, Math.sin(a)*r*140, rand()<.04?4.5:1+rand()*1.8); } return {b:buf(new Float32Array(p)), n:2600}; })();
+function lineSet(points){ return {b:buf(new Float32Array(points.flat())), n:points.length}; }
+const gridLines = (() => { const p=[];
+  for(let lon=0;lon<360;lon+=20) for(let lat=-20;lat<80;lat+=5) p.push(scaleV(dirOf(lon*Math.PI/180,lat*Math.PI/180),130), scaleV(dirOf(lon*Math.PI/180,(lat+5)*Math.PI/180),130));
+  for(let lat=-20;lat<=80;lat+=20) for(let lon=0;lon<360;lon+=5) p.push(scaleV(dirOf(lon*Math.PI/180,lat*Math.PI/180),130), scaleV(dirOf((lon+5)*Math.PI/180,lat*Math.PI/180),130));
+  return lineSet(p); })();
+/* rasi: [asensio rekta (jam), deklinasi], lalu pasangan garis */
+const RASI = [
+ {nama:'Orion (Al-Jabbar)', at:[180,16], s:[[5.92,7.4],[5.42,6.3],[5.53,-.3],[5.6,-1.2],[5.68,-1.9],[5.24,-8.2],[5.8,-9.7]], l:[[0,4],[1,2],[2,3],[3,4],[2,5],[4,6],[0,1]]},
+ {nama:'Biduk (Beruang Besar)', at:[145,30], s:[[11.06,61.8],[11.03,56.4],[11.9,53.7],[12.26,57],[12.9,56],[13.4,54.9],[13.8,49.3]], l:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]]},
+ {nama:'Kalajengking (Al-\'Aqrab)', at:[217,17], s:[[16.09,-19.8],[16,-22.6],[16.49,-26.4],[16.84,-34.3],[17.2,-43.2],[17.62,-43],[17.71,-39],[17.56,-37.1]], l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]]},
+ {nama:'Salib Selatan', at:[199,6], s:[[12.44,-63.1],[12.52,-57.1],[12.8,-59.7],[12.25,-58.7]], l:[[0,1],[2,3]]},
+ {nama:'Cassiopeia', at:[163,43], s:[[.15,59.1],[.68,56.5],[.95,60.7],[1.43,60.2],[1.91,63.7]], l:[[0,1],[1,2],[2,3],[3,4]]}
+];
+const rasiStars=[], rasiLines=[];
+RASI.forEach(r => {
+  const ra0 = r.s.reduce((a,s)=>a+s[0],0)/r.s.length, de0 = r.s.reduce((a,s)=>a+s[1],0)/r.s.length;
+  const pts = r.s.map(([ra,de]) => {
+    const x = -(ra-ra0)*15*Math.cos(de0*Math.PI/180), y = de-de0, k = r.nama==='Salib Selatan'?1.5:.9;
+    return scaleV(dirOf((r.at[0]+x*k)*Math.PI/180, (r.at[1]+y*k)*Math.PI/180), 100);
+  });
+  pts.forEach(p => rasiStars.push([...p, 8]));
+  r.l.forEach(([a,b]) => rasiLines.push(pts[a], pts[b]));
+  r.label = scaleV(dirOf(r.at[0]*Math.PI/180, (r.at[1]-11)*Math.PI/180), 100);
+});
+const rStars = {b:buf(new Float32Array(rasiStars.flat())), n:rasiStars.length}, rLines = lineSet(rasiLines);
+
+const SUN = [0,-11,-31];
+PLANET.forEach((p,i) => {
+  p.r *= 1.28;
+  p.a = [2.1,.7,5.5,.35,3.6,2.65,4.4,1.5][i];
+  const ring=[]; for(let k=0;k<160;k++){ const a=k/160*Math.PI*2, b=(k+1)/160*Math.PI*2;
+    ring.push([SUN[0]+Math.cos(a)*p.R,SUN[1],SUN[2]+Math.sin(a)*p.R],[SUN[0]+Math.cos(b)*p.R,SUN[1],SUN[2]+Math.sin(b)*p.R]); }
+  p.orbit = lineSet(ring);
+});
+const MOON = [34,1,0];
+
+/* ================= label ================= */
+const labels = [];
+function label(text){ const s=document.createElement('span'); s.textContent=text; $('labels').appendChild(s); const o={el:s,pos:[0,0,0],on:true,dy:0}; labels.push(o); return o; }
+PLANET.forEach(p => p.label = label(p.nama));
+const sunLabel = label('Matahari'), moonLabel = label('Bulan');
+RASI.forEach(r => { const l = label(r.nama); l.pos = r.label; r.lab = l; l.el.style.color = '#cfe0ff'; });
+const falakLabel = label('Astrolabe'); falakLabel.pos = [-60,-12,0];
+
+/* ================= kamera & kontrol ================= */
+const cam = {yaw:0, pitch:-.3, fov:58, dist:42};
+let target = null, orbit = false, speed = .4, playing = true, moonDay = 15, selected = null;
+
+function showInfo(title, html){
+  const box = $('info'); box.hidden = false;
+  box.innerHTML = `<button class="close" aria-label="Tutup">✕</button><h2>${title}</h2>${html}`;
+  box.querySelector('.close').onclick = () => box.hidden = true;
+}
+function showPlanet(p){
+  showInfo(p.nama, `<p>${p.teks}</p><dl><dt>Jarak rata-rata dari Matahari</dt><dd>${p.jarak}</dd><dt>Sekali mengelilingi Matahari</dt><dd>${p.rev}</dd><dt>Sekali berputar pada porosnya</dt><dd>${p.rot}</dd></dl>`);
+}
+function setOrbit(on){
+  orbit = on; target = null;
+  $('mode').setAttribute('aria-pressed',on); $('mode').textContent = on ? 'Kembali ke kubah' : 'Kelilingi tata surya';
+  cam.yaw = 0; cam.pitch = on ? -.5 : -.3; cam.fov = on ? 52 : 58; cam.dist = innerWidth<innerHeight ? 75 : 42;
+  $('moonBar').hidden = true;
+}
+$('mode').onclick = () => setOrbit(!orbit);
+VIEWS.forEach(v => {
+  const b = document.createElement('button'); b.className='pill'; b.textContent=v.nama;
+  b.onclick = () => { if(orbit) setOrbit(false); stopGyro();
+    const d = Math.atan2(Math.sin(v.yaw-cam.yaw), Math.cos(v.yaw-cam.yaw));
+    target = {yaw:cam.yaw+d, pitch:v.pitch};
+    if(innerWidth > 700) showInfo(v.judul, v.isi); else { $('info').hidden = true; if(v.nama==='Ilmu falak') showInfo(v.judul, v.isi); }
+  };
+  $('views').appendChild(b);
+});
+
+function zoom(k){ if(orbit) cam.dist = Math.max(10, Math.min(95, cam.dist*k)); else cam.fov = Math.max(28, Math.min(95, cam.fov*k)); }
+const pointers = new Map(); let moved = 0, pinch = 0;
+canvas.addEventListener('pointerdown', e => { $('hint').hidden = true; canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId,[e.clientX,e.clientY]); if(pointers.size===1) moved=0; else moved=99; target=null; pinch=0; });
+canvas.addEventListener('pointermove', e => {
+  const old = pointers.get(e.pointerId); if(!old) return;
+  const now = [e.clientX,e.clientY]; pointers.set(e.pointerId,now);
+  if(pointers.size === 2){ const [a,b]=[...pointers.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) zoom(pinch/d); pinch=d; return; }
+  const dx=now[0]-old[0], dy=now[1]-old[1]; moved += Math.abs(dx)+Math.abs(dy);
+  const k = cam.fov*Math.PI/180/innerHeight;
+  if(gyroOn) gyroOffset -= dx*k;
+  else { cam.yaw -= dx*k*(orbit?2.4:1); cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch + (orbit?-1.8:1)*dy*k)); }
+});
+const release = e => {
+  if(pointers.has(e.pointerId) && moved < 8 && e.type === 'pointerup') pick(e.clientX,e.clientY);
+  pointers.delete(e.pointerId); pinch = 0;
+};
+canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY*.001)); }, {passive:false});
+addEventListener('keydown', e => {
+  if(e.target.matches('input')) return;
+  const k = {ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];
+  if(k){ target=null; cam.yaw+=k[0]; cam.pitch=Math.max(-1.45,Math.min(1.45,cam.pitch+k[1])); }
+  if(e.key==='+'||e.key==='=') zoom(.9); if(e.key==='-') zoom(1.1);
+  if(e.key==='Escape') $('info').hidden = true;
+});
+
+let hits = [];
+function pick(x,y){
+  let best=null, score=1;
+  hits.forEach(h => { const d=Math.hypot(x-h.x,y-h.y)/Math.max(h.r,22); if(d<score){score=d;best=h;} });
+  if(best) best.fn(); else $('info').hidden = true;
+}
+$('play').onclick = () => { playing=!playing; $('play').textContent = playing?'Jeda':'Putar'; };
+$('speed').oninput = e => speed = e.target.value*.05;
+$('moonDay').oninput = e => { moonDay = +e.target.value; };
+$('full').onclick = () => { const d=document, r=d.documentElement; if(d.fullscreenElement) d.exitFullscreen(); else if(r.requestFullscreen) r.requestFullscreen().catch(()=>{}); };
+if(!document.documentElement.requestFullscreen) $('full').hidden = true;
+
+/* gerakkan HP untuk melihat sekeliling (butuh https) */
+let gyroOn = false, gyroOffset = null;
+function onTilt(e){
+  if(e.alpha == null) return;
+  const r=Math.PI/180, a=e.alpha*r, b=e.beta*r, g=e.gamma*r;
+  const fx=-(Math.cos(a)*Math.sin(g)+Math.sin(a)*Math.sin(b)*Math.cos(g));
+  const fy=-(Math.sin(a)*Math.sin(g)-Math.cos(a)*Math.sin(b)*Math.cos(g));
+  const fz=-(Math.cos(b)*Math.cos(g));
+  const heading=Math.atan2(fx,fy);
+  if(gyroOffset === null) gyroOffset = cam.yaw - heading;
+  cam.yaw = heading + gyroOffset; cam.pitch = Math.asin(Math.max(-1,Math.min(1,fz)));
+}
+function stopGyro(){ gyroOn=false; removeEventListener('deviceorientation',onTilt); $('gyro').setAttribute('aria-pressed',false); }
+if(window.DeviceOrientationEvent && matchMedia('(pointer:coarse)').matches) $('gyro').hidden = false;
+$('gyro').onclick = async () => {
+  if(gyroOn) return stopGyro();
+  try{ if(typeof DeviceOrientationEvent.requestPermission === 'function' && await DeviceOrientationEvent.requestPermission() !== 'granted') return; }catch(e){ return; }
+  if(orbit) setOrbit(false);
+  gyroOn = true; gyroOffset = null; target = null; addEventListener('deviceorientation',onTilt); $('gyro').setAttribute('aria-pressed',true);
+};
+
+/* ================= gambar ================= */
+let VP;
+function bindAttr(loc, buffer, size, stride=0, offset=0){ gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,size,gl.FLOAT,false,stride,offset); }
+function drawMesh(m, t, M, o={}){
+  const P=SOLID; gl.useProgram(P.p);
+  gl.uniformMatrix4fv(P.u('vp'),false,VP); gl.uniformMatrix4fv(P.u('m'),false,M);
+  gl.uniform3fv(P.u('light'),o.light||SUN); gl.uniform1f(P.u('lit'),o.lit?1:0); gl.uniform1f(P.u('night'),o.night??.16); gl.uniform1f(P.u('dirOnly'),o.dirOnly?1:0);
+  gl.bindTexture(gl.TEXTURE_2D,t);
+  bindAttr(P.a('pos'),m.pos,3); bindAttr(P.a('uv'),m.uv,2);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.idx); gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);
+  gl.disableVertexAttribArray(P.a('uv'));
+}
+function drawFlat(set, color, points){
+  const P=FLAT; gl.useProgram(P.p);
+  gl.uniformMatrix4fv(P.u('vp'),false,VP); gl.uniform4fv(P.u('color'),color); gl.uniform1f(P.u('point'),points?1:0);
+  const size=P.a('size');
+  if(points){ bindAttr(P.a('pos'),set.b,3,16,0); bindAttr(size,set.b,1,16,12); }
+  else { bindAttr(P.a('pos'),set.b,3); gl.disableVertexAttribArray(size); }
+  gl.drawArrays(points?gl.POINTS:gl.LINES,0,set.n);
+  if(points) gl.disableVertexAttribArray(size);
+}
+function project(p){
+  const x=VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12], y=VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13], w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];
+  return w>.1 ? [(x/w*.5+.5)*innerWidth, (.5-y/w*.5)*innerHeight, w] : null;
+}
+
+let last = 0, time = 0, spin = 0;
+function frame(now){
+  const dt = Math.min(.05,(now-last)/1000||0); last = now;
+  if(playing){ time += dt*speed; spin += dt; }
+  if(target){ cam.yaw += (target.yaw-cam.yaw)*.07; cam.pitch += (target.pitch-cam.pitch)*.07; if(Math.abs(target.yaw-cam.yaw)+Math.abs(target.pitch-cam.pitch)<.003) target=null; }
+
+  const dpr = Math.min(devicePixelRatio||1, 2), W = Math.round(innerWidth*dpr), H = Math.round(innerHeight*dpr);
+  if(canvas.width!==W||canvas.height!==H){ canvas.width=W; canvas.height=H; }
+  gl.viewport(0,0,W,H); gl.clearColor(.02,.04,.095,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+
+  /* matriks pandang */
+  const f = dirOf(cam.yaw,cam.pitch);
+  const eye = orbit ? SUN.map((v,i)=>v-f[i]*cam.dist) : [0,0,0];
+  const r = [Math.cos(cam.yaw),0,Math.sin(cam.yaw)];
+  const u = [r[1]*f[2]-r[2]*f[1], r[2]*f[0]-r[0]*f[2], r[0]*f[1]-r[1]*f[0]];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const view = [r[0],u[0],-f[0],0, r[1],u[1],-f[1],0, r[2],u[2],-f[2],0, -dot(r,eye),-dot(u,eye),dot(f,eye),1];
+  /* di layar tegak, jaga agar pandangan ke samping tetap lebar */
+  const aspect = W/H, base = Math.tan(cam.fov*Math.PI/360), t = 1/(aspect<1 ? Math.min(1.35, base*Math.max(1,.85/aspect)) : base);
+  const near=.5, far=400;
+  const proj = [t/aspect,0,0,0, 0,t,0,0, 0,0,(far+near)/(near-far),-1, 0,0,2*far*near/(near-far),0];
+  VP = mul(proj,view);
+
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+  drawFlat(stars,[1,1,1,.85],true);
+  drawFlat(gridLines,[.9,.72,.4,.13]);
+  drawFlat(rLines,[.55,.7,1,.5]);
+  drawFlat(rStars,[1,.93,.75,1],true);
+  drawMesh(QUAD,tex.astro,facing([-60,10,0],40,40));
+  drawMesh(QUAD,tex.astro,facing(scaleV(dirOf(-.62,.55),80),17,17));
+  drawMesh(QUAD,tex.astro,facing(scaleV(dirOf(.62,.55),80),17,17));
+
+  gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  const bodies = [{p:SUN,r:2.7,fn:()=>showInfo('Matahari','<p>Bintang di pusat tata surya, sumber cahaya dan panas bagi Bumi.</p><dl><dt>Garis tengah</dt><dd>sekitar 1,39 juta km</dd><dt>Cahayanya sampai ke Bumi dalam</dt><dd>sekitar 8 menit 20 detik</dd></dl>'),lab:sunLabel}];
+  drawMesh(SPHERE,tex.matahari,model(SUN,2.7,spin*.05));
+  PLANET.forEach(p => {
+    const a = p.a - time/Math.sqrt(p.T)*.8;   // dilambatkan untuk planet jauh agar tetap terlihat bergerak
+    p.pos = [SUN[0]+Math.cos(a)*p.R, SUN[1], SUN[2]+Math.sin(a)*p.R];
+    drawMesh(SPHERE,tex[p.id],model(p.pos,p.r,spin*.4,p.id==='uranus'?1.4:p.id==='saturnus'?.35:.1),{lit:true});
+    bodies.push({p:p.pos,r:p.r,fn:()=>showPlanet(p),lab:p.label});
+  });
+  /* bulan: arah cahaya mengikuti umur bulan */
+  const ph = moonDay/30*Math.PI*2;
+  const moonLight = [Math.cos(ph), .0, Math.sin(ph)];   // pengamat berada di arah -x dari bulan
+  drawMesh(SPHERE,tex.bulan,model(MOON,6,Math.PI*1.5),{lit:true,dirOnly:true,light:moonLight,night:.07});
+  bodies.push({p:MOON,r:6,fn:()=>showInfo(VIEWS[1].judul,VIEWS[1].isi),lab:moonLabel});
+
+  gl.depthMask(false);
+  PLANET.forEach(p => drawFlat(p.orbit, p.id==='bumi'?[.45,.75,1,.75]:[.95,.76,.42,.4]));
+  const sat = PLANET[5]; drawMesh(RING,tex.ring,model(sat.pos,sat.r,0,.35));
+  /* ayat di bawah tata surya, selalu menghadap pengamat */
+  drawMesh(QUAD,tex.ayat,facing([0,-22.3,-36],23,5.75));
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+  const toEye = SUN.map((v,i)=>v-eye[i]), L = Math.hypot(...toEye), near2 = SUN.map((v,i)=>v-toEye[i]/L*2.8);
+  const gm = new Float32Array([r[0]*6,r[1]*6,r[2]*6,0, u[0]*6,u[1]*6,u[2]*6,0, -f[0],-f[1],-f[2],0, ...near2,1]);
+  drawMesh(QUAD,tex.glow,gm);
+
+  /* label & daerah ketuk */
+  hits = bodies.map(b => {
+    const s = project(b.p); b.lab.on = !!s; if(!s) return null;
+    const rr = b.r*t*innerHeight/2/s[2];
+    b.lab.pos = b.p; b.lab.dy = rr+4;
+    return {x:s[0],y:s[1],r:rr,fn:b.fn};
+  }).filter(Boolean);
+  labels.forEach(l => {
+    const s = l.on && project(l.pos);
+    if(!s){ l.el.style.display='none'; return; }
+    l.el.style.display=''; l.el.style.transform = `translate(${s[0]}px,${s[1]+l.dy}px) translateX(-50%)`;
+  });
+
+  const lookingMoon = !orbit && Math.abs(Math.atan2(Math.sin(cam.yaw-Math.PI/2),Math.cos(cam.yaw-Math.PI/2))) < .6;
+  $('moonBar').hidden = !lookingMoon;
+  $('moonText').textContent = `Hari ke-${moonDay}: ${moonDay<=3?'hilal':moonDay<14?'membesar':moonDay<=16?'purnama':moonDay<27?'mengecil':'sabit tua'}`;
+  requestAnimationFrame(frame);
+}
+if(innerWidth<innerHeight) cam.pitch = -.3;
+requestAnimationFrame(frame);
+</script>
+<script>
+  const planetariumBackLink = document.getElementById('back-to-islands');
+  if (window.parent !== window) {
+    planetariumBackLink.textContent = 'Kembali ke Pameran';
+    planetariumBackLink.href = '#';
+    planetariumBackLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.parent.postMessage({ type: 'qfest:close-planetarium' }, '*');
+    });
+  }
+</script>
+</body>
+</html>

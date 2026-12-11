@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Craft Studio — Electric Blue & Gold Edition</title>
+  <link rel="stylesheet" href="pixel-volt-assets/css/styles.css" />
+</head>
+<body>
+
+  <main class="px-app">
+    <!-- HEADER -->
+    <header class="px-header">
+      <div class="px-brand">
+        <div class="px-logo-box">⚡</div>
+        <div>
+          <h1 class="px-title">PIXEL <span>VOLT</span> STUDIO</h1>
+          <p class="px-subtitle">Mini Game Pixel Art — Electric Blue & Gold Edition</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="px-mode-tabs" role="tablist">
+        <button type="button" class="px-tab-btn active" id="tab-freedraw">🎨 Free Draw</button>
+        <button type="button" class="px-tab-btn" id="tab-challenge">🏆 Tantangan Pixel</button>
+      </div>
+
+      <div class="px-stats-bar">
+        <button type="button" class="px-btn-ghost" id="btn-sound" title="Suara Efek">🔊 SFX</button>
+        <div class="px-pill">⭐ Skor: <span id="score-display">0</span></div>
+      </div>
+    </header>
+
+    <!-- CHALLENGE BAR (Muncul di Mode Tantangan Pixel) -->
+    <section class="px-challenge-bar" id="challenge-bar">
+      <div class="px-target-preview-wrap">
+        <div class="px-mini-preview" id="target-preview" title="Pola Target"></div>
+        <div class="px-challenge-info">
+          <h3 id="challenge-title">Misi 1: Petir Elektrik ⚡</h3>
+          <p id="challenge-desc">Tiru pola gambar di samping pada kanvas 12×12 untuk meraih skor maksimal!</p>
+        </div>
+      </div>
+
+      <div class="px-accuracy-box">
+        <div class="px-acc-meter">
+          <span class="px-acc-label">AKURASI POLA</span>
+          <span class="px-acc-val" id="accuracy-display">0%</span>
+        </div>
+        <button type="button" class="px-btn-ghost" id="btn-toggle-hint">👁️ Hint</button>
+        <button type="button" class="px-btn-yellow" id="btn-submit-challenge">✓ Cek Hasil</button>
+        <button type="button" class="px-btn-blue" id="btn-next-challenge">Ganti Pola ➔</button>
+      </div>
+    </section>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="px-workspace">
+      <!-- LEFT PANEL: TOOLS -->
+      <aside class="px-panel">
+        <h2 class="px-panel-title">🛠️ Alat Gambar</h2>
+        <div class="px-tool-grid">
+          <button type="button" class="px-tool-btn active" data-tool="brush" title="Kuas Pixel (B)">
+            <span class="ico">🖌️</span>
+            <span>Kuas</span>
+          </button>
+          <button type="button" class="px-tool-btn" data-tool="fill" title="Ember Cat / Fill (G)">
+            <span class="ico">🪣</span>
+            <span>Fill</span>
+          </button>
+          <button type="button" class="px-tool-btn" data-tool="eraser" title="Penghapus (E)">
+            <span class="ico">🧽</span>
+            <span>Hapus</span>
+          </button>
+          <button type="button" class="px-tool-btn" data-tool="picker" title="Ambil Warna (I)">
+            <span class="ico">💉</span>
+            <span>Pipet</span>
+          </button>
+        </div>
+
+        <h2 class="px-panel-title">⚙️ Opsi Kanvas</h2>
+        <div class="px-toggle-row">
+          <button type="button" class="px-switch-btn on" id="btn-grid-toggle">
+            <span># Garis Grid</span>
+            <strong id="grid-status">ON</strong>
+          </button>
+          <button type="button" class="px-switch-btn" id="btn-mirror-toggle">
+            <span>🪞 Simetri Horizontal</span>
+            <strong id="mirror-status">OFF</strong>
+          </button>
+        </div>
+
+        <div id="grid-size-section">
+          <h2 class="px-panel-title">📐 Ukuran Grid</h2>
+          <div class="px-size-group">
+            <button type="button" class="px-size-btn" data-size="8">8×8</button>
+            <button type="button" class="px-size-btn active" data-size="12">12×12</button>
+            <button type="button" class="px-size-btn" data-size="16">16×16</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER PANEL: CANVAS -->
+      <section class="px-canvas-stage">
+        <div class="px-board-wrapper">
+          <div class="px-board show-grid" id="pixel-board"></div>
+        </div>
+
+        <div class="px-canvas-footer">
+          <div class="px-canvas-actions">
+            <button type="button" class="px-btn-ghost" id="btn-undo" title="Undo">↩ Undo</button>
+            <button type="button" class="px-btn-ghost px-btn-danger" id="btn-clear" title="Bersihkan Kanvas">🗑️ Reset</button>
+          </div>
+          <button type="button" class="px-btn-yellow" id="btn-export">💾 Simpan PNG</button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: PALETTE -->
+      <aside class="px-panel">
+        <h2 class="px-panel-title">🎨 Palet Biru & Kuning</h2>
+
+        <div class="px-active-color-card">
+          <div class="px-color-swatch-large" id="active-swatch"></div>
+          <div class="px-color-meta">
+            <div class="px-color-name" id="active-color-name">Electric Yellow</div>
+            <div class="px-color-hex" id="active-color-hex">#FFD60A</div>
+          </div>
+        </div>
+
+        <div class="px-palette-grid" id="palette-grid"></div>
+
+        <div class="px-custom-picker-row">
+          <span>Warna Bebas:</span>
+          <input type="color" id="custom-color-input" value="#0077ff" title="Pilih Warna Kustom" />
+        </div>
+
+        <button type="button" class="px-btn-blue px-btn-fill-bg" id="btn-fill-bg">
+          🌌 Warnai Latar Kanvas
+        </button>
+      </aside>
+    </div>
+  </main>
+
+  <div class="px-toast" id="toast">Tersimpan!</div>
+
+  <script src="pixel-volt-assets/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Web Builder</title>
+  <link rel="stylesheet" href="css/builder.css">
+</head>
+<body>
+  <main class="mwb-app">
+    <header class="mwb-topbar">
+      <a class="mwb-brand" href="#" aria-label="Mini Web Builder">mini<span>web</span></a>
+      <div class="mwb-topbar-actions">
+        <button class="mwb-button mwb-button-quiet" id="mwb-back" type="button" hidden>Kembali</button>
+        <button class="mwb-button mwb-button-quiet" id="mwb-close" type="button">Tutup</button>
+      </div>
+    </header>
+
+    <section class="mwb-screen mwb-template-screen" id="mwb-templates-screen">
+      <div class="mwb-intro">
+        <p class="mwb-eyebrow">MULAI BERKREASI</p>
+        <h1>Pilih template,<br><span>buat jadi milikmu.</span></h1>
+        <p>Pilih desain awal lalu sesuaikan teks, warna, dan komponennya.</p>
+      </div>
+      <div class="mwb-template-grid" id="mwb-template-grid"></div>
+    </section>
+
+    <section class="mwb-screen mwb-editor-screen" id="mwb-editor-screen" hidden>
+      <div class="mwb-editor-heading">
+        <div>
+          <p class="mwb-eyebrow">RUANG KREASI</p>
+          <h1 id="mwb-project-title">Karya tanpa judul</h1>
+        </div>
+        <div class="mwb-editor-heading-actions">
+          <button class="mwb-button mwb-button-quiet" id="mwb-reset" type="button">Reset</button>
+          <button class="mwb-button mwb-button-primary" id="mwb-finish-top" type="button">Selesaikan karya</button>
+        </div>
+      </div>
+
+      <div class="mwb-workbench">
+        <aside class="mwb-panel mwb-components-panel">
+          <div class="mwb-panel-heading"><h2>Komponen</h2><span>Tambah ke kanvas</span></div>
+          <div class="mwb-component-list" id="mwb-component-list"></div>
+          <div class="mwb-add-tip">Klik komponen untuk menambahkannya ke karya.</div>
+        </aside>
+
+        <section class="mwb-canvas-panel" aria-label="Area kerja">
+          <div class="mwb-canvas-toolbar">
+            <span>AREA KERJA</span>
+            <span id="mwb-save-status">Tersimpan otomatis</span>
+          </div>
+          <div class="mwb-canvas-scroll">
+            <div class="mwb-canvas" id="mwb-canvas" aria-label="Kanvas karya"></div>
+          </div>
+          <div class="mwb-canvas-actions">
+            <button class="mwb-button mwb-button-quiet" id="mwb-undo" type="button" disabled>↶ Undo</button>
+            <span>Pilih elemen untuk mengatur tampilannya</span>
+            <button class="mwb-button mwb-button-quiet" id="mwb-preview" type="button">Lihat preview ↗</button>
+          </div>
+        </section>
+
+        <aside class="mwb-panel mwb-inspector-panel">
+          <div class="mwb-panel-heading"><h2>Pengaturan</h2><span id="mwb-inspector-subtitle">Pilih elemen</span></div>
+          <div id="mwb-inspector-content" class="mwb-inspector-content">
+            <div class="mwb-empty-inspector"><span>✦</span><p>Pilih komponen di kanvas untuk mulai mengatur.</p></div>
+          </div>
+        </aside>
+      </div>
+      <div class="mwb-footer-actions">
+        <span class="mwb-footer-note">Kreasimu tersimpan otomatis di browser ini.</span>
+        <button class="mwb-button mwb-button-quiet" id="mwb-preview-bottom" type="button">Live Preview</button>
+        <button class="mwb-button mwb-button-primary" id="mwb-finish" type="button">Selesaikan Karya <span>→</span></button>
+      </div>
+    </section>
+
+    <section class="mwb-screen mwb-finished-screen" id="mwb-finished-screen" hidden>
+      <div class="mwb-finished-intro">
+        <div class="mwb-success-mark">✓</div>
+        <p class="mwb-eyebrow">SIAP DIBAGIKAN</p>
+        <h1>Karyamu sudah jadi!</h1>
+        <p>Salin kode di bawah dan simpan sebagai file HTML untuk menggunakannya.</p>
+      </div>
+      <div class="mwb-export-layout">
+        <div class="mwb-export-preview">
+          <div class="mwb-export-preview-heading"><strong>Preview karya</strong><button class="mwb-button mwb-button-quiet" id="mwb-finished-preview" type="button">Perbesar ↗</button></div>
+          <iframe id="mwb-finished-frame" title="Preview karya jadi" sandbox="allow-scripts"></iframe>
+        </div>
+        <div class="mwb-code-panel">
+          <div class="mwb-code-tabs">
+            <button class="mwb-code-tab mwb-active" type="button" data-code-tab="html">HTML</button>
+            <button class="mwb-code-tab" type="button" data-code-tab="css">CSS</button>
+            <button class="mwb-button mwb-button-primary" id="mwb-copy-code" type="button">Salin HTML</button>
+          </div>
+          <pre class="mwb-code-output"><code id="mwb-code-output"></code></pre>
+          <p class="mwb-copy-status" id="mwb-copy-status" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="mwb-finished-actions">
+        <button class="mwb-button mwb-button-quiet" id="mwb-edit-again" type="button">← Kembali mengedit</button>
+        <button class="mwb-button mwb-button-primary" id="mwb-new-project" type="button">Buat karya baru</button>
+      </div>
+    </section>
+
+    <div class="mwb-modal-backdrop" id="mwb-preview-modal" hidden>
+      <section class="mwb-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="mwb-preview-title">
+        <div class="mwb-preview-dialog-heading">
+          <div><p class="mwb-eyebrow">LIVE PREVIEW</p><h2 id="mwb-preview-title">Lihat hasil karyamu</h2></div>
+          <div class="mwb-preview-dialog-actions">
+            <button class="mwb-device-button mwb-active" type="button" data-preview-device="mobile">HP</button>
+            <button class="mwb-device-button" type="button" data-preview-device="desktop">Laptop</button>
+            <button class="mwb-close-icon" id="mwb-close-preview" type="button" aria-label="Tutup preview">×</button>
+          </div>
+        </div>
+        <div class="mwb-preview-stage"><iframe id="mwb-preview-frame" title="Live preview" sandbox="allow-scripts"></iframe></div>
+      </section>
+    </div>
+  </main>
+  <script src="js/templates.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/inspector.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/preview.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

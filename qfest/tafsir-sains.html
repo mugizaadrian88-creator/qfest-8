@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tafsir Sains — Buku Cerita | QFEST</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cloud-transition.css">
+<script src="cloud-transition.js" defer></script>
+<style>
+:root{--night:#0d1021;--lamp:#e9b865;--paper:#faf4e8;--ink:#2a2430;--maroon:#6e192e;--glass:rgba(255,246,232,.09);--line:rgba(255,246,232,.22)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 38%,#25304f,var(--night) 68%);color:#f1e8d8;font-family:'DM Sans',system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:hidden}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px clamp(14px,3vw,36px)}
+.title{font:600 22px 'Cormorant Garamond',serif}
+.pill{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;white-space:nowrap}
+.pill:hover:not(:disabled){border-color:var(--lamp)}
+.pill:disabled{opacity:.35;cursor:default}
+footer{justify-content:center;gap:16px;font-size:13px}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 12px}
+
+/* ===== buku ===== */
+#book{position:relative;display:flex;perspective:2200px;filter:drop-shadow(0 28px 40px rgba(0,0,0,.6))}
+.page{position:relative;width:var(--pw);height:var(--ph);background:var(--paper);color:var(--ink);overflow:hidden;container-type:inline-size}
+.page.l{border-radius:8px 0 0 8px;box-shadow:inset -22px 0 24px -18px rgba(60,40,20,.45)}
+.page.r{border-radius:0 8px 8px 0;box-shadow:inset 22px 0 24px -18px rgba(60,40,20,.45)}
+.page.solo{border-radius:8px}
+.in{position:absolute;inset:0;overflow-y:auto;padding:8cqw 8cqw 10cqw;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin}
+.in>*{flex-shrink:0}
+.in.full{padding:0}
+.in>svg{position:absolute;inset:0;width:100%;height:100%}
+.leaf{position:absolute;top:0;width:var(--pw);height:var(--ph);transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,.1,.2,1);z-index:3;pointer-events:none}
+.leaf>.page{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf>.back{transform:rotateY(180deg)}
+
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;line-height:1.08}
+h2{font-size:clamp(26px,9cqw,40px);color:var(--maroon)}
+h3{font-size:clamp(21px,6.6cqw,28px);color:var(--maroon)}
+p{font-size:clamp(14px,3.8cqw,16px);line-height:1.65}
+.ar{font-family:'Amiri',serif;direction:rtl;text-align:center;font-size:clamp(23px,7.2cqw,33px);line-height:2.1}
+.ref{font-weight:600;font-size:13px;color:var(--maroon);text-align:center}
+.cat{font-size:13px;color:#7b6a55}
+.note{border-left:3px solid var(--lamp);padding-left:14px;color:#55495a}
+.story{position:absolute;left:6%;right:6%;top:5%;font-family:'Patrick Hand',cursive;font-size:clamp(17px,6cqw,24px);line-height:1.3;color:var(--k,#3a2a22);text-align:center}
+.num{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:12px;opacity:.55;pointer-events:none}
+.full~.num{color:#fff}
+
+.cover{background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 7%),var(--maroon);color:#f6e3b8}
+.cover .in{align-items:center;justify-content:center;text-align:center;border:2px solid var(--lamp);inset:14px;border-radius:6px;padding:20px}
+.cover h1{font-size:clamp(40px,15cqw,68px)}
+.go{background:var(--lamp);color:#2a190d;border:0;border-radius:999px;padding:12px 26px;font-weight:600}
+.toc{list-style:none;display:flex;flex-direction:column}
+.toc button{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;background:none;border:0;border-bottom:1px dashed #cdbd9f;padding:11px 2px;font-size:15px}
+.toc button:hover{color:var(--maroon)}
+
+/* ===== percobaan ===== */
+.lab{background:#171c36;color:#f1e8d8;border-radius:16px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.lab input[type=range]{width:100%;accent-color:var(--lamp)}
+.lab .out{font-weight:600;color:var(--lamp);font-size:14px;min-height:2.8em}
+.lab button{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px}
+.lab p{font-size:14px}
+.sea{display:flex;width:100%;height:110px;border-radius:10px;overflow:hidden;font-size:13px;font-weight:600}
+.sea div{flex:1;display:flex;align-items:center;justify-content:center}
+.sea .a{background:#2d7e9c}.sea .b{background:#12284d}
+.sea i{width:var(--bw,40px);background:linear-gradient(90deg,#2d7e9c,#12284d);border-inline:1px dashed var(--lamp)}
+.beam{width:80%;height:6px;background:var(--lamp);border-radius:4px;margin:30px 0 0;transition:transform .2s;display:flex;justify-content:space-between}
+.beam b{width:34px;height:34px;border-radius:50%;background:#7fb6c9;margin-top:-34px}
+.beam b+b{background:#d98a6c}
+.tri{width:0;height:0;border:18px solid transparent;border-bottom:28px solid #8d86a8;border-top:0;margin-top:-12px}
+.choices{display:flex;gap:8px;justify-content:center}
+@media (max-width:420px){.title{font-size:18px}.pill{padding:7px 12px;font-size:13px}}
+</style>
+</head>
+<body>
+<div id="cloud-transition" class="cloud-transition active" aria-hidden="false" data-cloud-enter>
+  <div class="cloud-scene" aria-hidden="true">
+    <span class="cloud-puff cloud-puff-left"></span>
+    <span class="cloud-puff cloud-puff-center"></span>
+    <span class="cloud-puff cloud-puff-right"></span>
+  </div>
+  <p class="cloud-caption">Memasuki Tafsir Sains...</p>
+</div>
+
+<header>
+  <a class="pill" href="../project_pertama/index.html#playground" target="_top" onclick="return leaveTafsir(event)">Kembali ke pilih pulau</a>
+  <span class="title">Tafsir Sains</span>
+  <button class="pill" id="tocBtn">Daftar isi</button>
+</header>
+<main><div id="book" aria-live="polite"></div></main>
+<footer>
+  <button class="pill" id="prev">Sebelumnya</button>
+  <span id="pos"></span>
+  <button class="pill" id="next">Berikutnya</button>
+</footer>
+
+<script>
+/* ===== ILUSTRASI ===== */
+const art = (bg, inner) => `<svg viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="420" fill="${bg}"/>${inner}</svg>`;
+const dots = pts => pts.map(([x,y,r=1.8]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('');
+const cloud = (x,y,s,c) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><circle cx="-34" cy="6" r="24"/><circle cx="0" cy="-8" r="36"/><circle cx="38" cy="6" r="26"/><rect x="-56" y="6" width="118" height="26" rx="13"/></g>`;
+
+/* ===== ISI BUKU — ubah teks di sini ===== */
+const BAB = [
+{ judul:"Kosmos, Orbit & Manazil Bulan", kategori:"Astronomi dan falak",
+  cerita:"Setiap malam, bulan singgah di tempat yang baru. Ia tidak pernah tersesat.", tinta:"#f6ecd2",
+  gambar: art('#141a38', dots([[40,150],[90,200,1.2],[250,140],[210,190,1.2],[60,270,1.2],[270,250]]) + `<circle cx="150" cy="245" r="48" fill="#f3d393"/><circle cx="172" cy="232" r="44" fill="#141a38"/><ellipse cx="150" cy="250" rx="126" ry="52" fill="none" stroke="#c99846" stroke-width="1.5" stroke-dasharray="3 7"/><circle cx="268" cy="228" r="9" fill="#7fb6c9"/><path d="M0 370Q80 330 160 362T300 350V420H0Z" fill="#0a0e22"/>`),
+  arab:"وَالْقَمَرَ قَدَّرْنَاهُ مَنَازِلَ حَتَّىٰ عَادَ كَالْعُرْجُونِ الْقَدِيمِ ۝ … وَكُلٌّ فِي فَلَكٍ يَسْبَحُونَ",
+  ayat:"QS. Yasin [36]: 39–40",
+  arti:"“Dan telah Kami tetapkan bagi bulan manzilah-manzilah, sehingga (setelah dia sampai ke manzilah yang terakhir) kembalilah dia sebagai bentuk tandan yang tua. ...dan masing-masing beredar pada garis edarnya.”",
+  telaah:"Dalam kajian Tafsir Al-Mishbah dan literatur tafsir ilmi, kata 'manazil' mengisyaratkan posisi-posisi teratur bulan setiap malam yang memudahkan manusia menyusun kalender kamariah, sementara 'fi falakin yasbahun' menegaskan gerak beredar benda langit pada lintasannya.",
+  catatan:"Mufasir mengingatkan bahwa ayat ini bukan sekadar informasi astronomi, melainkan ajakan melihat ketelitian hukum alam (sunnatullah) yang menopang kehidupan manusia.",
+  coba:"moon" },
+{ judul:"Pertemuan Dua Lautan", kategori:"Oseanografi",
+  cerita:"Dua lautan bertemu dan saling menyapa, tetapi tetap menjadi dirinya sendiri.", tinta:"#0f3a4c",
+  gambar: art('#d6eef0', `<circle cx="232" cy="140" r="28" fill="#f4b95a"/><path d="M0 220Q40 200 80 220T160 220V420H0Z" fill="#3c93ad"/><path d="M142 220Q190 196 230 220T300 220V420H142Z" fill="#17365f"/><path d="M150 215C125 260 180 300 148 345S165 400 150 420" fill="none" stroke="#f3d393" stroke-width="5" stroke-dasharray="10 9"/><g fill="#f08a3c"><path d="M45 300q22-20 46 0q-24 20-46 0M91 300l16-12v24Z"/></g><g fill="#e8d45a"><path d="M255 340q-22-20-46 0q24 20 46 0M209 340l-16-12v24Z"/></g>`),
+  arab:"مَرَجَ الْبَحْرَيْنِ يَلْتَقِيَانِ ۝ بَيْنَهُمَا بَرْزَخٌ لَّا يَبْغِيَانِ",
+  ayat:"QS. Ar-Rahman [55]: 19–20",
+  arti:"“Dia membiarkan dua lautan mengalir yang keduanya kemudian bertemu. Antara keduanya ada batas yang tidak dilampaui masing-masing.”",
+  telaah:"Secara oseanografis, pertemuan massa air dengan perbedaan salinitas, suhu, dan kerapatan (densitas) membentuk zona batas gradasi (haloklin/piknoklin) sehingga sifat masing-masing badan air tetap terjaga.",
+  catatan:"Istilah 'barzakh' dimaknai para mufasir sebagai pembatas yang ditetapkan Allah dalam hukum alam sehingga air asin tidak serta-merta merusak ekosistem air tawar di muara.",
+  coba:"sea" },
+{ judul:"Angin, Awan & Siklus Hujan", kategori:"Hidrologi dan ekologi",
+  cerita:"Angin mendorong awan pelan-pelan, sampai tanah yang haus mendapat minum.", tinta:"#223c4c",
+  gambar: art('#dbe9f2', cloud(105,180,1,'#fff') + cloud(212,215,.75,'#b9cbdc') + `<g stroke="#4f93bd" stroke-width="4" stroke-linecap="round">${[70,100,130,190,220,248].map((x,i)=>`<path d="M${x} ${250+(i%2)*18}l-7 20M${x-10} ${296+(i%2)*14}l-7 20"/>`).join('')}</g><path d="M0 365Q90 325 170 360T300 345V420H0Z" fill="#7aa95a"/><g stroke="#2f6b3c" stroke-width="4" fill="none"><path d="M80 365v-24M80 349q-18-2-20-16M80 347q18-2 20-16M220 372v-20M220 358q15-2 17-14"/></g>`),
+  arab:"اللَّهُ الَّذِي يُرْسِلُ الرِّيَاحَ فَتُثِيرُ سَحَابًا فَيَبْسُطُهُ فِي السَّمَاءِ كَيْفَ يَشَاءُ …",
+  ayat:"QS. Ar-Rum [30]: 48",
+  arti:"“Allah, Dialah yang mengirim angin, lalu angin itu menggerakkan awan dan Allah membentangkannya di langit menurut yang dikehendaki-Nya...”",
+  telaah:"Ayat ini menggambarkan rangkaian fenomena meteorologis: angin sebagai penggerak uap air, pembentukan gumpalan awan, hingga turunnya titik-titik hujan yang menyuburkan tanah tandus.",
+  catatan:"Al-Qur'an sering menyandingkan turunnya hujan dan tumbuhnya tanaman dengan argumen kebangkitan (ba'ts) untuk mengetuk nalar dan rasa syukur manusia.",
+  coba:"rain" },
+{ judul:"Segala Sesuatu dengan Takaran", kategori:"Sunnatullah dan proporsi",
+  cerita:"Tidak ada yang asal jadi. Daun, batu, dan bintang punya ukurannya masing-masing.", tinta:"#4a2433",
+  gambar: art('#f1e3d3', `<g fill="none" stroke="#6e192e" stroke-width="2" opacity=".5">${[18,34,56,84,118].map(r=>`<circle cx="150" cy="250" r="${r}"/>`).join('')}</g><g fill="#c99846"><circle cx="168" cy="250" r="9"/><circle cx="126" cy="226" r="7"/><circle cx="190" cy="292" r="11"/><circle cx="76" cy="224" r="8"/><circle cx="232" cy="172" r="13" fill="#6e192e"/></g><circle cx="150" cy="250" r="12" fill="#6e192e"/>`),
+  arab:"إِنَّا كُلَّ شَيْءٍ خَلَقْنَاهُ بِقَدَرٍ",
+  ayat:"QS. Al-Qamar [54]: 49",
+  arti:"“Sesungguhnya Kami menciptakan segala sesuatu menurut ukuran.”",
+  telaah:"Konsep 'qadar' di sini merujuk pada ukuran, kadar, dan ketetapan yang terukur. Dalam sains modern, konstanta alam dan keseimbangan gaya bekerja dalam rasio presisi yang memungkinkan kehidupan berlangsung.",
+  catatan:"Memahami 'qadar' secara kauniyah mendorong sikap ilmiah untuk meneliti hukum sebab-akibat tanpa melepaskan keyakinan pada Sang Pembuat Hukum.",
+  coba:"qadar" },
+{ judul:"Tahapan Kejadian Manusia", kategori:"Biologi dan penciptaan",
+  cerita:"Dari saripati tanah, kita dijaga di tempat yang kokoh, lalu lahir membawa amanah.", tinta:"#47263c",
+  gambar: art('#f6e6e4', `<circle cx="150" cy="238" r="94" fill="#e9b7ae"/><circle cx="150" cy="238" r="72" fill="#f3d0c6"/><path d="M168 196c34 14 34 70-6 82c-30 9-56-14-46-38c5-13 20-17 31-9c-18-14-8-42 21-35Z" fill="#a8566a"/><path d="M0 372Q150 340 300 372V420H0Z" fill="#8a5a3a"/><path d="M150 358v-26M150 342q-20-2-24-18M150 340q20-2 24-18" stroke="#4f8a4a" stroke-width="5" fill="none"/>`),
+  arab:"وَلَقَدْ خَلَقْنَا الْإِنسَانَ مِن سُلَالَةٍ مِّن طِينٍ ۝ ثُمَّ جَعَلْنَاهُ نُطْفَةً فِي قَرَارٍ مَّكِينٍ",
+  ayat:"QS. Al-Mu'minun [23]: 12–13",
+  arti:"“Dan sesungguhnya Kami telah menciptakan manusia dari suatu saripati (berasal) dari tanah. Kemudian Kami jadikan saripati itu air mani (yang disimpan) dalam tempat yang kokoh (rahim).”",
+  telaah:"Rangkaian ayat ini menyoroti unsur pembentuk fisik manusia dari sari pati tanah hingga fase perkembangan di dalam rahim ('qarar makin') yang terlindungi.",
+  catatan:"Para ulama tafsir menekankan bahwa paparan tahapan penciptaan bertujuan meruntuhkan kesombongan manusia dan mengantarkannya pada pengakuan rububiyah Allah.",
+  coba:"insan" },
+{ judul:"Kaidah Membaca Ayat Kauniyah", kategori:"Metodologi tafsir ilmi",
+  cerita:"Seorang pencari ilmu membaca dua kitab: wahyu dan alam. Ia membacanya dengan hati-hati.", tinta:"#f6ecd2",
+  gambar: art('#2a2340', dots([[50,150],[240,160],[150,135,1.2],[90,185,1.2]]) + `<circle cx="150" cy="215" r="34" fill="#f3d393" opacity=".25"/><circle cx="150" cy="215" r="16" fill="#f3d393"/><path d="M45 265Q100 240 150 275Q200 240 255 265V345Q200 322 150 355Q100 322 45 345Z" fill="#faf4e8"/><path d="M150 275v80" stroke="#6e192e" stroke-width="4"/><g stroke="#a99a82" stroke-width="3" fill="none"><path d="M65 278q35-8 68 14M65 296q35-8 68 14M65 314q35-8 68 14M167 292q35-22 68-14M167 310q35-22 68-14M167 328q35-22 68-14"/></g>`),
+  arab:"سَنُرِيهِمْ آيَاتِنَا فِي الْآفَاقِ وَفِي أَنفُسِهِمْ حَتَّىٰ يَتَبَيَّنَ لَهُمْ أَنَّهُ الْحَقُّ …",
+  ayat:"QS. Fussilat [41]: 53",
+  arti:"“Kami akan memperlihatkan kepada mereka tanda-tanda (kekuasaan) Kami di segenap penjuru dan pada diri mereka sendiri, sehingga jelaslah bagi mereka bahwa Al-Qur'an itu adalah benar.”",
+  telaah:"Para ulama tafsir kontemporer merumuskan rambu penting: wahyu bersifat mutlak benar, sedangkan teori sains bersifat tentatif dan terus diuji. Karena itu, ayat Al-Qur'an tidak boleh dipaksakan cocok secara serampangan dengan hipotesis yang belum mapan.",
+  catatan:"Pendekatan yang proporsional memadukan ketelitian bahasa Arab (lughawi), konteks ayat (siyaq), dan temuan ilmiah yang sudah terverifikasi.",
+  coba:"method" }
+];
+
+/* ===== PERCOBAAN ===== */
+const TAHAP = [["Sulalah min tin","Saripati dari tanah (ayat 12)"],["Nutfah","Disimpan di tempat yang kokoh (ayat 13)"],["'Alaqah","Sesuatu yang melekat (ayat 14)"],["Mudghah","Segumpal daging (ayat 14)"],["'Izham","Tulang-belulang (ayat 14)"],["Lahm","Tulang dibungkus daging (ayat 14)"],["Khalqan akhar","Makhluk yang berbentuk lain (ayat 14)"]];
+const SOAL = [
+  ["Teori sains yang masih diperdebatkan boleh langsung dijadikan makna pasti sebuah ayat.", false],
+  ["Makna bahasa Arab dan konteks ayat perlu diperiksa sebelum mengaitkannya dengan sains.", true],
+  ["Jika sebuah teori sains berubah, berarti ayatnya ikut berubah.", false]
+];
+const range = (name,min,max,val,label) => `<input type="range" data-sim="${name}" min="${min}" max="${max}" value="${val}" aria-label="${label}">`;
+function moonPath(d){
+  const p = d/30, k = Math.cos(2*Math.PI*p), rx = Math.abs(k)*48, wax = p <= .5;
+  const outer = wax ? 1 : 0, inner = wax ? (k>0?0:1) : (k>0?1:0);
+  return `M50 2A48 48 0 0 ${outer} 50 98A${rx.toFixed(1)} 48 0 0 ${inner} 50 2Z`;
+}
+const moonText = d => `Hari ke-${d}: ${d<=3?'hilal (sabit muda)':d<14?'bulan membesar':d<=16?'purnama':d<27?'bulan mengecil':'sabit tua, seperti tandan yang tua'}`;
+const COBA = {
+  moon: () => ['Geser harinya dan perhatikan bentuk bulan.',
+    `<svg viewBox="0 0 100 100" width="130" height="130"><circle cx="50" cy="50" r="48" fill="#2d3358"/><path class="vis" d="${moonPath(15)}" fill="#f3d393"/></svg><div class="out">${moonText(15)}</div>${range('moon',1,29,15,'Hari bulan')}`],
+  sea: () => ['Perbesar beda kadar garam, lalu lihat zona peralihannya. Ini ilustrasi, bukan hasil ukur.',
+    `<div class="sea"><div class="a">Air tawar</div><i></i><div class="b">Air asin</div></div><div class="out">Beda kadar garam sedang</div>${range('sea',10,100,50,'Beda kadar garam')}`],
+  rain: () => ['Ikuti perjalanan air dari laut sampai ke tanah.',
+    `<div class="vis" style="font-size:56px">☁️</div><div class="out">Pembentukan awan</div>${range('rain',0,100,50,'Tahap siklus hujan')}`],
+  qadar: () => ['Ubah takarannya. Sedikit saja bergeser, keseimbangan berubah. Ini hanya perumpamaan.',
+    `<div class="beam vis"><b></b><b></b></div><div class="tri"></div><div class="out">Seimbang</div>${range('qadar',-10,10,0,'Takaran')}`],
+  insan: () => ['Telusuri tahapan yang disebut dalam QS. Al-Mu\'minun 12–14.',
+    `<h3 class="vis" style="color:#f3d393">${TAHAP[0][0]}</h3><div class="out">${TAHAP[0][1]}</div><button data-sim="insan" data-i="0">Tahap berikutnya</button>`],
+  method: () => ['Sesuai kaidah atau tidak?',
+    `<p class="vis">${SOAL[0][0]}</p><div class="choices"><button data-sim="method" data-i="0" data-a="1">Sesuai</button><button data-sim="method" data-i="0" data-a="0">Tidak sesuai</button></div><div class="out"></div><button data-sim="next" data-i="0">Pernyataan lain</button>`]
+};
+
+/* ===== SUSUNAN HALAMAN ===== */
+const START = 3;   // halaman pertama bab 1
+const pages = [
+  {cls:'cover', html:`<div class="in"><svg viewBox="0 0 100 60" width="110" style="position:static;height:auto"><circle cx="50" cy="30" r="22" fill="#e9b865"/><circle cx="60" cy="24" r="20" fill="#6e192e"/></svg><h1>Tafsir Sains</h1><p>Buku cerita enam ayat kauniyah<br>STIQ Al-Multazam</p><button class="go" data-go="1">Buka buku</button></div>`},
+  {html:`<div class="in"><h2>Daftar isi</h2><ul class="toc">${BAB.map((b,i)=>`<li><button data-go="${START+i*4}"><span>${b.judul}</span><span>${START+i*4}</span></button></li>`).join('')}</ul></div>`},
+  {html:`<div class="in"><h2>Sebelum membaca</h2><p>Setiap cerita punya empat halaman: gambar, ayat, telaah tafsir, dan percobaan kecil.</p><p class="note">Percobaan di buku ini adalah ilustrasi untuk membantu merenung, bukan pembuktian ilmiah atas ayat.</p></div>`}
+];
+BAB.forEach(b => {
+  const [tugas, isi] = COBA[b.coba]();
+  pages.push(
+    {html:`<div class="in full">${b.gambar}<p class="story" style="--k:${b.tinta}">${b.cerita}</p></div>`},
+    {html:`<div class="in"><div class="cat">${b.kategori}</div><h2>${b.judul}</h2><div class="ar" lang="ar">${b.arab}</div><div class="ref">${b.ayat}</div><p>${b.arti}</p></div>`},
+    {html:`<div class="in"><h3>Telaah tafsir dan isyarat sains</h3><p>${b.telaah}</p><p class="note">${b.catatan}</p></div>`},
+    {html:`<div class="in"><h3>Ayo coba</h3><p>${tugas}</p><div class="lab">${isi}</div></div>`}
+  );
+});
+pages.push(
+  {html:`<div class="in" style="justify-content:center;text-align:center"><h2>Tamat</h2><p>Alam adalah tanda. Membacanya dengan teliti dan rendah hati adalah bagian dari belajar.</p></div>`},
+  {html:`<div class="in" style="justify-content:center;align-items:center;text-align:center"><h3>Jelajahi wahana lain</h3><a class="go" href="../project_pertama/index.html#playground" target="_top" onclick="return leaveTafsir(event)">Kembali ke pilih pulau</a><button class="pill" style="color:var(--ink);border-color:#cdbd9f" data-go="0">Baca dari awal</button></div>`}
+);
+
+/* ===== MESIN BUKU ===== */
+const $ = id => document.getElementById(id);
+const book = $('book');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur = 0, single = false, busy = false;
+
+function size(){
+  const maxH = Math.max(420, Math.min(innerHeight - 140, 740));
+  single = innerWidth < 760;
+  const w = single ? Math.min(innerWidth - 24, maxH * .75) : Math.min((innerWidth - 40) / 2, maxH * .72);
+  document.documentElement.style.setProperty('--pw', Math.floor(w) + 'px');
+  document.documentElement.style.setProperty('--ph', Math.floor(maxH) + 'px');
+}
+/* tampilan: sampul sendirian, sisanya berpasangan (1-2, 3-4, ...) */
+const norm = i => { i = Math.max(0, Math.min(pages.length-1, i)); return single || i === 0 ? i : (i % 2 ? i : i - 1); };
+
+function makePage(i, side){
+  const el = document.createElement('div');
+  el.className = `page ${side} ${pages[i].cls||''}`;
+  el.innerHTML = pages[i].html + (i ? `<span class="num">${i}</span>` : '');
+  pages[i].el = el;
+  return el;
+}
+/* simpan isi halaman agar hasil percobaan tidak hilang saat dibalik */
+function keep(){ pages.forEach(p => { if(p.el && p.el.isConnected) p.html = p.el.querySelector('.in').outerHTML; }); }
+
+function view(i){
+  if(single || i === 0) return [makePage(i, 'solo')];
+  return [makePage(i, 'l'), makePage(i+1, 'r')];
+}
+function status(){
+  $('pos').textContent = cur === 0 ? 'Sampul' : (single || cur+1 >= pages.length ? `Halaman ${cur}` : `Halaman ${cur}–${cur+1}`) + ` dari ${pages.length-1}`;
+  $('prev').disabled = cur === 0;
+  $('next').disabled = cur >= norm(pages.length-1);
+}
+function go(target){
+  target = norm(target);
+  if(busy || target === cur) return;
+  keep();
+  const from = cur, fwd = target > from;
+  cur = target; status();
+  if(calm || single || from === 0 || target === 0){
+    book.replaceChildren(...view(cur));
+    if(!calm) book.animate([{opacity:0, transform:`translateX(${fwd?26:-26}px)`},{opacity:1, transform:'none'}], {duration:350, easing:'ease-out'});
+    return;
+  }
+  busy = true;
+  const oldL = book.children[0], oldR = book.children[1];
+  const [newL, newR] = view(cur);
+  const leaf = document.createElement('div'); leaf.className = 'leaf';
+  leaf.style.left = fwd ? 'var(--pw)' : '0';
+  leaf.style.transformOrigin = fwd ? 'left center' : 'right center';
+  const front = fwd ? oldR : oldL, back = fwd ? newL : newR;
+  back.classList.add('back');
+  book.replaceChildren(fwd ? oldL : newL, fwd ? newR : oldR, leaf);
+  leaf.append(front, back);
+  leaf.getBoundingClientRect();
+  leaf.style.transform = `rotateY(${fwd?-180:180}deg)`;
+  setTimeout(() => { back.classList.remove('back'); book.replaceChildren(newL, newR); busy = false; }, 820);
+}
+const step = d => go(d > 0 ? (cur === 0 ? 1 : cur + (single?1:2)) : (cur === 1 ? 0 : cur - (single?1:2)));
+
+$('next').onclick = () => step(1);
+$('prev').onclick = () => step(-1);
+$('tocBtn').onclick = () => go(1);
+addEventListener('keydown', e => {
+  if(e.target.matches('input')) return;
+  if(e.key === 'ArrowRight') step(1);
+  if(e.key === 'ArrowLeft') step(-1);
+});
+let sx = null;
+book.addEventListener('touchstart', e => sx = e.target.matches('input') ? null : e.touches[0].clientX, {passive:true});
+book.addEventListener('touchend', e => {
+  if(sx === null) return;
+  const d = e.changedTouches[0].clientX - sx;
+  if(Math.abs(d) > 60) step(d < 0 ? 1 : -1);
+});
+
+book.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if(g) return go(+g.dataset.go);
+  const b = e.target.closest('button[data-sim]'); if(!b) return;
+  const lab = b.closest('.lab'), out = lab.querySelector('.out'), vis = lab.querySelector('.vis');
+  const i = +b.dataset.i;
+  if(b.dataset.sim === 'insan'){
+    const n = (i+1) % TAHAP.length; b.setAttribute('data-i', n);
+    vis.textContent = TAHAP[n][0]; out.textContent = TAHAP[n][1];
+  } else if(b.dataset.sim === 'method'){
+    out.textContent = (!!+b.dataset.a) === SOAL[i][1] ? 'Tepat.' : 'Belum tepat. Coba baca lagi halaman telaah.';
+  } else {
+    const n = (i+1) % SOAL.length;
+    lab.querySelectorAll('button').forEach(x => x.setAttribute('data-i', n));
+    vis.textContent = SOAL[n][0]; out.textContent = '';
+  }
+});
+book.addEventListener('input', e => {
+  const t = e.target, name = t.dataset.sim; if(!name) return;
+  const lab = t.closest('.lab'), out = lab.querySelector('.out'), vis = lab.querySelector('.vis'), v = +t.value;
+  t.setAttribute('value', v);
+  if(name === 'moon'){ vis.setAttribute('d', moonPath(v)); out.textContent = moonText(v); }
+  if(name === 'sea'){ lab.querySelector('.sea i').style.width = (110 - v) + 'px'; out.textContent = v < 35 ? 'Beda kecil: peralihannya lebar' : v < 70 ? 'Beda kadar garam sedang' : 'Beda besar: batasnya makin jelas'; }
+  if(name === 'rain'){ vis.textContent = v < 35 ? '☀️' : v < 70 ? '☁️' : '🌧️'; out.textContent = v < 35 ? 'Penguapan air' : v < 70 ? 'Pembentukan awan' : 'Hujan turun, tanaman tumbuh'; }
+  if(name === 'qadar'){ vis.style.transform = `rotate(${v*1.6}deg)`; out.textContent = v === 0 ? 'Seimbang' : 'Tidak seimbang'; }
+});
+
+let wasSingle;
+addEventListener('resize', () => {
+  keep(); size();
+  if(single !== wasSingle){ wasSingle = single; cur = norm(cur); book.replaceChildren(...view(cur)); status(); }
+});
+size(); wasSingle = single; book.replaceChildren(...view(0)); status();
+</script>
+<script>
+function leaveTafsir(event) {
+  if (window.parent === window) return true;
+  event.preventDefault();
+  window.parent.postMessage({ type: 'qfest:close-tafsir' }, '*');
+  return false;
+}
+</script>
+</body>
+</html>

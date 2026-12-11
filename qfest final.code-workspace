@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../scincerush"
+		}
+	],
+	"settings": {
+		"liveServer.settings.port": 5501
+	}
+}

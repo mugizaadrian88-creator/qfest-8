@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title">
+  <title id="title">Langit malam dan bintang</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#17234e"/>
+      <stop offset="1" stop-color="#6156a7"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <circle cx="488" cy="91" r="44" fill="#ffe38a"/>
+  <circle cx="507" cy="78" r="42" fill="#263268"/>
+  <g fill="#fff5c9">
+    <circle cx="103" cy="83" r="4"/><circle cx="214" cy="53" r="3"/>
+    <circle cx="334" cy="111" r="4"/><circle cx="407" cy="42" r="3"/>
+    <circle cx="570" cy="171" r="4"/><circle cx="160" cy="172" r="3"/>
+  </g>
+  <path d="M0 292 130 181l90 93 100-122 115 147 74-88 131 103v46H0Z" fill="#293765"/>
+  <path d="M0 322q155-48 320 0t320 0v38H0Z" fill="#202c56"/>
+</svg>

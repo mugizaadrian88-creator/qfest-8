@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML Express – Creative Island QFest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/html-express.css">
+</head>
+<body>
+<div class="hx-app" id="hxApp">
+
+  <!-- ===== Bar atas: logo, rute stasiun, tombol tutup ===== -->
+  <header class="hx-topbar">
+    <div class="hx-brand">
+      <svg class="hx-brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="5" y="4" width="22" height="20" rx="6" fill="#FFCC2E"/>
+        <rect x="9" y="8" width="14" height="7" rx="2" fill="#1B2A8C"/>
+        <circle cx="11" cy="19.5" r="1.8" fill="#1B2A8C"/>
+        <circle cx="21" cy="19.5" r="1.8" fill="#1B2A8C"/>
+        <path d="M9 28l3-4M23 28l-3-4" stroke="#FFCC2E" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span>HTML Express</span>
+    </div>
+    <nav class="hx-route" id="hxRoute" aria-label="Rute misi"></nav>
+    <button class="hx-icon-btn" id="hxClose" type="button" aria-label="Tutup wahana" title="Tutup wahana">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <main class="hx-main">
+
+    <!-- ===== Layar 1: Pembuka ===== -->
+    <section class="hx-screen hx-intro" id="hxIntro">
+      <div class="hx-intro-copy">
+        <p class="hx-intro-kicker">Wahana Creative Island</p>
+        <h1 class="hx-intro-title">HTML Express</h1>
+        <p class="hx-intro-lead">Naik kereta belajar HTML. Ada enam stasiun, dan di tiap stasiun kamu membaca penjelasan singkat, melihat contoh, lalu menulis kodemu sendiri dan langsung melihat hasilnya.</p>
+        <ol class="hx-intro-stops" id="hxIntroStops"></ol>
+        <div class="hx-intro-actions">
+          <button class="hx-btn hx-btn-primary hx-btn-lg" id="hxStart" type="button">Mulai Belajar</button>
+          <button class="hx-btn hx-btn-ghost hx-btn-lg" id="hxResume" type="button" hidden>Lanjutkan</button>
+        </div>
+        <p class="hx-intro-note">Sekitar 15 menit. Progresmu tersimpan di perangkat ini.</p>
+      </div>
+
+      <div class="hx-ticket" aria-hidden="true">
+        <div class="hx-ticket-main">
+          <p class="hx-ticket-label">Tiket penumpang</p>
+          <p class="hx-ticket-route">Stasiun &lt;h1&gt; <span>ke</span> Stasiun &lt;ul&gt;</p>
+<pre class="hx-ticket-code"><span class="t">&lt;h1&gt;</span>Halo QFest<span class="t">&lt;/h1&gt;</span>
+<span class="t">&lt;p&gt;</span>Aku siap belajar.<span class="t">&lt;/p&gt;</span>
+<span class="t">&lt;button&gt;</span>Berangkat<span class="t">&lt;/button&gt;</span></pre>
+        </div>
+        <div class="hx-ticket-stub">
+          <span>6</span>
+          <small>stasiun</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Layar 2: Misi ===== -->
+    <section class="hx-screen hx-mission" id="hxMission" hidden>
+      <aside class="hx-brief" aria-labelledby="hxBriefTitle">
+        <p class="hx-brief-station" id="hxBriefStation"></p>
+        <h2 class="hx-brief-title" id="hxBriefTitle"></h2>
+        <div class="hx-brief-lesson" id="hxBriefLesson"></div>
+
+        <div class="hx-example">
+          <div class="hx-example-head">
+            <span>Contoh kode</span>
+            <button class="hx-btn-link" id="hxUseExample" type="button">Salin ke editor</button>
+          </div>
+          <pre class="hx-code"><code id="hxBriefExample"></code></pre>
+        </div>
+
+        <div class="hx-challenge">
+          <h3>Tantangan</h3>
+          <p id="hxBriefChallenge"></p>
+          <ul class="hx-checklist" id="hxChecklist"></ul>
+        </div>
+      </aside>
+
+      <section class="hx-workspace">
+        <div class="hx-panel hx-panel-editor">
+          <div class="hx-panel-head">
+            <span class="hx-panel-title">Editor HTML</span>
+            <button class="hx-btn hx-btn-ghost hx-btn-sm" id="hxReset" type="button">Reset</button>
+          </div>
+          <div class="hx-editor" id="hxEditor"></div>
+        </div>
+
+        <div class="hx-panel hx-panel-preview">
+          <div class="hx-panel-head">
+            <span class="hx-panel-title">Live Preview</span>
+            <span class="hx-live"><i></i>Langsung</span>
+          </div>
+          <!-- sandbox kosong: tanpa script, tanpa akses ke halaman utama -->
+          <iframe class="hx-preview" id="hxPreview" sandbox="" referrerpolicy="no-referrer" title="Hasil kode HTML kamu"></iframe>
+        </div>
+
+        <div class="hx-feedback" id="hxFeedback" data-state="idle">
+          <div class="hx-feedback-msg" id="hxFeedbackMsg" role="status" aria-live="polite"></div>
+          <div class="hx-feedback-actions">
+            <button class="hx-btn hx-btn-ghost hx-btn-sm" id="hxUndoReset" type="button" hidden>Batalkan reset</button>
+            <button class="hx-btn hx-btn-primary" id="hxCheck" type="button" title="Ctrl + Enter">Periksa Jawaban</button>
+            <button class="hx-btn hx-btn-go" id="hxNext" type="button" hidden>Lanjut</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== Layar 3: Hasil akhir ===== -->
+    <section class="hx-screen hx-result" id="hxResult" hidden>
+      <div class="hx-result-card">
+        <p class="hx-result-kicker">Sampai di stasiun akhir</p>
+        <h2 class="hx-result-title" id="hxResultTitle"></h2>
+        <p class="hx-result-score"><strong id="hxResultStars">0</strong> dari 18 bintang</p>
+        <p class="hx-result-text" id="hxResultText"></p>
+        <ol class="hx-result-list" id="hxResultList"></ol>
+        <div class="hx-result-actions">
+          <button class="hx-btn hx-btn-primary" id="hxReview" type="button">Ulas misi</button>
+          <button class="hx-btn hx-btn-ghost" id="hxRestart" type="button">Ulangi dari awal</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="js/missions.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/checker.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

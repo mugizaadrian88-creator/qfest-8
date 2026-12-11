@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Science Lab (Tafsir Ilmi) - Brain Island (QFest)</title>
+  <style>
+    /* =========================================================
+       SCIENCE LAB (TAFSIR ILMI) - BRAIN ISLAND (QFEST)
+       Tema: Futuristik Islamic Science Lab (Zamrud, Biru Malam, Cyan & Emas)
+       Semua class menggunakan prefix 'sl-' agar aman dari benturan CSS
+       ========================================================= */
+    :root {
+      --sl-bg-dark: #061224;
+      --sl-bg-panel: #0d213d;
+      --sl-bg-card: #132c52;
+      --sl-cyan: #22d3ee;
+      --sl-emerald: #10b981;
+      --sl-teal: #14b8a6;
+      --sl-purple: #8b5cf6;
+      --sl-gold: #facc15;
+      --sl-gold-bright: #fef08a;
+      --sl-coral: #fb7185;
+      --sl-text: #f8fafc;
+      --sl-text-muted: #cbd5e1;
+      --sl-border: rgba(250, 204, 21, 0.35);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #14365c 0%, #050c1a 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--sl-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Tombol Simulasi Wahana di Brain Island */
+    .sl-demo-launcher {
+      text-align: center;
+      padding: 32px;
+      background: rgba(13, 33, 61, 0.88);
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      border-radius: 22px;
+      backdrop-filter: blur(10px);
+      max-width: 450px;
+      margin: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+
+    .sl-demo-launcher h2 {
+      margin: 0 0 8px;
+      color: var(--sl-gold);
+      font-size: 1.45rem;
+    }
+
+    .sl-demo-launcher p {
+      margin: 0 0 20px;
+      color: var(--sl-text-muted);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    /* Modal Overlay */
+    .sl-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(4, 10, 22, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--sl-text);
+      box-sizing: border-box;
+    }
+
+    .sl-modal-overlay.sl-open {
+      display: flex;
+      animation: slFadeIn 0.24s ease-out;
+    }
+
+    .sl-modal-overlay *,
+    .sl-modal-overlay *::before,
+    .sl-modal-overlay *::after {
+      box-sizing: border-box;
+    }
+
+    /* Container Utama Lab */
+    .sl-modal-container {
+      position: relative;
+      width: 100%;
+      max-width: 840px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: linear-gradient(155deg, var(--sl-bg-dark) 0%, #0e2240 55%, #161b47 100%);
+      border: 2px solid var(--sl-gold);
+      border-radius: 24px;
+      box-shadow:
+        0 0 42px rgba(16, 185, 129, 0.28),
+        0 0 24px rgba(250, 204, 21, 0.22),
+        inset 0 0 24px rgba(34, 211, 238, 0.14);
+      padding: 20px 24px 28px;
+    }
+
+    /* Latar Geometris Islami + Sains Futuristik */
+    .sl-bg-decor {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 22px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sl-islamic-sci-grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+      background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23facc15' stroke-width='1'%3E%3Cpolygon points='32,4 39,25 60,32 39,39 32,60 25,39 4,32 25,25'/%3E%3Ccircle cx='32' cy='32' r='14' stroke='%2322d3ee'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 64px 64px;
+    }
+
+    .sl-glow-orb {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.34;
+    }
+
+    .sl-orb-emerald { top: -80px; left: -60px; background: var(--sl-emerald); }
+    .sl-orb-cyan { bottom: -80px; right: -60px; background: var(--sl-cyan); }
+
+    /* Header */
+    .sl-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.28);
+    }
+
+    .sl-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--sl-gold);
+      background: rgba(16, 185, 129, 0.16);
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+
+    .sl-pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--sl-emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--sl-emerald);
+      animation: slPulse 1.5s infinite;
+    }
+
+    .sl-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sl-icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: var(--sl-text);
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sl-icon-btn:hover {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: var(--sl-gold);
+    }
+
+    .sl-score-pill {
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: var(--sl-gold);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .sl-close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--sl-text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sl-close-btn:hover {
+      background: var(--sl-coral);
+      border-color: var(--sl-coral);
+      transform: scale(1.05);
+    }
+
+    /* Screens */
+    .sl-screen {
+      position: relative;
+      z-index: 2;
+      display: none;
+    }
+
+    .sl-screen.sl-active {
+      display: block;
+      animation: slSlideUp 0.28s ease-out;
+    }
+
+    /* =========================================================
+       SCREEN 1: HUB LABORATORIUM TAFSIR ILMI
+       ========================================================= */
+    .sl-hub-hero {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .sl-lab-hero-img {
+      display: none;
+      max-height: 76px;
+      width: auto;
+      margin: 0 auto 6px;
+      filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.5));
+      animation: slFloat 3s ease-in-out infinite;
+    }
+
+    .sl-lab-hero-img.sl-visible { display: block; }
+
+    .sl-lab-avatar {
+      font-size: 3.2rem;
+      display: inline-block;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.55));
+      animation: slFloat 3s ease-in-out infinite;
+    }
+
+    .sl-lab-avatar.sl-hidden { display: none; }
+
+    .sl-arabic-basmalah {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      margin-bottom: 4px;
+    }
+
+    .sl-title {
+      font-size: 2.15rem;
+      font-weight: 900;
+      margin: 0 0 8px;
+      letter-spacing: 1.2px;
+      color: #ffffff;
+      text-shadow: 0 3px 0 #0b3b36, 0 0 20px rgba(34, 211, 238, 0.45);
+    }
+
+    .sl-title span { color: var(--sl-gold); }
+
+    .sl-subtitle {
+      margin: 0 auto;
+      max-width: 580px;
+      color: var(--sl-text-muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .sl-exp-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .sl-exp-card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(19, 44, 82, 0.92) 0%, rgba(13, 33, 61, 0.96) 100%);
+      border: 2px solid rgba(16, 185, 129, 0.38);
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: left;
+      color: var(--sl-text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.22s ease;
+    }
+
+    .sl-exp-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--sl-gold);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.22);
+    }
+
+    .sl-exp-card.sl-completed {
+      border-color: var(--sl-gold);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+    }
+
+    .sl-exp-status-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--sl-text-muted);
+    }
+
+    .sl-exp-card.sl-completed .sl-exp-status-tag {
+      background: rgba(250, 204, 21, 0.22);
+      color: var(--sl-gold);
+    }
+
+    .sl-exp-badge-img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      margin-bottom: 8px;
+      display: none;
+    }
+
+    .sl-exp-badge-img.sl-visible { display: block; }
+
+    .sl-exp-icon {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    .sl-exp-icon.sl-hidden { display: none; }
+
+    .sl-exp-ayah-ref {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .sl-exp-name {
+      font-size: 1.12rem;
+      font-weight: 900;
+      margin: 0 0 6px;
+      color: #ffffff;
+    }
+
+    .sl-exp-brief {
+      font-size: 0.83rem;
+      color: var(--sl-text-muted);
+      line-height: 1.45;
+      margin: 0 0 14px;
+    }
+
+    .sl-exp-cta {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--sl-gold);
+    }
+
+    .sl-hub-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(13, 33, 61, 0.88);
+      border: 1px solid var(--sl-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+
+    .sl-progress-info {
+      font-size: 0.9rem;
+      color: var(--sl-text-muted);
+    }
+
+    .sl-progress-info strong { color: var(--sl-gold); }
+
+    /* Buttons */
+    .sl-btn-primary {
+      background: linear-gradient(180deg, var(--sl-gold-bright) 0%, var(--sl-gold) 100%);
+      color: #061224;
+      border: none;
+      font-weight: 900;
+      font-size: 0.96rem;
+      letter-spacing: 0.5px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #b45309, 0 0 18px rgba(250, 204, 21, 0.32);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .sl-btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .sl-btn-primary:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #b45309;
+    }
+
+    .sl-btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .sl-btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--sl-text);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 9px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sl-btn-secondary:hover {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: var(--sl-gold);
+    }
+
+    /* =========================================================
+       SCREEN 2: WORKBENCH EKSPERIMEN & TAFSIR ILMI
+       ========================================================= */
+    .sl-lab-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sl-exp-header-title {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .sl-lab-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Misi & Instruksi */
+    .sl-mission-banner {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(34, 211, 238, 0.14));
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      border-radius: 16px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+    }
+
+    .sl-mission-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--sl-gold);
+      margin-bottom: 4px;
+    }
+
+    .sl-mission-text {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sl-instruction-text {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--sl-text-muted);
+    }
+
+    /* Layout 2 Kolom */
+    .sl-workbench-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    /* Viewport Simulasi Visual */
+    .sl-viewport {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #13355c 0%, #071429 100%);
+      border: 2px solid rgba(16, 185, 129, 0.45);
+      border-radius: 20px;
+      padding: 16px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .sl-viewport-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      z-index: 2;
+    }
+
+    .sl-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0;
+    }
+
+    .sl-live-readout {
+      background: rgba(6, 18, 36, 0.82);
+      border: 1px solid rgba(250, 204, 21, 0.32);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: #f1f5f9;
+      text-align: center;
+      z-index: 2;
+    }
+
+    /* --- VISUAL EKSPERIMEN 1: PLANT GROWTH --- */
+    .sl-plant-scene {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .sl-sun-lamp { position: absolute; top: 6px; right: 18px; font-size: 2.3rem; transition: all 0.35s ease; }
+    .sl-water-drops { position: absolute; top: 12px; left: 22px; font-size: 1.5rem; transition: all 0.35s ease; }
+
+    .sl-plant-sprite {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: bottom center;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sl-plant-crown { font-size: 3.1rem; line-height: 1; }
+    .sl-plant-stem { width: 8px; height: 44px; background: linear-gradient(180deg, #22c55e, #15803d); border-radius: 4px; transition: height 0.5s ease; }
+
+    .sl-plant-pot {
+      width: 84px;
+      height: 36px;
+      background: linear-gradient(180deg, #d97706, #92400e);
+      border-radius: 6px 6px 16px 16px;
+      border-top: 5px solid #f59e0b;
+      position: relative;
+    }
+
+    .sl-soil-moisture {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #fef3c7;
+    }
+
+    /* --- VISUAL EKSPERIMEN 2: SOLAR SYSTEM --- */
+    .sl-solar-scene {
+      position: relative;
+      width: 100%;
+      height: 205px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sl-sun-core {
+      position: absolute;
+      left: 16px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 0%, #f59e0b 65%, #ea580c 100%);
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .sl-orbit-track {
+      position: relative;
+      width: 72%;
+      margin-left: 52px;
+      height: 130px;
+      border: 1.5px dashed rgba(250, 204, 21, 0.45);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 12px;
+    }
+
+    .sl-planet-orb {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.4s ease;
+    }
+
+    .sl-planet-orb.sl-active-planet { transform: scale(1.22); }
+
+    .sl-planet-ball {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.25);
+    }
+
+    .sl-planet-tag { font-size: 0.66rem; font-weight: 800; margin-top: 4px; color: #ffffff; }
+
+    /* --- VISUAL EKSPERIMEN 3: STATES OF MATTER --- */
+    .sl-matter-scene {
+      width: 100%;
+      height: 205px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .sl-beaker {
+      position: relative;
+      width: 156px;
+      height: 132px;
+      border: 3px solid rgba(186, 230, 253, 0.75);
+      border-top: none;
+      border-radius: 0 0 22px 22px;
+      background: rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-end;
+      justify-content: center;
+      padding: 10px;
+      gap: 6px;
+      transition: box-shadow 0.35s ease;
+    }
+
+    .sl-molecule {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+      transition: all 0.4s ease;
+    }
+
+    .sl-beaker.sl-solid .sl-molecule { background: #bae6fd; border-radius: 4px; animation: slVibrateSlow 1.4s infinite alternate; }
+    .sl-beaker.sl-liquid { background: linear-gradient(180deg, transparent 35%, rgba(16, 185, 129, 0.25) 35%); }
+    .sl-beaker.sl-liquid .sl-molecule { background: #34d399; animation: slFlow 1.1s infinite ease-in-out alternate; }
+    .sl-beaker.sl-gas { align-content: space-between; box-shadow: 0 0 20px rgba(251, 113, 133, 0.35); }
+    .sl-beaker.sl-gas .sl-molecule { background: #fda4af; box-shadow: 0 0 10px rgba(251, 113, 133, 0.85); animation: slBounceGas 0.65s infinite alternate; }
+
+    .sl-burner-bar {
+      width: 146px;
+      height: 18px;
+      border-radius: 999px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      transition: all 0.3s ease;
+    }
+
+    /* Panel Kontrol Variabel & Prediksi */
+    .sl-control-panel {
+      background: var(--sl-bg-panel);
+      border: 1px solid var(--sl-border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sl-control-group { display: flex; flex-direction: column; gap: 6px; }
+
+    .sl-control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #6ee7b7;
+    }
+
+    .sl-pill-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+    .sl-opt-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      color: var(--sl-text);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sl-opt-btn:hover { border-color: var(--sl-emerald); }
+
+    .sl-opt-btn.sl-selected {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--sl-emerald);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .sl-slider { width: 100%; accent-color: var(--sl-gold); cursor: pointer; }
+
+    /* Kotak Prediksi */
+    .sl-predict-box {
+      background: rgba(6, 18, 36, 0.68);
+      border: 1px dashed rgba(250, 204, 21, 0.55);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .sl-predict-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--sl-gold);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .sl-predict-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .sl-predict-btn {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: var(--sl-text);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sl-predict-btn:hover { border-color: var(--sl-gold); }
+
+    .sl-predict-btn.sl-selected {
+      background: rgba(250, 204, 21, 0.2);
+      border-color: var(--sl-gold);
+      color: #fef9c3;
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       PANEL HASIL: PENJELASAN ILMIAH + TAFSIR ILMI QUR'ANI
+       ========================================================= */
+    .sl-science-feedback {
+      margin-top: 16px;
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: none;
+      animation: slSlideUp 0.28s ease-out;
+    }
+
+    .sl-science-feedback.sl-visible { display: block; }
+
+    .sl-science-feedback.sl-success {
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.88), rgba(13, 33, 61, 0.96));
+      border: 1.5px solid var(--sl-emerald);
+    }
+
+    .sl-science-feedback.sl-retry {
+      background: linear-gradient(145deg, rgba(127, 29, 29, 0.68), rgba(13, 33, 61, 0.96));
+      border: 1.5px solid var(--sl-coral);
+    }
+
+    .sl-feedback-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sl-feedback-title {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--sl-gold);
+    }
+
+    .sl-dual-explanation {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sl-exp-note-card {
+      background: rgba(6, 18, 36, 0.65);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .sl-exp-note-card.sl-tafsir-card {
+      border-color: rgba(250, 204, 21, 0.45);
+      border-left: 4px solid var(--sl-gold);
+    }
+
+    .sl-note-heading {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      color: var(--sl-cyan);
+    }
+
+    .sl-tafsir-card .sl-note-heading {
+      color: var(--sl-gold);
+    }
+
+    .sl-note-text {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #f1f5f9;
+    }
+
+    .sl-ayah-quote {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.8rem;
+      font-style: italic;
+      color: #fde68a;
+    }
+
+    /* =========================================================
+       SCREEN 3: LAPORAN PENELITI AKHIR
+       ========================================================= */
+    .sl-report { text-align: center; padding: 12px 0; }
+    .sl-report-emoji { font-size: 3.8rem; margin-bottom: 8px; animation: slPop 0.4s ease; }
+    .sl-report-title { font-size: 1.85rem; font-weight: 900; margin: 0 0 8px; color: var(--sl-gold); }
+    .sl-report-desc { margin: 0 auto 22px; max-width: 520px; color: var(--sl-text-muted); font-size: 0.95rem; }
+
+    .sl-report-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .sl-report-box {
+      background: var(--sl-bg-panel);
+      border: 1px solid var(--sl-border);
+      border-radius: 14px;
+      padding: 16px 10px;
+    }
+
+    .sl-report-label { display: block; font-size: 0.7rem; font-weight: 800; color: var(--sl-text-muted); margin-bottom: 4px; }
+    .sl-report-val { font-size: 1.45rem; font-weight: 900; color: #6ee7b7; }
+
+    /* Animations */
+    @keyframes slFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes slPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes slPop { 0% { transform: scale(0.8); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+    @keyframes slVibrateSlow { 0% { transform: translate(0, 0); } 100% { transform: translate(1.5px, -1.5px); } }
+    @keyframes slFlow { 0% { transform: translateY(0); } 100% { transform: translateY(-6px); } }
+    @keyframes slBounceGas { 0% { transform: translate(-4px, 4px) scale(0.95); } 100% { transform: translate(4px, -12px) scale(1.08); } }
+
+    @media (max-width: 720px) {
+      .sl-modal-container { padding: 15px; border-radius: 18px; }
+      .sl-title { font-size: 1.65rem; }
+      .sl-exp-cards { grid-template-columns: 1fr; }
+      .sl-workbench-grid { grid-template-columns: 1fr; }
+      .sl-dual-explanation { grid-template-columns: 1fr; }
+      .sl-report-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Simulasi Tombol Pemanggil Wahana di Brain Island -->
+  <div class="sl-demo-launcher">
+    <h2>🏝️ Brain Island — QFest</h2>
+    <p>Masuki <strong>Science Lab</strong> untuk mengamati fenomena alam secara interaktif sekaligus mentadabburi <strong>Tafsir Ilmi</strong> ayat-ayat kauniyah!</p>
+    <button type="button" class="sl-btn-primary" onclick="window.ScienceLab.open()">
+      🔬 Masuk Science Lab
+    </button>
+  </div>
+
+  <!-- Modal Wahana Science Lab -->
+  <div id="science-lab-modal" class="sl-modal-overlay sl-open" aria-hidden="false" role="dialog" aria-labelledby="sl-title">
+    <div class="sl-modal-container">
+      <!-- Dekorasi Futuristik + Islami -->
+      <div class="sl-bg-decor">
+        <div class="sl-glow-orb sl-orb-emerald"></div>
+        <div class="sl-glow-orb sl-orb-cyan"></div>
+        <div class="sl-islamic-sci-grid"></div>
+      </div>
+
+      <!-- Header -->
+      <header class="sl-header">
+        <div class="sl-badge">
+          <span class="sl-pulse-dot"></span> BRAIN ISLAND // TAFSIR ILMI LAB
+        </div>
+        <div class="sl-header-right">
+          <button type="button" class="sl-icon-btn" id="sl-btn-sound" title="Toggle Audio" aria-pressed="false">🔊 Audio</button>
+          <div class="sl-score-pill">⚡ Skor: <span id="sl-total-score">0</span></div>
+          <button type="button" class="sl-close-btn" id="sl-btn-close" title="Tutup Lab" aria-label="Tutup">✕</button>
+        </div>
+      </header>
+
+      <!-- =========================================================
+           SCREEN 1: HUB LABORATORIUM (3 EKSPERIMEN)
+           ========================================================= -->
+      <section id="sl-screen-hub" class="sl-screen sl-active">
+        <div class="sl-hub-hero">
+          <img id="sl-lab-hero-img" class="sl-lab-hero-img" alt="Science Lab QFest" />
+          <div id="sl-lab-avatar" class="sl-lab-avatar" aria-hidden="true">🧪</div>
+          <div class="sl-arabic-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+          <h1 id="sl-title" class="sl-title">SCIENCE <span>LAB</span></h1>
+          <p class="sl-subtitle">
+            Uji hukum sebab-akibat di alam semesta (<em>Sunnatullah</em>), buat prediksi ilmiah, dan temukan keterpaduannya dengan <strong>Tafsir Ilmi</strong> Al-Qur'an!
+          </p>
+        </div>
+
+        <div class="sl-exp-cards">
+          <!-- Card 1: Plant Growth -->
+          <button type="button" class="sl-exp-card" data-exp="plant" id="sl-card-plant">
+            <span class="sl-exp-status-tag" id="sl-status-plant">Misi 1</span>
+            <div>
+              <img id="sl-badge-plant" class="sl-exp-badge-img" alt="Plant Growth" />
+              <div id="sl-icon-plant" class="sl-exp-icon">🌱</div>
+              <span class="sl-exp-ayah-ref">📖 QS. Al-An'am: 99</span>
+              <h3 class="sl-exp-name">Plant Growth</h3>
+              <p class="sl-exp-brief">
+                Amati peran cahaya dan air dalam menumbuhkan tumbuhan hijau (<em>Al-Khadhir</em> / klorofil) hingga berbuah.
+              </p>
+            </div>
+            <span class="sl-exp-cta">Mulai Eksperimen ➔</span>
+          </button>
+
+          <!-- Card 2: Solar System -->
+          <button type="button" class="sl-exp-card" data-exp="solar" id="sl-card-solar">
+            <span class="sl-exp-status-tag" id="sl-status-solar">Misi 2</span>
+            <div>
+              <img id="sl-badge-solar" class="sl-exp-badge-img" alt="Solar System" />
+              <div id="sl-icon-solar" class="sl-exp-icon">🪐</div>
+              <span class="sl-exp-ayah-ref">📖 QS. Yasin: 38–40</span>
+              <h3 class="sl-exp-name">Solar System</h3>
+              <p class="sl-exp-brief">
+                Pindai keteraturan orbit benda langit (<em>Falak</em>) dan temukan planet ke-3 yang diciptakan layak huni.
+              </p>
+            </div>
+            <span class="sl-exp-cta">Mulai Eksperimen ➔</span>
+          </button>
+
+          <!-- Card 3: States of Matter -->
+          <button type="button" class="sl-exp-card" data-exp="matter" id="sl-card-matter">
+            <span class="sl-exp-status-tag" id="sl-status-matter">Misi 3</span>
+            <div>
+              <img id="sl-badge-matter" class="sl-exp-badge-img" alt="States of Matter" />
+              <div id="sl-icon-matter" class="sl-exp-icon">🧊</div>
+              <span class="sl-exp-ayah-ref">📖 QS. Az-Zumar: 21</span>
+              <h3 class="sl-exp-name">States of Matter</h3>
+              <p class="sl-exp-brief">
+                Ubah suhu air dari -20°C hingga 120°C untuk memahami perubahan wujud padat, cair, dan uap air dalam siklus hidrologi.
+              </p>
+            </div>
+            <span class="sl-exp-cta">Mulai Eksperimen ➔</span>
+          </button>
+        </div>
+
+        <div class="sl-hub-footer">
+          <div class="sl-progress-info">
+            Misi Selesai: <strong id="sl-completed-count">0 / 3</strong> Eksperimen
+          </div>
+          <button type="button" class="sl-btn-primary" id="sl-btn-finish-all">
+            🏅 Lihat Laporan Peneliti
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 2: WORKBENCH EKSPERIMEN INTERAKTIF
+           ========================================================= -->
+      <section id="sl-screen-lab" class="sl-screen">
+        <div class="sl-lab-topbar">
+          <h2 class="sl-exp-header-title" id="sl-lab-exp-title">🌱 Eksperimen: Plant Growth</h2>
+          <div class="sl-lab-actions">
+            <button type="button" class="sl-btn-secondary" id="sl-btn-reset-exp">↻ Ulang Eksperimen</button>
+            <button type="button" class="sl-btn-secondary" id="sl-btn-back-hub">← Daftar Lab</button>
+          </div>
+        </div>
+
+        <!-- Misi & Instruksi -->
+        <div class="sl-mission-banner">
+          <span class="sl-mission-tag">🎯 MISI PENELITI</span>
+          <p class="sl-mission-text" id="sl-mission-text"></p>
+          <p class="sl-instruction-text" id="sl-instruction-text"></p>
+        </div>
+
+        <!-- Area Simulasi & Kontrol -->
+        <div class="sl-workbench-grid">
+          <!-- Kolom Kiri: Simulasi Interaktif -->
+          <div class="sl-viewport">
+            <div class="sl-viewport-hud">
+              <span id="sl-sim-sensor-left">SENSOR: AKTIF</span>
+              <span id="sl-sim-sensor-right">STATUS: SIAP UJI</span>
+            </div>
+
+            <div class="sl-stage" id="sl-sim-stage"></div>
+
+            <div class="sl-live-readout" id="sl-live-readout">
+              Atur variabel di panel kanan, pilih prediksimu, lalu jalankan eksperimen!
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Variabel & Prediksi -->
+          <div class="sl-control-panel">
+            <div id="sl-dynamic-controls"></div>
+
+            <!-- Prediksi Sebelum Menjalankan -->
+            <div class="sl-predict-box">
+              <span class="sl-predict-title">🔮 Langkah 2: Prediksi Hasil Eksperimen</span>
+              <div class="sl-predict-list" id="sl-predict-list"></div>
+            </div>
+
+            <button type="button" class="sl-btn-primary" id="sl-btn-run-exp" disabled>
+              ▶ Jalankan Eksperimen
+            </button>
+          </div>
+        </div>
+
+        <!-- Penjelasan Ilmiah & Tafsir Ilmi Setelah Eksperimen -->
+        <div class="sl-science-feedback" id="sl-science-feedback">
+          <div class="sl-feedback-header">
+            <span class="sl-feedback-title" id="sl-feedback-title"></span>
+            <button type="button" class="sl-btn-secondary" id="sl-btn-next-exp">Lanjut Misi Berikutnya ➔</button>
+          </div>
+          <div class="sl-dual-explanation">
+            <div class="sl-exp-note-card">
+              <span class="sl-note-heading">🔬 ANALISIS SAINS</span>
+              <p class="sl-note-text" id="sl-feedback-science"></p>
+            </div>
+            <div class="sl-exp-note-card sl-tafsir-card">
+              <span class="sl-note-heading">📖 TAFSIR ILMI QUR'ANI</span>
+              <p class="sl-note-text" id="sl-feedback-tafsir"></p>
+              <span class="sl-ayah-quote" id="sl-feedback-ayah"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 3: LAPORAN PENELITI AKHIR
+           ========================================================= -->
+      <section id="sl-screen-report" class="sl-screen sl-report">
+        <div class="sl-report-emoji">🧑‍🔬</div>
+        <h2 class="sl-report-title">ALHAMDULILLAH, RISET TUNTAS!</h2>
+        <p class="sl-report-desc" id="sl-report-desc">
+          MasyaAllah! Kamu telah mengkaji keteraturan hukum alam secara ilmiah sekaligus mentadabburi tanda-tanda kebesaran Allah SWT.
+        </p>
+
+        <div class="sl-report-stats">
+          <div class="sl-report-box">
+            <span class="sl-report-label">TOTAL SKOR RISET</span>
+            <span class="sl-report-val" id="sl-rep-score">0</span>
+          </div>
+          <div class="sl-report-box">
+            <span class="sl-report-label">MISI TUNTAS</span>
+            <span class="sl-report-val" id="sl-rep-missions">0 / 3</span>
+          </div>
+          <div class="sl-report-box">
+            <span class="sl-report-label">PREDIKAT</span>
+            <span class="sl-report-val" id="sl-rep-rank">Ulul Albab Muda</span>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+          <button type="button" class="sl-btn-primary" id="sl-btn-restart-all">↻ Ulangi Semua Riset</button>
+          <button type="button" class="sl-btn-secondary" id="sl-btn-report-hub">Kembali ke Lab</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Science Lab (Tafsir Ilmi Edition) - Brain Island (QFest)
+     * Vanilla JS | Simulasi Interaktif 3 Eksperimen + Prediksi + Penjelasan Ilmiah & Tafsir Ilmi
+     */
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. KONFIGURASI ASET LOKAL (./assets/)
+         ========================================================= */
+      const SL_ASSETS = {
+        images: {
+          hero: './assets/images/lab-hero.png',
+          plant: './assets/images/plant-badge.png',
+          solar: './assets/images/solar-badge.png',
+          matter: './assets/images/matter-badge.png'
+        },
+        audio: {
+          click: './assets/audio/click.mp3',
+          run: './assets/audio/run.mp3',
+          success: './assets/audio/success.mp3',
+          retry: './assets/audio/retry.mp3'
+        }
+      };
+
+      /* =========================================================
+         2. DEFINISI 3 EKSPERIMEN + TAFSIR ILMI
+         ========================================================= */
+      const EXPERIMENTS = {
+        plant: {
+          key: 'plant',
+          order: 1,
+          title: '🌱 Eksperimen 1: Plant Growth (Al-Khadhir)',
+          nextKey: 'solar',
+          mission: 'Misi: Buat tanaman tumbuh subur dan berbunga dengan menyeimbangkan cahaya matahari serta penyiraman air!',
+          instruction: 'Instruksi: Atur intensitas Cahaya & kadar Air, pilih prediksimu tentang kondisi tanaman, lalu klik "Jalankan Eksperimen".',
+          predictions: [
+            { id: 'healthy', label: '🌿 Tumbuh subur, batang kokoh & berbunga' },
+            { id: 'etiolated', label: '🌾 Batang memanjang pucat karena kurang cahaya' },
+            { id: 'wilted', label: '🥀 Layu kering karena kekurangan air' },
+            { id: 'waterlogged', label: '💧 Akar membusuk karena kelebihan air' }
+          ],
+          defaultVars: { light: 'medium', water: 'medium' },
+          tafsir: {
+            insight: 'Al-Qur’an menyebut zat hijau pada tumbuhan sebagai "Al-Khadhir" (klorofil) yang muncul setelah turunnya air dari langit untuk menghasilkan biji-bijian dan buah yang beragam.',
+            ayah: '“...Lalu Kami keluarkan dari tumbuhan yang menghijau (khadhiran) itu butir yang banyak...” — QS. Al-An’am: 99'
+          }
+        },
+        solar: {
+          key: 'solar',
+          order: 2,
+          title: '🪐 Eksperimen 2: Solar System (Falak)',
+          nextKey: 'matter',
+          mission: 'Misi: Temukan planet ke-3 dari Matahari yang memiliki kadar air cair dan atmosfer penopang kehidupan!',
+          instruction: 'Instruksi: Pilih posisi orbit planet (urutan ke-1 sampai ke-8), prediksi karakteristik utamanya, lalu jalankan pemindaian.',
+          predictions: [
+            { id: 'earth_life', label: '🌍 Planet ke-3 (Bumi): suhu seimbang & kaya air cair' },
+            { id: 'hot_rock', label: '🔥 Planet berbatu sangat panas dekat Matahari' },
+            { id: 'red_desert', label: '🏜️ Planet gurun merah tipis atmosfer (Mars)' },
+            { id: 'gas_ice', label: '❄️ Raksasa gas / es bersuhu sangat dingin di orbit luar' }
+          ],
+          defaultVars: { orbit: 3 },
+          tafsir: {
+            insight: 'Setiap benda langit beredar pada garis edarnya (falak) masing-masing dengan perhitungan presisi sehingga tidak saling bertabrakan, dan Bumi diletakkan pada jarak ideal bagi kehidupan.',
+            ayah: '“...Dan masing-masing beredar pada garis edarnya (falak).” — QS. Yasin: 40'
+          }
+        },
+        matter: {
+          key: 'matter',
+          order: 3,
+          title: '🧊 Eksperimen 3: States of Matter (Siklus Air)',
+          nextKey: null,
+          mission: 'Misi: Ubah air (H₂O) menjadi wujud GAS (uap air) dengan memanaskannya melewati titik didih 100°C!',
+          instruction: 'Instruksi: Geser pengatur suhu (°C), prediksi bagaimana gerakan molekul dan wujud zatnya, lalu jalankan eksperimen.',
+          predictions: [
+            { id: 'gas', label: '💨 Wujud Gas (Uap): molekul bergerak bebas & menyebar' },
+            { id: 'solid', label: '🧊 Wujud Padat (Es): molekul tersusun rapat & bergetar pelan' },
+            { id: 'liquid', label: '💧 Wujud Cair (Air): molekul mengalir & mengikuti wadah' }
+          ],
+          defaultVars: { temp: 25 },
+          tafsir: {
+            insight: 'Perubahan wujud air akibat panas matahari (penguapan menjadi awan), pendinginan (hujan/salju/es), dan peresapan ke mata air bumi merupakan bagian dari siklus hidrologi yang dijelaskan dalam Al-Qur’an.',
+            ayah: '“Apakah engkau tidak memperhatikan bahwa Allah menurunkan air dari langit, lalu diaturnya menjadi sumber-sumber air di bumi...” — QS. Az-Zumar: 21'
+          }
+        }
+      };
+
+      const PLANETS_DATA = [
+        { pos: 1, name: 'Merkurius', icon: '🌑', color: '#94a3b8', temp: '430°C (Siang)', type: 'hot_rock', desc: 'Planet terkecil dan terdekat dengan Matahari; tanpa atmosfer tebal sehingga suhu ekstrem.' },
+        { pos: 2, name: 'Venus', icon: '🌕', color: '#fbbf24', temp: '465°C', type: 'hot_rock', desc: 'Planet terpanas di Tata Surya akibat efek rumah kaca tebal dari awan karbon dioksida.' },
+        { pos: 3, name: 'Bumi', icon: '🌍', color: '#38bdf8', temp: '15°C (Rata-rata)', type: 'earth_life', desc: 'Planet ke-3 dari Matahari; berada di zona layak huni dengan 71% permukaan tertutup air cair.' },
+        { pos: 4, name: 'Mars', icon: '🔴', color: '#f87171', temp: '-63°C', type: 'red_desert', desc: 'Dijuluki Planet Merah karena kandungan oksida besi pada tanahnya serta memiliki gunung tertinggi.' },
+        { pos: 5, name: 'Jupiter', icon: '🟠', color: '#fb923c', temp: '-110°C', type: 'gas_ice', desc: 'Planet terbesar di Tata Surya berupa raksasa gas dengan badai abadi Bintik Merah Raksasa.' },
+        { pos: 6, name: 'Saturnus', icon: '🪐', color: '#fde047', temp: '-140°C', type: 'gas_ice', desc: 'Raksasa gas yang terkenal dengan sistem cincin megah tersusun dari miliaran partikel es dan batuan.' },
+        { pos: 7, name: 'Uranus', icon: '🔵', color: '#22d3ee', temp: '-195°C', type: 'gas_ice', desc: 'Raksasa es berwarna biru-kehijauan akibat gas metana, berotasi miring hampir 98 derajat.' },
+        { pos: 8, name: 'Neptunus', icon: '🫐', color: '#6366f1', temp: '-200°C', type: 'gas_ice', desc: 'Planet terjauh dari Matahari dengan angin supersonik tercepat di Tata Surya.' }
+      ];
+
+      /* =========================================================
+         3. STATE LABORATORIUM
+         ========================================================= */
+      const state = {
+        currentExpKey: 'plant',
+        vars: {},
+        selectedPrediction: null,
+        hasExecuted: false,
+        soundEnabled: true,
+        completedMissions: { plant: false, solar: false, matter: false },
+        scores: { plant: 0, solar: 0, matter: 0 }
+      };
+
+      const dom = {};
+      const audioPlayers = {};
+
+      function cacheDOM() {
+        dom.modal = document.getElementById('science-lab-modal');
+        dom.btnSound = document.getElementById('sl-btn-sound');
+        dom.btnClose = document.getElementById('sl-btn-close');
+        dom.totalScore = document.getElementById('sl-total-score');
+
+        dom.labHeroImg = document.getElementById('sl-lab-hero-img');
+        dom.labAvatar = document.getElementById('sl-lab-avatar');
+
+        dom.screenHub = document.getElementById('sl-screen-hub');
+        dom.screenLab = document.getElementById('sl-screen-lab');
+        dom.screenReport = document.getElementById('sl-screen-report');
+
+        dom.expCards = Array.from(document.querySelectorAll('.sl-exp-card'));
+        dom.completedCount = document.getElementById('sl-completed-count');
+        dom.btnFinishAll = document.getElementById('sl-btn-finish-all');
+
+        dom.labExpTitle = document.getElementById('sl-lab-exp-title');
+        dom.btnResetExp = document.getElementById('sl-btn-reset-exp');
+        dom.btnBackHub = document.getElementById('sl-btn-back-hub');
+        dom.missionText = document.getElementById('sl-mission-text');
+        dom.instructionText = document.getElementById('sl-instruction-text');
+
+        dom.simSensorLeft = document.getElementById('sl-sim-sensor-left');
+        dom.simSensorRight = document.getElementById('sl-sim-sensor-right');
+        dom.simStage = document.getElementById('sl-sim-stage');
+        dom.liveReadout = document.getElementById('sl-live-readout');
+
+        dom.dynamicControls = document.getElementById('sl-dynamic-controls');
+        dom.predictList = document.getElementById('sl-predict-list');
+        dom.btnRunExp = document.getElementById('sl-btn-run-exp');
+
+        dom.scienceFeedback = document.getElementById('sl-science-feedback');
+        dom.feedbackTitle = document.getElementById('sl-feedback-title');
+        dom.feedbackScience = document.getElementById('sl-feedback-science');
+        dom.feedbackTafsir = document.getElementById('sl-feedback-tafsir');
+        dom.feedbackAyah = document.getElementById('sl-feedback-ayah');
+        dom.btnNextExp = document.getElementById('sl-btn-next-exp');
+
+        dom.repScore = document.getElementById('sl-rep-score');
+        dom.repMissions = document.getElementById('sl-rep-missions');
+        dom.repRank = document.getElementById('sl-rep-rank');
+        dom.reportDesc = document.getElementById('sl-report-desc');
+        dom.btnRestartAll = document.getElementById('sl-btn-restart-all');
+        dom.btnReportHub = document.getElementById('sl-btn-report-hub');
+      }
+
+      function setupAssets() {
+        // Optional Hero & Badge Images
+        bindOptionalImage(dom.labHeroImg, dom.labAvatar, SL_ASSETS.images.hero);
+        ['plant', 'solar', 'matter'].forEach((key) => {
+          bindOptionalImage(
+            document.getElementById(`sl-badge-${key}`),
+            document.getElementById(`sl-icon-${key}`),
+            SL_ASSETS.images[key]
+          );
+        });
+
+        // Optional Audio
+        Object.entries(SL_ASSETS.audio).forEach(([key, src]) => {
+          if (!src) return;
+          const el = new Audio(src);
+          el.preload = 'auto';
+          audioPlayers[key] = el;
+        });
+      }
+
+      function bindOptionalImage(imgEl, fallbackEl, src) {
+        if (!imgEl || !src) return;
+        imgEl.onload = () => {
+          imgEl.classList.add('sl-visible');
+          if (fallbackEl) fallbackEl.classList.add('sl-hidden');
+        };
+        imgEl.onerror = () => {
+          imgEl.classList.remove('sl-visible');
+          if (fallbackEl) fallbackEl.classList.remove('sl-hidden');
+        };
+        imgEl.src = src;
+      }
+
+      function playSfx(name) {
+        if (!state.soundEnabled) return;
+        const player = audioPlayers[name];
+        if (!player) return;
+        try {
+          player.currentTime = 0;
+          player.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      function toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        if (dom.btnSound) {
+          dom.btnSound.textContent = state.soundEnabled ? '🔊 Audio' : '🔇 Mute';
+          dom.btnSound.setAttribute('aria-pressed', String(!state.soundEnabled));
+        }
+      }
+
+      function showScreen(screenEl) {
+        [dom.screenHub, dom.screenLab, dom.screenReport].forEach((el) => {
+          if (el) el.classList.remove('sl-active');
+        });
+        if (screenEl) screenEl.classList.add('sl-active');
+      }
+
+      function updateGlobalHeader() {
+        const total = state.scores.plant + state.scores.solar + state.scores.matter;
+        const doneCount = Object.values(state.completedMissions).filter(Boolean).length;
+        dom.totalScore.textContent = String(total);
+        dom.completedCount.textContent = `${doneCount} / 3`;
+
+        ['plant', 'solar', 'matter'].forEach((key, idx) => {
+          const card = document.getElementById(`sl-card-${key}`);
+          const tag = document.getElementById(`sl-status-${key}`);
+          if (!card || !tag) return;
+          const isDone = state.completedMissions[key];
+          card.classList.toggle('sl-completed', isDone);
+          tag.textContent = isDone ? '✓ Tuntas' : `Misi ${idx + 1}`;
+        });
+      }
+
+      /* =========================================================
+         4. MODEL SAINS TIAP EKSPERIMEN
+         ========================================================= */
+      function evaluatePlantModel(vars) {
+        const { light, water } = vars;
+        if (water === 'low') {
+          return {
+            outcomeId: 'wilted',
+            missionGoalMet: false,
+            crown: '🥀',
+            stemHeight: 34,
+            stemColor: '#a16207',
+            scale: 0.9,
+            readout: 'Kelembapan tanah rendah! Daun menggulung dan layu.',
+            explanation: 'Air menjaga tekanan turgor sel serta mengangkut mineral dari akar ke daun. Tanpa suplai air yang cukup, stomata menutup dan sel daun kehilangan kekakuan.'
+          };
+        }
+        if (water === 'high') {
+          return {
+            outcomeId: 'waterlogged',
+            missionGoalMet: false,
+            crown: '🍂',
+            stemHeight: 40,
+            stemColor: '#713f12',
+            scale: 0.92,
+            readout: 'Tanah tergenang air! Akar kekurangan oksigen dan membusuk.',
+            explanation: 'Air berlebih memenuhi pori-pori tanah sehingga akar kekurangan oksigen untuk respirasi sel dan mengalami pembusukan.'
+          };
+        }
+        if (light === 'low') {
+          return {
+            outcomeId: 'etiolated',
+            missionGoalMet: false,
+            crown: '🌱',
+            stemHeight: 74,
+            stemColor: '#bef264',
+            scale: 0.95,
+            readout: 'Cahaya minim! Batang tumbuh kurus memanjang mencari sinar (etiolasi).',
+            explanation: 'Saat cahaya kurang, hormon auksin memacu pemanjangan batang secara cepat (etiolasi), namun pembentukan klorofil terhambat sehingga warna daun pucat.'
+          };
+        }
+        if (light === 'high') {
+          return {
+            outcomeId: 'healthy',
+            missionGoalMet: true,
+            crown: '🌻',
+            stemHeight: 68,
+            stemColor: '#16a34a',
+            scale: 1.15,
+            readout: 'Fotosintesis optimal! Klorofil bekerja aktif dan tanaman berbunga.',
+            explanation: 'Cahaya matahari dan air yang seimbang memaksimalkan fotosintesis: energi cahaya mengubah H₂O dan CO₂ menjadi glukosa dan oksigen.'
+          };
+        }
+        return {
+          outcomeId: 'healthy',
+          missionGoalMet: true,
+          crown: '🌿',
+          stemHeight: 58,
+          stemColor: '#22c55e',
+          scale: 1.05,
+          readout: 'Kondisi seimbang! Tanaman tumbuh hijau segar dan kokoh.',
+          explanation: 'Dengan cahaya sedang dan penyiraman cukup, fotosintesis dan transpirasi berlangsung harmonis sehingga jaringan tumbuhan berkembang sehat.'
+        };
+      }
+
+      function evaluateSolarModel(vars) {
+        const orbit = Number(vars.orbit);
+        const planet = PLANETS_DATA.find((p) => p.pos === orbit) || PLANETS_DATA[2];
+        const isEarth = planet.pos === 3;
+        return {
+          outcomeId: planet.type,
+          missionGoalMet: isEarth,
+          planet,
+          readout: `Orbit ke-${planet.pos}: ${planet.name} • Suhu rata-rata ${planet.temp}`,
+          explanation: `${planet.name} berada pada lintasan orbit ke-${planet.pos} dari Matahari. ${planet.desc}`
+        };
+      }
+
+      function evaluateMatterModel(vars) {
+        const temp = Number(vars.temp);
+        if (temp <= 0) {
+          return {
+            outcomeId: 'solid',
+            missionGoalMet: false,
+            readout: `Suhu ${temp}°C (≤ 0°C): Air membeku menjadi es padat.`,
+            explanation: 'Pada suhu 0°C atau lebih rendah, energi kinetik molekul air menurun drastis sehingga ikatan hidrogen membentuk kisi kristal padat yang rapat.'
+          };
+        }
+        if (temp >= 100) {
+          return {
+            outcomeId: 'gas',
+            missionGoalMet: true,
+            readout: `Suhu ${temp}°C (≥ 100°C): Air mendidih dan menguap menjadi gas!`,
+            explanation: 'Saat dipanaskan mencapai titik didih 100°C (1 atm), molekul air menyerap energi kalor hingga melepaskan ikatan antarmolekul dan bergerak bebas sebagai uap air.'
+          };
+        }
+        return {
+          outcomeId: 'liquid',
+          missionGoalMet: false,
+          readout: `Suhu ${temp}°C (1°C – 99°C): Air berada pada fase cair.`,
+          explanation: 'Di antara 0°C dan 100°C, molekul air bergerak saling bergeser sehingga mampu mengalir mengikuti bentuk wadah tanpa terlepas ke udara.'
+        };
+      }
+
+      /* =========================================================
+         5. RENDER KONTROL & SIMULASI VISUAL
+         ========================================================= */
+      function openExperiment(expKey) {
+        const exp = EXPERIMENTS[expKey];
+        if (!exp) return;
+
+        playSfx('click');
+        state.currentExpKey = expKey;
+        state.vars = { ...exp.defaultVars };
+        state.selectedPrediction = null;
+        state.hasExecuted = false;
+
+        dom.labExpTitle.textContent = exp.title;
+        dom.missionText.textContent = exp.mission;
+        dom.instructionText.textContent = exp.instruction;
+        dom.scienceFeedback.classList.remove('sl-visible', 'sl-success', 'sl-retry');
+        dom.btnRunExp.disabled = true;
+
+        renderControls(expKey);
+        renderPredictions(exp);
+        renderSimulationViewport(false);
+        showScreen(dom.screenLab);
+      }
+
+      function renderControls(expKey) {
+        if (expKey === 'plant') {
+          dom.dynamicControls.innerHTML = `
+            <div class="sl-control-group">
+              <div class="sl-control-label">
+                <span>☀️ Intensitas Cahaya</span>
+                <span id="sl-val-light">Sedang</span>
+              </div>
+              <div class="sl-pill-options" data-var="light">
+                <button type="button" class="sl-opt-btn" data-val="low">Redup</button>
+                <button type="button" class="sl-opt-btn sl-selected" data-val="medium">Sedang</button>
+                <button type="button" class="sl-opt-btn" data-val="high">Terang</button>
+              </div>
+            </div>
+            <div class="sl-control-group" style="margin-top: 10px;">
+              <div class="sl-control-label">
+                <span>💧 Kadar Penyiraman Air</span>
+                <span id="sl-val-water">Cukup</span>
+              </div>
+              <div class="sl-pill-options" data-var="water">
+                <button type="button" class="sl-opt-btn" data-val="low">Sedikit</button>
+                <button type="button" class="sl-opt-btn sl-selected" data-val="medium">Cukup</button>
+                <button type="button" class="sl-opt-btn" data-val="high">Berlebih</button>
+              </div>
+            </div>
+          `;
+
+          const labelsMap = {
+            light: { low: 'Redup', medium: 'Sedang', high: 'Terang' },
+            water: { low: 'Sedikit', medium: 'Cukup', high: 'Berlebih' }
+          };
+
+          dom.dynamicControls.querySelectorAll('.sl-pill-options').forEach((group) => {
+            const varName = group.dataset.var;
+            group.querySelectorAll('.sl-opt-btn').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                playSfx('click');
+                group.querySelectorAll('.sl-opt-btn').forEach((b) => b.classList.remove('sl-selected'));
+                btn.classList.add('sl-selected');
+                state.vars[varName] = btn.dataset.val;
+                document.getElementById(`sl-val-${varName}`).textContent = labelsMap[varName][btn.dataset.val];
+                onVariableChanged();
+              });
+            });
+          });
+        } else if (expKey === 'solar') {
+          dom.dynamicControls.innerHTML = `
+            <div class="sl-control-group">
+              <div class="sl-control-label">
+                <span>🛸 Lintasan Orbit (Falak)</span>
+                <span id="sl-val-orbit">Orbit ke-3 (Bumi)</span>
+              </div>
+              <input type="range" class="sl-slider" id="sl-slider-orbit" min="1" max="8" step="1" value="3" />
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#94a3b8;">
+                <span>1 (Dekat)</span>
+                <span>4 (Tengah)</span>
+                <span>8 (Jauh)</span>
+              </div>
+            </div>
+          `;
+
+          const slider = document.getElementById('sl-slider-orbit');
+          slider.addEventListener('input', () => {
+            const pos = Number(slider.value);
+            state.vars.orbit = pos;
+            const p = PLANETS_DATA[pos - 1];
+            document.getElementById('sl-val-orbit').textContent = `Orbit ke-${pos} (${p.name})`;
+            onVariableChanged();
+          });
+        } else if (expKey === 'matter') {
+          dom.dynamicControls.innerHTML = `
+            <div class="sl-control-group">
+              <div class="sl-control-label">
+                <span>🌡️ Suhu Tabung Reaksi</span>
+                <span id="sl-val-temp">25°C</span>
+              </div>
+              <input type="range" class="sl-slider" id="sl-slider-temp" min="-20" max="120" step="5" value="25" />
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#94a3b8;">
+                <span>-20°C (Beku)</span>
+                <span>50°C (Hangat)</span>
+                <span>120°C (Mendidih)</span>
+              </div>
+            </div>
+          `;
+
+          const slider = document.getElementById('sl-slider-temp');
+          slider.addEventListener('input', () => {
+            const t = Number(slider.value);
+            state.vars.temp = t;
+            document.getElementById('sl-val-temp').textContent = `${t}°C`;
+            onVariableChanged();
+          });
+        }
+      }
+
+      function renderPredictions(exp) {
+        dom.predictList.innerHTML = '';
+        exp.predictions.forEach((pred) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sl-predict-btn';
+          btn.textContent = pred.label;
+          btn.addEventListener('click', () => {
+            playSfx('click');
+            dom.predictList.querySelectorAll('.sl-predict-btn').forEach((b) => b.classList.remove('sl-selected'));
+            btn.classList.add('sl-selected');
+            state.selectedPrediction = pred.id;
+            dom.btnRunExp.disabled = false;
+          });
+          dom.predictList.appendChild(btn);
+        });
+      }
+
+      function onVariableChanged() {
+        state.hasExecuted = false;
+        dom.scienceFeedback.classList.remove('sl-visible', 'sl-success', 'sl-retry');
+        renderSimulationViewport(false);
+      }
+
+      function renderSimulationViewport(isExecuted) {
+        const expKey = state.currentExpKey;
+        dom.simSensorRight.textContent = isExecuted ? 'STATUS: TERUKUR' : 'STATUS: SIAP UJI';
+
+        if (expKey === 'plant') {
+          const lightIcons = { low: '🌥️', medium: '⛅', high: '☀️' };
+          const waterIcons = { low: '💧', medium: '💦', high: '🌊' };
+          const res = evaluatePlantModel(state.vars);
+
+          dom.simSensorLeft.textContent = `CAHAYA: ${state.vars.light.toUpperCase()} | AIR: ${state.vars.water.toUpperCase()}`;
+
+          const crown = isExecuted ? res.crown : '🌱';
+          const stemH = isExecuted ? res.stemHeight : 44;
+          const stemCol = isExecuted ? res.stemColor : '#22c55e';
+          const scale = isExecuted ? res.scale : 1;
+
+          dom.simStage.innerHTML = `
+            <div class="sl-plant-scene">
+              <div class="sl-water-drops">${waterIcons[state.vars.water]}</div>
+              <div class="sl-sun-lamp">${lightIcons[state.vars.light]}</div>
+              <div class="sl-plant-sprite" style="transform: scale(${scale});">
+                <div class="sl-plant-crown">${crown}</div>
+                <div class="sl-plant-stem" style="height:${stemH}px; background:${stemCol};"></div>
+              </div>
+              <div class="sl-plant-pot">
+                <span class="sl-soil-moisture">H₂O: ${state.vars.water.toUpperCase()}</span>
+              </div>
+            </div>
+          `;
+
+          dom.liveReadout.textContent = isExecuted
+            ? res.readout
+            : 'Variabel diatur. Pilih prediksimu lalu klik "Jalankan Eksperimen"!';
+        } else if (expKey === 'solar') {
+          const res = evaluateSolarModel(state.vars);
+          const orbit = Number(state.vars.orbit);
+          dom.simSensorLeft.textContent = `SCANNER FALAK #${orbit}`;
+
+          const startIdx = Math.max(0, Math.min(PLANETS_DATA.length - 3, orbit - 2));
+          const visiblePlanets = PLANETS_DATA.slice(startIdx, startIdx + 3);
+
+          const orbsHtml = visiblePlanets.map((p) => {
+            const isActive = p.pos === orbit;
+            return `
+              <div class="sl-planet-orb ${isActive ? 'sl-active-planet' : ''}">
+                <div class="sl-planet-ball" style="background:${p.color}33; border: 2px solid ${p.color};">
+                  ${p.icon}
+                </div>
+                <span class="sl-planet-tag">#${p.pos} ${isActive ? p.name : '???'}</span>
+              </div>
+            `;
+          }).join('');
+
+          dom.simStage.innerHTML = `
+            <div class="sl-solar-scene">
+              <div class="sl-sun-core" title="Matahari">☀️</div>
+              <div class="sl-orbit-track">
+                ${orbsHtml}
+              </div>
+            </div>
+          `;
+
+          dom.liveReadout.textContent = isExecuted
+            ? res.readout
+            : `Orbit ke-${orbit} terkunci. Buat prediksimu lalu klik "Jalankan Eksperimen"!`;
+        } else if (expKey === 'matter') {
+          const temp = Number(state.vars.temp);
+          const res = evaluateMatterModel(state.vars);
+          dom.simSensorLeft.textContent = `TERMOMETER: ${temp}°C`;
+
+          const modeClass = temp <= 0 ? 'sl-solid' : temp >= 100 ? 'sl-gas' : 'sl-liquid';
+          const burnerColor = temp >= 100 ? '#f43f5e' : temp <= 0 ? '#38bdf8' : '#10b981';
+          const burnerText = temp >= 100 ? '🔥 PEMANAS TINGGI' : temp <= 0 ? '❄️ PENDINGIN AKTIF' : '🌡️ SUHU RUANG';
+
+          const moleculesHtml = Array.from({ length: 15 })
+            .map(() => '<span class="sl-molecule"></span>')
+            .join('');
+
+          dom.simStage.innerHTML = `
+            <div class="sl-matter-scene">
+              <div class="sl-beaker ${modeClass}">
+                ${moleculesHtml}
+              </div>
+              <div class="sl-burner-bar" style="border: 1px solid ${burnerColor}; color: ${burnerColor};">
+                ${burnerText} (${temp}°C)
+              </div>
+            </div>
+          `;
+
+          dom.liveReadout.textContent = isExecuted
+            ? res.readout
+            : `Suhu diatur ke ${temp}°C. Pilih prediksimu lalu klik "Jalankan Eksperimen"!`;
+        }
+      }
+
+      /* =========================================================
+         6. EKSEKUSI EKSPERIMEN, PENJELASAN SAINS & TAFSIR ILMI
+         ========================================================= */
+      function runExperiment() {
+        if (!state.selectedPrediction) return;
+        playSfx('run');
+        state.hasExecuted = true;
+        renderSimulationViewport(true);
+
+        const expKey = state.currentExpKey;
+        const exp = EXPERIMENTS[expKey];
+        let evalResult;
+
+        if (expKey === 'plant') evalResult = evaluatePlantModel(state.vars);
+        else if (expKey === 'solar') evalResult = evaluateSolarModel(state.vars);
+        else evalResult = evaluateMatterModel(state.vars);
+
+        const predictionCorrect = state.selectedPrediction === evalResult.outcomeId;
+        const missionSuccess = evalResult.missionGoalMet;
+
+        let earned = 0;
+        if (predictionCorrect) earned += 60;
+        if (missionSuccess) earned += 40;
+
+        if (earned > state.scores[expKey]) {
+          state.scores[expKey] = earned;
+        }
+        if (missionSuccess && predictionCorrect) {
+          state.completedMissions[expKey] = true;
+        }
+        updateGlobalHeader();
+
+        dom.scienceFeedback.classList.remove('sl-success', 'sl-retry');
+        dom.scienceFeedback.classList.add('sl-visible');
+
+        if (predictionCorrect && missionSuccess) {
+          playSfx('success');
+          dom.scienceFeedback.classList.add('sl-success');
+          dom.feedbackTitle.textContent = `🎉 MasyaAllah! Prediksi Tepat & Misi Tercapai (+${earned} Poin)`;
+        } else if (predictionCorrect && !missionSuccess) {
+          playSfx('retry');
+          dom.scienceFeedback.classList.add('sl-retry');
+          dom.feedbackTitle.textContent = `🧠 Prediksi Akurat (+${earned} Poin), namun target misi belum tercapai!`;
+        } else {
+          playSfx('retry');
+          dom.scienceFeedback.classList.add('sl-retry');
+          dom.feedbackTitle.textContent = `🔍 Hasil Berbeda dari Prediksi (+${earned} Poin) — Simak Kajian & Tafsir Ilminya!`;
+        }
+
+        dom.feedbackScience.textContent = evalResult.explanation;
+        dom.feedbackTafsir.textContent = exp.tafsir.insight;
+        dom.feedbackAyah.textContent = exp.tafsir.ayah;
+
+        dom.btnNextExp.textContent = exp.nextKey
+          ? 'Lanjut Misi Berikutnya ➔'
+          : '🏅 Lihat Laporan Akhir';
+      }
+
+      function showFinalReport() {
+        const total = state.scores.plant + state.scores.solar + state.scores.matter;
+        const doneCount = Object.values(state.completedMissions).filter(Boolean).length;
+
+        dom.repScore.textContent = String(total);
+        dom.repMissions.textContent = `${doneCount} / 3`;
+
+        let rank = 'Peneliti Muda';
+        if (total >= 280 && doneCount === 3) rank = 'Ulul Albab Master 🏆';
+        else if (total >= 180) rank = 'Cendekia Alam 🌟';
+
+        dom.repRank.textContent = rank;
+        dom.reportDesc.textContent =
+          doneCount === 3
+            ? 'Alhamdulillah! Seluruh misi eksperimen Plant Growth, Solar System, dan States of Matter beserta Tafsir Ilminya telah kamu tuntaskan.'
+            : 'Kamu telah menyelesaikan sesi riset! Kembali ke Lab kapan saja untuk menyempurnakan misi yang tersisa.';
+
+        showScreen(dom.screenReport);
+      }
+
+      /* =========================================================
+         7. INISIALISASI & API PUBLIK BRAIN ISLAND
+         ========================================================= */
+      function openModal() {
+        if (!dom.modal) return;
+        playSfx('click');
+        dom.modal.classList.add('sl-open');
+        dom.modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        updateGlobalHeader();
+        showScreen(dom.screenHub);
+      }
+
+      function closeModal() {
+        if (!dom.modal) return;
+        dom.modal.classList.remove('sl-open');
+        dom.modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (window.parent !== window) {
+          const targetOrigin = window.location.origin === 'null' ? '*' : window.location.origin;
+          window.parent.postMessage({ type: 'qfest:close-brain-game' }, targetOrigin);
+        }
+      }
+
+      function init() {
+        cacheDOM();
+        if (!dom.modal) return;
+        setupAssets();
+        updateGlobalHeader();
+
+        dom.expCards.forEach((card) => {
+          card.addEventListener('click', () => openExperiment(card.dataset.exp));
+        });
+
+        dom.btnSound.addEventListener('click', toggleSound);
+        dom.btnClose.addEventListener('click', closeModal);
+        dom.btnBackHub.addEventListener('click', () => {
+          playSfx('click');
+          updateGlobalHeader();
+          showScreen(dom.screenHub);
+        });
+
+        dom.btnResetExp.addEventListener('click', () => openExperiment(state.currentExpKey));
+        dom.btnRunExp.addEventListener('click', runExperiment);
+
+        dom.btnNextExp.addEventListener('click', () => {
+          const next = EXPERIMENTS[state.currentExpKey].nextKey;
+          if (next) openExperiment(next);
+          else showFinalReport();
+        });
+
+        dom.btnFinishAll.addEventListener('click', showFinalReport);
+        dom.btnReportHub.addEventListener('click', () => {
+          updateGlobalHeader();
+          showScreen(dom.screenHub);
+        });
+
+        dom.btnRestartAll.addEventListener('click', () => {
+          state.completedMissions = { plant: false, solar: false, matter: false };
+          state.scores = { plant: 0, solar: 0, matter: 0 };
+          updateGlobalHeader();
+          showScreen(dom.screenHub);
+        });
+
+        dom.modal.addEventListener('click', (e) => {
+          if (e.target === dom.modal) closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && dom.modal.classList.contains('sl-open')) {
+            closeModal();
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+      window.ScienceLab = {
+        open: openModal,
+        openExperiment: function (expKey = 'plant') {
+          openModal();
+          openExperiment(expKey);
+        },
+        close: closeModal
+      };
+    })();
+  </script>
+</body>
+</html>

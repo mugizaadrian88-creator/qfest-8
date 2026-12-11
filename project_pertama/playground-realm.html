@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QFest 8 — Digital Playground Realm</title>
+<style>
+  /* ============ RESET & BASE ============ */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body, html { 
+    width: 100%; height: 100%; overflow: hidden; 
+    font-family: 'Plus Jakarta Sans', sans-serif; 
+    background: #0538D6; 
+  }
+
+  /* ============ LAYER 1: SKY BACKGROUND ============ */
+  .sky-bg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover; z-index: 1;
+  }
+
+  /* ============ LAYER 2: ARCHIPELAGO (PULAU-PULAU) ============ */
+  .archipelago {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 2; display: flex; justify-content: center; align-items: center;
+    perspective: 1000px; /* Memberikan efek kedalaman 3D */
+  }
+
+  .island {
+    position: absolute;
+    width: 28vw; max-width: 400px; min-width: 200px;
+    cursor: pointer;
+    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), filter 0.4s ease;
+    filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3));
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .island img {
+    width: 100%; height: auto; display: block;
+    transition: transform 0.4s ease;
+  }
+
+  /* Posisi masing-masing pulau (Agak melengkung seperti busur) */
+  #island-brain { top: 15%; left: 10%; animation-delay: 0s; }
+  #island-creative { top: 5%; right: 15%; animation-delay: -1.5s; }
+  #island-social { bottom: 15%; left: 15%; animation-delay: -3s; }
+  #island-collective { bottom: 10%; right: 10%; animation-delay: -4.5s; }
+
+  /* Efek Hover */
+  .island:hover {
+    transform: scale(1.1) translateY(-20px) !important;
+    filter: drop-shadow(0 30px 50px rgba(0,229,255,0.4)) brightness(1.1);
+    z-index: 10;
+  }
+  .island:hover img { transform: scale(1.05); }
+
+  /* Label Nama Pulau */
+  .island-label {
+    position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%);
+    background: rgba(11, 17, 32, 0.8); backdrop-filter: blur(8px);
+    padding: 8px 20px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.2);
+    color: white; font-weight: 800; font-size: 0.9rem; letter-spacing: 1px;
+    white-space: nowrap; opacity: 0; transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .island:hover .island-label { opacity: 1; }
+
+  /* Animasi Melayang (Naik Turun) */
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+  }
+
+  /* ============ LAYER 3: UI OVERLAY ============ */
+  .ui-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 10; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 30px 50px;
+  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; pointer-events: auto; }
+  .logo { font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 1.5rem; color: white; letter-spacing: 2px; }
+  .logo span { color: #00E5FF; }
+  
+  .btn-back {
+    background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2); color: white;
+    padding: 10px 24px; border-radius: 99px; text-decoration: none;
+    font-weight: 700; font-size: 0.9rem; transition: all 0.3s ease;
+  }
+  .btn-back:hover { background: #FF007A; border-color: #FF007A; transform: translateY(-2px); }
+
+  .bottom-hint {
+    text-align: center; color: rgba(255,255,255,0.6); font-size: 0.85rem; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  /* ============ LAYER 4: CLOUD TRANSITION ============ */
+  .cloud-transition {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(5,56,214,0.8) 100%);
+    z-index: 20; opacity: 0; pointer-events: none;
+    transition: opacity 1.5s ease;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .cloud-transition.active { opacity: 1; pointer-events: auto; }
+  .transition-text {
+    font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 3rem; color: #0538D6;
+    transform: scale(0.8); transition: transform 1.5s ease;
+  }
+  .cloud-transition.active .transition-text { transform: scale(1.2); }
+
+</style>
+<!-- Import Font -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;900&family=Plus+Jakarta+Sans:wght@600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- LAYER 1: Background Langit -->
+  <img src="assets/bg-sky.jpg" alt="Sky" class="sky-bg" onerror="this.style.display='none'">
+
+  <!-- LAYER 2: 4 Pulau Melayang -->
+  <div class="archipelago" id="archipelago">
+    
+    <div class="island" id="island-brain" data-name="BRAIN ISLAND">
+      <img src="assets/island-brain.png" alt="Brain Island" onerror="this.src='https://via.placeholder.com/400x300/8854FF/FFFFFF?text=Brain+Island'">
+      <div class="island-label">🧠 BRAIN ISLAND</div>
+    </div>
+
+    <div class="island" id="island-creative" data-name="CREATIVE ISLAND">
+      <img src="assets/island-creative.png" alt="Creative Island" onerror="this.src='https://via.placeholder.com/400x300/FFE44D/141829?text=Creative+Island'">
+      <div class="island-label">🎨 CREATIVE ISLAND</div>
+    </div>
+
+    <div class="island" id="island-social" data-name="SOCIAL ISLAND">
+      <img src="assets/island-social.png" alt="Social Island" onerror="this.src='https://via.placeholder.com/400x300/2CE69B/0B2239?text=Social+Island'">
+      <div class="island-label">🤝 SOCIAL ISLAND</div>
+    </div>
+
+    <div class="island" id="island-collective" data-name="COLLECTIVE ISLAND">
+      <img src="assets/island-collective.png" alt="Collective Island" onerror="this.src='https://via.placeholder.com/400x300/FF007A/FFFFFF?text=Collective+Island'">
+      <div class="island-label">🌐 COLLECTIVE ISLAND</div>
+    </div>
+
+  </div>
+
+  <!-- LAYER 3: UI Overlay -->
+  <div class="ui-overlay">
+    <div class="top-bar">
+      <div class="logo">QFEST <span>8</span></div>
+      <a href="index.html" class="btn-back">← Main Site</a>
+    </div>
+    <div class="bottom-hint">Gerakkan mouse untuk melihat kedalaman • Klik pulau untuk memasuki realm</div>
+  </div>
+
+  <!-- LAYER 4: Efek Transisi Awan -->
+  <div class="cloud-transition" id="cloud-transition">
+    <div class="transition-text" id="transition-text">ENTERING...</div>
+  </div>
+
+<script>
+  /* ================= PARALLAX EFFECT (RAHASIA ILLUSION 3D) ================= */
+  const archipelago = document.getElementById('archipelago');
+  const islands = document.querySelectorAll('.island');
+  
+  // Multiplier untuk efek kedalaman (semakin besar angka, semakin "depan" gerakannya)
+  const depthMultipliers = {
+    'island-brain': 0.03,
+    'island-creative': 0.05,
+    'island-social': 0.04,
+    'island-collective': 0.06
+  };
+
+  document.addEventListener('mousemove', (e) => {
+    // Hitung posisi mouse relatif terhadap tengah layar
+    const x = (window.innerWidth / 2 - e.clientX);
+    const y = (window.innerHeight / 2 - e.clientY);
+
+    islands.forEach(island => {
+      const id = island.id;
+      const multiplier = depthMultipliers[id] || 0.02;
+      
+      // Terapkan transformasi (parallax)
+      // Kita tambahkan !important di CSS hover, jadi di sini kita pakai style langsung
+      const moveX = x * multiplier;
+      const moveY = y * multiplier;
+      
+      // Simpan posisi dasar agar tidak menimpa animasi float CSS secara brutal
+      island.style.transform = `translate(${moveX}px, ${moveY}px)`;
+    });
+  });
+
+  /* ================= KLIK PULAU -> TRANSISI AWAN ================= */
+  const cloudTransition = document.getElementById('cloud-transition');
+  const transitionText = document.getElementById('transition-text');
+
+  islands.forEach(island => {
+    island.addEventListener('click', function() {
+      const islandName = this.getAttribute('data-name');
+      
+      // 1. Tampilkan efek awan
+      transitionText.textContent = `ENTERING ${islandName}...`;
+      cloudTransition.classList.add('active');
+
+      // 2. Simulasi pindah ke Lobby (Nanti di Sesi 2 kita bikin halamannya)
+      setTimeout(() => {
+        alert(`Kamu berhasil masuk ke ${islandName}! \n\n(Di Sesi 2, layar ini akan berubah menjadi Lobby Pulau dengan tombol Wahana)`);
+        
+        // 3. Kembalikan layar (untuk testing)
+        cloudTransition.classList.remove('active');
+      }, 2000); // Tunggu 2 detik
+    });
+  });
+</script>
+
+</body>
+</html>

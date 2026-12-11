@@ -1,0 +1,4 @@
+project_id = "ranerizyawwfjqflbimb"
+
+[functions.award-xp]
+verify_jwt = true

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Peta Kenangan QFest</title>
+<meta name="claude:search" content="Peta dunia pixel art interaktif tempat peserta QFest menaruh foto dan video kenangan. Setiap pixel di benua bisa diklik, diperbesar, digeser, dan menyala saat berisi kenangan. Mirip dinding kenangan digital atau r/place bertema peta dunia.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+:root{--sea:#ffd9c2;--ocean:#3b9be0;--ocean2:#9be3ff;--bg1:#fff2c9;--glow:#ffcf6b;--land:#b9c6e2;--ink:#1b2250;--mute:#5a6388;--panel:#fbfcff;--line:#c9d3ea;--accent:#ffc933;--on:#0b1050;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--sea:#1a0638;--ocean:#0a3f8f;--ocean2:#17b3d6;--bg1:#4a1478;--glow:#ff7ac8;--land:#2a3166;--ink:#eef0ff;--mute:#9aa3d6;--panel:#171c47;--line:#2f3772;--accent:#ffc933;--on:#0b1050}}
+:root[data-theme="dark"]{color-scheme:dark;--sea:#1a0638;--ocean:#0a3f8f;--ocean2:#17b3d6;--bg1:#4a1478;--glow:#ff7ac8;--land:#2a3166;--ink:#eef0ff;--mute:#9aa3d6;--panel:#171c47;--line:#2f3772;--accent:#ffc933;--on:#0b1050}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:#1228c8;color:var(--ink);font:400 15px/1.5 "Bricolage Grotesque",system-ui,sans-serif;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#map.on{cursor:pointer}
+.from{display:inline-block;margin-top:8px;padding:3px 10px;border:2px solid #0b1050;border-radius:999px;background:var(--accent);color:var(--on);font:700 clamp(14px,2.4vw,20px) "Pixelify Sans",monospace}
+h1::before{content:"";display:block;width:44px;height:10px;margin-bottom:8px;border:2px solid #0b1050;background:linear-gradient(#e5243b 50%,#fff 50%)}
+h1{font:700 clamp(22px,4vw,34px)/1.05 "Pixelify Sans",monospace;margin:0;color:#fff;text-shadow:0 3px 0 #0b1050}
+.top{position:absolute;left:16px;top:calc(14px + env(safe-area-inset-top,0px));max-width:min(420px,70vw);pointer-events:none}
+.top p{margin:6px 0 0;color:#fff;font-size:14px}
+.top b{display:inline-block;margin-top:10px;font:500 14px "Pixelify Sans",monospace;color:#fff}
+button{font:inherit;color:inherit;cursor:pointer}
+.ctl{position:absolute;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:6px}
+.ctl button,.sq{width:40px;height:40px;border:2px solid var(--ink);background:var(--panel);font:700 18px "Pixelify Sans",monospace;border-radius:0}
+.ctl button:hover,.sq:hover{background:var(--land)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.add{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:11px 18px;border:2px solid var(--ink);background:var(--accent);color:var(--on);font:700 16px "Pixelify Sans",monospace;box-shadow:4px 4px 0 var(--ink);border-radius:0}
+.add:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+#hint{position:absolute;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel);border:2px solid var(--ink);padding:8px 12px;display:none;gap:10px;align-items:center;font-size:14px;white-space:nowrap}
+#hint button{border:2px solid var(--ink);background:var(--accent);color:var(--on);padding:3px 10px;font-weight:600}
+aside{position:absolute;top:0;right:0;bottom:0;width:460px;max-width:100%;background:var(--panel);border-left:2px solid var(--ink);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto;transform:translateX(102%);transition:transform .25s}
+aside.open{transform:none}
+@media (max-width:700px){aside{top:auto;width:auto;left:0;height:62%;border-left:0;border-top:2px solid var(--ink);transform:translateY(102%)}.top p{display:none}}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.hd h2{font:700 20px "Pixelify Sans",monospace;margin:0}
+.media{width:100%;max-height:60vh;object-fit:contain;background:var(--sea);border:2px solid var(--ink);display:block}
+.cap{font:700 20px/1.2 "Pixelify Sans",monospace;margin:14px 0 4px}
+.by{color:var(--mute);font-size:14px;margin:0 0 10px}
+.note{margin:0 0 14px;white-space:pre-wrap}
+.nav{display:flex;justify-content:space-between;gap:8px}
+.nav button{border:2px solid var(--ink);background:var(--panel);padding:6px 12px;font-weight:600}
+.tag{display:inline-block;background:var(--accent);color:var(--on);font-size:12px;font-weight:600;padding:1px 8px;margin-bottom:8px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input[type=text],textarea,input[type=file]{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:var(--sea);border:2px solid var(--ink);padding:8px;border-radius:0}
+textarea{min-height:70px;resize:vertical}
+.sub{margin-top:16px;width:100%;padding:11px;border:2px solid var(--ink);background:var(--accent);color:var(--on);font:700 16px "Pixelify Sans",monospace}
+.sub:disabled{opacity:.6}
+#msg{color:var(--mute);font-size:14px;margin-top:10px}
+.mode{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top,0px));font-size:12px;color:#cfd6ff;max-width:200px;text-align:right}
+</style>
+</head>
+<body>
+<canvas id="map" aria-label="Peta dunia pixel. Klik pixel untuk melihat atau menaruh kenangan."></canvas>
+<div class="top"><h1>Peta Kenangan QFest</h1><div class="from">Dari Kuningan untuk Dunia</div><p>Setiap pixel punya cerita. Setiap cerita menjadi bagian dari dunia kita.</p><b id="cnt"></b></div>
+<div class="mode" id="mode"></div>
+<div class="ctl"><button id="zi" aria-label="Perbesar">+</button><button id="zo" aria-label="Perkecil">−</button><button id="zr" aria-label="Tampilkan seluruh peta">⌂</button></div>
+<div id="hint"><span id="hintT"></span><button id="hintB">Taruh kenangan di sini</button></div>
+<button class="add" id="add">Tambah kenangan</button>
+<aside id="panel" aria-live="polite">
+<section id="pv" hidden>
+<div class="hd"><span id="pos" style="color:var(--mute);font-size:13px"></span><button class="sq" id="cl1" aria-label="Tutup">×</button></div>
+<div id="slot"></div><div id="demo" class="tag" hidden>Contoh</div>
+<div class="cap" id="cap"></div><p class="by" id="by"></p><p class="note" id="note"></p>
+<div class="nav"><button id="pr">‹ Sebelumnya</button><button id="nx">Berikutnya ›</button></div>
+</section>
+<section id="pf" hidden>
+<div class="hd"><h2>Kenanganmu</h2><button class="sq" id="cl2" aria-label="Tutup">×</button></div>
+<div id="where" style="color:var(--mute);font-size:14px"></div>
+<label for="fn">Nama</label><input type="text" id="fn" maxlength="60" autocomplete="name">
+<label for="fc">Judul atau caption</label><input type="text" id="fc" maxlength="100">
+<label for="ff">Foto atau video</label><input type="file" id="ff" accept="image/*,video/*">
+<label for="fk">Keterangan singkat (opsional)</label><textarea id="fk" maxlength="400"></textarea>
+<button class="sub" id="go">Nyalakan pixel ini</button><div id="msg"></div>
+</section>
+</aside>
+<script>
+const ROWS=["","28-34","15-22,26-35,44-46,60-63","12-22,25-35,42-45,54-78","3-24,28-33,34-35,41-79","3-19,24-27,34-35,40-79","7-19,24-27,38-39,41-77","9-27,37-40,41-72","10-28,39-71","11-27,38-46,49-70,71-72","12-24,38-41,43-46,47-68,70-72","13-24,38-68,71-72","14-24,38-69","17-19,21-22,23-25,38-55,57-61,62-68","18-22,25-27,38-50,51-52,57-60,62-66,71-72","21-28,38-51,58-60,63-66,71-72","23-29,38-52,60-60,62-64,66-70,71-73","23-31,40-51,61-64,66-73","22-32,41-52,62-64,66-69,71-76","22-32,41-51,63-66,72-76","22-31,41-51,67-69,70-74","23-31,41-50,51-51,68-75","24-31,42-48,50-51,65-75","24-31,42-48,64-75","24-29,43-46,65-74","24-28,66-73,78-79","24-27,72-73,77-78","24-26,77-77","24-26",""];
+const CW=80,CH=30,W=240,H=60;
+const cell=new Uint8Array(CW*CH);
+ROWS.forEach((r,y)=>r&&r.split(",").forEach(s=>{const[a,b]=s.split("-").map(Number);for(let x=a;x<=b;x++)cell[y*CW+x]=1}));
+const c=(x,y)=>x>=0&&y>=0&&x<CW&&y<CH&&cell[y*CW+x]===1;
+const land=new Uint8Array(W*H);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++)land[y*W+x]=c(x/3|0,y>>1)?1:0;
+const ID={28:"183-193,200-201",29:"183-192,200-201",30:"185-192,200-203",31:"186,189-192,198-199,201-204",32:"185-187,190-191,198,202-205",33:"183-184,186-189,197-199,201-205",34:"184-186,188-189,193-199",35:"185-189,193-198,200-203,205-206",36:"187-190,193-197,200-202,205-211",37:"189-191,194-196,200-202,204,206-215",38:"190-196,199-200,209-215",39:"191-204,212-215",40:"203-205,207-209,215",41:"204-211,215",42:"201-210,215",43:"196-215"};
+for(let y=28;y<=43;y++){for(let x=183;x<=215;x++)land[y*W+x]=0;ID[y].split(",").forEach(t=>{const[a,b]=t.split("-").map(Number);for(let x=a;x<=(b||a);x++)land[y*W+x]=1})}
+const NR=60,BN=y=>{const f=Math.abs(90-2.5*(y+.5));return f<30?144:f<50?108:f<65?80:48};
+const ncol=[],off=[];let tot=0;for(let y=0;y<NR;y++){ncol[y]=BN(y);off[y]=tot;tot+=ncol[y]}
+const fine=new Uint8Array(tot);
+for(let y=0;y<NR;y++){const n=ncol[y],wd=360/n,k=Math.max(4,Math.ceil(wd/.75));for(let i=0;i<n;i++){let h=0;for(let j=0;j<k;j++)if(land[y*W+Math.floor((i*wd+wd*(j+.5)/k)/1.5)])h++;fine[off[y]+i]=h>=(n===144?1:Math.ceil(k*.3))?1:0}}
+const own=new Int32Array(tot).fill(-1),BL=[],AN={};
+const ok=(y,i,s)=>{const n=ncol[y];if(y%s||i%s||n%s||y+s>NR)return 0;for(let r=0;r<s;r++){if(ncol[y+r]!==n)return 0;for(let q=0;q<s;q++){const k=off[y+r]+i+q;if(!fine[k]||own[k]>=0)return 0}}return 1};
+const mk=(y,i,s)=>{const b={y,i,s,n:ncol[y]},id=BL.length;BL.push(b);AN[i+"_"+y]=b;for(let r=0;r<s;r++)for(let q=0;q<s;q++)own[off[y+r]+i+q]=id};
+[4,2,1].forEach(s=>{for(let y=0;y<NR;y+=s)for(let i=0;i<ncol[y];i+=s)if(ok(y,i,s))mk(y,i,s)});
+function blockAt(lo,la){const y=Math.floor((90-la)/2.5);if(y<0||y>=NR)return null;const n=ncol[y],i=Math.floor((((lo+180)%360+360)%360)/(360/n)),id=own[off[y]+i];return id<0?null:BL[id]}
+const bc=b=>[-180+(b.i+b.s/2)*360/b.n,90-2.5*(b.y+b.s/2)];
+const PAL=["#ffc933","#ff5cb8","#8ef0cf","#a56bff","#ff9f1c"];
+const $=s=>document.querySelector(s),cv=$("#map"),cx=cv.getContext("2d");
+let cw,ch,dpr=1,z0=8,v={z:8,x:0,y:0},rev=0,hov=null,sel=null,cur=null,C={},db=null,assets=null,mem={},real={},cache={};
+const key=(x,y)=>x+"_"+y;
+const col=m=>PAL[[...m.name].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PAL.length];
+const wide=()=>innerWidth>700;
+function theme(){const s=getComputedStyle(document.documentElement);["sea","land","ink","ocean","ocean2","bg1","glow"].forEach(k=>C[k]=s.getPropertyValue("--"+k).trim());C.dark=parseInt(C.sea.slice(1,3),16)<80}
+const K=Math.PI/180,KZ=.02618;let lam=115,phi=-4,spin=true;
+function fit(){z0=Math.min(cw,ch)*.34*KZ;v.z=z0}
+function resize(){dpr=devicePixelRatio||1;cw=cv.clientWidth;ch=cv.clientHeight;cv.width=cw*dpr;cv.height=ch*dpr;if(!v.i){fit();v.i=1}draw()}
+function thumb(m){if(!cache[m.mediaUrl]){const i=new Image();i.onload=draw;i.src=m.mediaUrl;cache[m.mediaUrl]=i}return cache[m.mediaUrl]}
+function ctr(){return $("#panel").classList.contains("open")?(wide()?[(cw-460)/2,ch/2]:[cw/2,ch*.34]):[cw/2,ch/2-v.z/KZ*.12]}
+function P(lo,la,r,c){const l=(lo-lam)*K,f=la*K,cf=Math.cos(f),sp=Math.sin(phi*K),cp=Math.cos(phi*K);
+ return[c[0]+r*cf*Math.sin(l),c[1]-r*(cp*Math.sin(f)-sp*cf*Math.cos(l)),sp*Math.sin(f)+cp*cf*Math.cos(l)]}
+function quad(b,r,c,sh){const wd=360/b.n,lo=-180+b.i*wd,w=b.s*wd,la=90-2.5*b.y,h=2.5*b.s,m=P(lo+w/2,la-h/2,r,c);if(m[2]<.03)return null;
+ const k=b.s*2,t=[],E=(f)=>{for(let j=0;j<k;j++)t.push(f(j/k))};
+ E(u=>P(lo+w*u,la,r,c));E(u=>P(lo+w,la-h*u,r,c));E(u=>P(lo+w-w*u,la-h,r,c));E(u=>P(lo,la-h+h*u,r,c));
+ const d=Math.hypot(t[0][0]-m[0],t[0][1]-m[1]),g=sh<1?(v.z>6?1.4:.5):0,sc=Math.max(.5,1-g/Math.max(d,1));
+ return t.map(p=>[m[0]+(p[0]-m[0])*sc,m[1]+(p[1]-m[1])*sc])}
+function path(q){cx.beginPath();q.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath()}
+const STARS=Array.from({length:240},(_,i)=>{const a=Math.sin(i*12.9898)*43758.5453,b=Math.sin(i*78.233)*12543.17;return[a-Math.floor(a),b-Math.floor(b),.5+((i*37)%10)/8,i]});
+function draw(){
+ cx.setTransform(dpr,0,0,dpr,0,0);const r=v.z/KZ,c=ctr(),sh=v.z>6?.9:.98,T=performance.now()/700;
+ let g=cx.createRadialGradient(c[0],c[1],r*.3,c[0],c[1],Math.max(cw,ch)*.85);g.addColorStop(0,"#3a5bff");g.addColorStop(1,"#1228c8");cx.fillStyle=g;cx.fillRect(0,0,cw,ch);
+ [[.12,.15,"#8a4dff"],[.9,.2,"#5b8bff"],[.85,.95,"#f04fb0"],[.05,.9,"#7a3cff"]].forEach(b=>{const rr=Math.max(cw,ch)*.55,gg=cx.createRadialGradient(b[0]*cw,b[1]*ch,0,b[0]*cw,b[1]*ch,rr);gg.addColorStop(0,b[2]+"3a");gg.addColorStop(1,b[2]+"00");cx.fillStyle=gg;cx.fillRect(0,0,cw,ch)});
+ cx.fillStyle="#fff";STARS.forEach(s=>{cx.globalAlpha=.2+.4*Math.abs(Math.sin(T*s[2]+s[3]));const z=s[2]>1.1?2:1;cx.fillRect(Math.floor(s[0]*cw),Math.floor(s[1]*ch),z,z)});cx.globalAlpha=1;
+ if(r<Math.max(cw,ch)*1.1){const R2=r*1.12,lw=Math.max(3,r*.035),by=c[1]+R2+r*.2,N="#0b1050",Y="#ffc933";
+  cx.fillStyle="rgba(0,0,60,.35)";cx.beginPath();cx.ellipse(c[0],by+r*.15,r*.6,r*.06,0,0,7);cx.fill();
+  cx.fillStyle=N;cx.fillRect(c[0]-lw*1.4,c[1]+R2-2,lw*2.8,by-c[1]-R2+4);cx.fillStyle=Y;cx.fillRect(c[0]-lw*.8,c[1]+R2-2,lw*1.6,by-c[1]-R2+4);
+  cx.beginPath();cx.moveTo(c[0]-r*.3,by);cx.lineTo(c[0]+r*.3,by);cx.lineTo(c[0]+r*.45,by+r*.13);cx.lineTo(c[0]-r*.45,by+r*.13);cx.closePath();cx.fillStyle="#7a3cff";cx.fill();cx.lineWidth=Math.max(2,lw*.7);cx.strokeStyle=N;cx.stroke();
+  cx.fillStyle="#a56bff";cx.fillRect(c[0]-r*.3,by,r*.6,r*.03);
+  if(r>90){cx.fillStyle="#fff";cx.font="700 "+Math.round(r*.075)+"px 'Pixelify Sans',monospace";cx.textAlign="center";cx.fillText("QFEST",c[0],by+r*.1)}
+  cx.lineWidth=lw*2.2;cx.strokeStyle=N;cx.beginPath();cx.arc(c[0],c[1],R2,0,7);cx.stroke();
+  cx.lineWidth=lw*1.3;cx.strokeStyle=Y;cx.beginPath();cx.arc(c[0],c[1],R2,0,7);cx.stroke();
+  [[0,-1],[0,1]].forEach(d=>{cx.fillStyle=N;cx.fillRect(c[0]-lw*.7,d[1]>0?c[1]+r-2:c[1]-R2,lw*1.4,R2-r+2)})}
+ cx.save();cx.shadowColor="#9fb2ff";cx.shadowBlur=r*.25;cx.beginPath();cx.arc(c[0],c[1],r,0,7);cx.fillStyle="#1b2fd8";cx.fill();cx.restore();
+ g=cx.createRadialGradient(c[0]-r*.4,c[1]-r*.4,r*.05,c[0],c[1],r);g.addColorStop(0,"#4d6dff");g.addColorStop(1,"#1a2bd0");
+ cx.beginPath();cx.arc(c[0],c[1],r,0,7);cx.fillStyle=g;cx.fill();
+ cx.save();cx.clip();
+ cx.strokeStyle="#fff";cx.globalAlpha=.14;cx.lineWidth=1;
+ for(let l=-180;l<180;l+=30){cx.beginPath();let on=0;for(let f=-90;f<=90;f+=5){const p=P(l,f,r,c);if(p[2]>0){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=1}else on=0}cx.stroke()}
+ for(let f=-60;f<=60;f+=30){cx.beginPath();let on=0;for(let l=-180;l<=180;l+=5){const p=P(l,f,r,c);if(p[2]>0){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=1}else on=0}cx.stroke()}
+ cx.globalAlpha=1;
+ for(const b of BL){const x=b.i,y=b.y;if(x/b.n*240>rev)continue;
+  const q=quad(b,r,c,sh);if(!q)continue;const m=mem[key(x,y)];path(q);
+  if(m){const k=col(m);cx.fillStyle=k;if(v.z>5&&m.type!=="image"){cx.shadowColor=k;cx.shadowBlur=v.z*.8}cx.fill();cx.shadowBlur=0;cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.stroke();
+   if(m.type==="image"){const i=thumb(m);if(i.complete&&i.naturalWidth){const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),a=Math.min(...xs),b=Math.min(...ys),w=Math.max(...xs)-a,h=Math.max(...ys)-b,n=Math.min(i.naturalWidth,i.naturalHeight);
+    cx.save();path(q);cx.clip();cx.drawImage(i,(i.naturalWidth-n)/2,(i.naturalHeight-n)/2,n,n,a,b,w,h);cx.restore()}}}
+  else{cx.fillStyle="hsl("+(228+(x*3+y*5)%5*3)+",85%,"+(74+(x*5+y*3)%5*3)+"%)";cx.fill()}
+ }
+ const disc=()=>{cx.beginPath();cx.arc(c[0],c[1],r,0,7)};
+ g=cx.createRadialGradient(c[0]-r*.3,c[1]-r*.3,r*.5,c[0],c[1],r*1.02);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,5,90,.55)");disc();cx.fillStyle=g;cx.fill();
+ g=cx.createRadialGradient(c[0]-r*.45,c[1]-r*.5,0,c[0]-r*.45,c[1]-r*.5,r*.7);g.addColorStop(0,"rgba(255,255,255,.18)");g.addColorStop(1,"rgba(255,255,255,0)");disc();cx.fillStyle=g;cx.fill();
+ const o=(p,w)=>{if(!p)return;const bb=AN[key(p[0],p[1])];if(!bb)return;const q=quad(bb,r,c,1);if(!q)return;path(q);cx.strokeStyle="#0b1050";cx.lineWidth=w;cx.stroke()};
+ o(hov,1.5);o(sel||cur,3);
+ cx.restore();cx.beginPath();cx.arc(c[0],c[1],r,0,7);cx.strokeStyle="#fff";cx.lineWidth=2;cx.stroke();
+}
+function at(px,py){const r=v.z/KZ,c=ctr(),X=(px-c[0])/r,Y=(c[1]-py)/r,d=X*X+Y*Y;if(d>1)return null;
+ const Z=Math.sqrt(1-d),sp=Math.sin(phi*K),cp=Math.cos(phi*K),f=Math.asin(Z*sp+Y*cp)/K,l=lam+Math.atan2(X,Z*cp-Y*sp)/K;
+ const lo=(((l+180)%360)+360)%360,y=Math.floor((90-f)/2.5);if(y<0||y>=NR)return null;const n=ncol[y],id=own[off[y]+Math.floor(lo/(360/n))];return id<0?null:[BL[id].i,BL[id].y]}
+function zoomAt(f){v.z=Math.max(z0*.7,Math.min(120,v.z*f));draw()}
+function fly(x,y,z){const b=AN[key(x,y)];if(b){const g=bc(b);flyLL(g[0],g[1],z)}}
+function flyLL(tl,tp,z){spin=false;const a=[lam,phi,v.z],dl=((tl-lam+540)%360)-180,t0=performance.now();
+ (function f(t){const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);lam=a[0]+dl*e;phi=a[1]+(tp-a[1])*e;v.z=a[2]+(z-a[2])*e;draw();if(k<1)requestAnimationFrame(f)})(t0)}
+const ptr=new Map();let drag=null,pinch=0;
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.offsetX,e.offsetY]);drag={x:e.offsetX,y:e.offsetY,mv:0};spin=false;pinch=0});
+cv.addEventListener("pointermove",e=>{
+ if(ptr.has(e.pointerId))ptr.set(e.pointerId,[e.offsetX,e.offsetY]);
+ if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt(d/pinch);pinch=d;drag.mv=99;return}
+ if(ptr.size===1&&drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;drag.mv+=Math.hypot(dx,dy);drag.x=e.offsetX;drag.y=e.offsetY;if(drag.mv>5){const r=v.z/KZ;lam-=dx/r/K;phi=Math.max(-85,Math.min(85,phi+dy/r/K));draw()}}
+ else{const h=at(e.offsetX,e.offsetY);if(String(h)!==String(hov)){hov=h;cv.classList.toggle("on",!!h);draw()}}});
+const up=e=>{if(ptr.has(e.pointerId)&&ptr.size===1&&drag&&drag.mv<=5&&e.type==="pointerup")pick(at(e.offsetX,e.offsetY));ptr.delete(e.pointerId);if(!ptr.size)drag=null;pinch=0};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",e=>{e.preventDefault();spin=false;zoomAt(e.deltaY<0?1.2:1/1.2)},{passive:false});
+$("#zi").onclick=()=>zoomAt(1.4);$("#zo").onclick=()=>zoomAt(1/1.4);$("#zr").onclick=()=>{closeP();flyLL(115,-4,z0)};
+function list(){return Object.values(mem).sort((a,b)=>a.ts-b.ts)}
+function pick(p){hint(null);if(!p){return}
+ const m=mem[key(...p)];
+ if(m){show(m)}else{sel=p;draw();hint(p)}}
+function hint(p){const h=$("#hint");if(!p){h.style.display="none";return}$("#hintT").textContent="Pixel kosong";h.style.display="flex"}
+$("#hintB").onclick=()=>{hint(null);form(sel)};
+function open(id){$("#pv").hidden=id!=="pv";$("#pf").hidden=id!=="pf";$("#panel").classList.add("open")}
+function closeP(){$("#panel").classList.remove("open");cur=null;sel=null;draw()}
+$("#cl1").onclick=$("#cl2").onclick=closeP;
+function show(m){cur=[m.x,m.y];sel=null;open("pv");
+ const s=$("#slot");s.textContent="";const el=document.createElement(m.type==="video"?"video":"img");el.className="media";el.src=m.mediaUrl;el.alt=m.caption;if(m.type==="video")el.controls=true;s.append(el);
+ $("#cap").textContent=m.caption;$("#by").textContent="oleh "+m.name+" · "+new Date(m.ts).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+ $("#note").textContent=m.note||"";$("#demo").hidden=!m.demo;$("#pos").textContent="Pixel "+m.x+", "+m.y;
+ fly(m.x,m.y,Math.max(v.z,48))}
+function step(d){const l=list();if(!l.length)return;const i=l.findIndex(m=>m.x===cur[0]&&m.y===cur[1]);show(l[(i+d+l.length)%l.length])}
+$("#pr").onclick=()=>step(-1);$("#nx").onclick=()=>step(1);
+function form(p){sel=p;cur=null;open("pf");$("#where").textContent="Pixel "+p[0]+", "+p[1]+". Klik pixel kosong lain di peta untuk pindah tempat.";$("#msg").textContent="";fly(p[0],p[1],Math.max(v.z,14))}
+$("#add").onclick=()=>{let p=sel;if(!p){const f=[];BL.forEach(b=>{if(!mem[key(b.i,b.y)])f.push([b.i,b.y])});p=f[Math.random()*f.length|0]}if(p)form(p)};
+$("#go").onclick=async()=>{
+ const n=$("#fn").value.trim(),cp=$("#fc").value.trim(),f=$("#ff").files[0],msg=$("#msg");
+ if(!n||!cp||!f){msg.textContent="Isi nama, caption, dan pilih foto atau video.";return}
+ if(!/^(image|video)\//.test(f.type)){msg.textContent="File harus berupa foto atau video.";return}
+ const [x,y]=sel;if(mem[key(x,y)]){msg.textContent="Pixel ini sudah terisi. Pilih pixel lain.";return}
+ $("#go").disabled=true;msg.textContent="Mengunggah…";
+ try{
+  let url;if(assets){const r=await assets.upload(f);url=r.url}else url=URL.createObjectURL(f);
+  const d={x,y,name:n,caption:cp,note:$("#fk").value.trim(),type:f.type.startsWith("video")?"video":"image",mediaUrl:url,ts:Date.now()};
+  if(db)await db.doc("memories/"+key(x,y)).set(d);else{real[key(x,y)]=d;merge()}
+  msg.textContent="";["#fc","#ff","#fk"].forEach(s=>$(s).value="");show(d);
+ }catch(e){msg.textContent="Gagal mengunggah: "+(e&&e.message||"coba lagi")+". Kamu perlu akses kontributor untuk menambah kenangan."}
+ $("#go").disabled=false};
+function svg(a,b,t){return"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><text x="200" y="175" font-size="90" text-anchor="middle">${t}</text></svg>`)}
+function snap(lo,la){for(let r=0;r<4;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const b=blockAt(lo+dx*2.5,la+dy*2.5);if(b)return[b.i,b.y]}return[0,0]}
+const DEMO=[["Jakarta",106.8,-6.2,"Rafi","Malam pertama QFest","Lampu-lampu kota dan semua orang menunggu pembukaan.","#ff4b4b","#ffd36e","🌆"],["Yogyakarta",110.4,-7.8,"Dewi","Ngopi sebelum sesi","Satu cangkir kecil yang bikin hari panjang terasa ringan.","#7cc4ff","#c3a1ff","☕"],["Denpasar",115.2,-8.7,"Komang","Foto bareng tim","Kami datang dari banyak pulau dan satu meja.","#f2c14e","#f78154","🌺"],["Medan",98.7,3.6,"Siti","Tarian penutup","Tidak ada yang hafal langkahnya, semua tetap ikut.","#5eead4","#3b82f6","💃"],["Makassar",119.4,-5.1,"Andi","Catatan di buku tamu","Satu kalimat dari tiap orang. Ini punyaku.","#ff8fd0","#8b5cf6","📝"],["Jayapura",140.7,-2.5,"Yohanis","Pagi di hari kedua","Kabut tipis, kamera menyala, semangat penuh.","#b6e35a","#22c55e","🌤️"]];
+const demos={};DEMO.forEach((d,i)=>{const[x,y]=snap(d[1],d[2]);demos[key(x,y)]={x,y,name:d[3],caption:d[4],note:d[5],type:"image",mediaUrl:svg(d[6],d[7],d[8]),ts:1760000000000+i*3600000,demo:true}});
+function merge(){mem=Object.keys(real).length?{...real}:{...demos};const n=Object.keys(real).length;$("#cnt").textContent=n+" pixel menyala";draw()}
+function setMode(t){$("#mode").textContent=t}
+async function init(){
+ try{const cl=window.claude;if(cl){db=await cl.use("db");assets=await cl.use("assets")}}catch(e){}
+ if(db){setMode("");try{db.collection("memories").onSnapshot(s=>{real={};s.docs.forEach(d=>{const o=d.data();if(o&&o.mediaUrl&&/^(\/_blob\/|https:|blob:)/.test(o.mediaUrl))real[d.id]=o});merge()},()=>{setMode("Tidak bisa memuat data bersama.");merge()})}catch(e){merge()}}
+ else{setMode("Mode lokal: unggahan hanya tampil di perangkat ini.");merge()}
+ if(db&&!assets)setMode("Unggah file belum tersedia untuk akunmu.");
+}
+addEventListener("resize",resize);matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{theme();draw()});
+theme();resize();merge();init();
+const t0=performance.now();(function r(t){rev=Math.min(W,Math.floor((t-t0)/1100*W));if(rev<W||(spin&&!ptr.size)){if(rev>=W)lam+=.06;draw()}requestAnimationFrame(r)})(t0);
+</script>
+</body>
+</html>
